@@ -23,12 +23,12 @@
     <p>You can create an account to back up your progress and sync it between devices. It is optional: every learning feature works without one.</p>
     <p><strong>What we collect and why.</strong></p>
     <table class="legal-table"><thead><tr><th>Information</th><th>Why</th><th>How it's protected</th></tr></thead><tbody>
-      <tr><td>Email address</td><td>To sign you in, send verification and password-reset codes, and tell you about security changes to your account</td><td>Encrypted (AES-256-GCM) in our database; looked up only through a keyed one-way index</td></tr>
-      <tr><td>Username</td><td>To sign you in and identify your account</td><td>Encrypted the same way</td></tr>
-      <tr><td>Password</td><td>To sign you in</td><td>Never stored. We keep only a salted Argon2id hash, which is itself encrypted. We cannot see or recover your password</td></tr>
-      <tr><td>Your progress and settings (as in section 2, without reminder time or appearance)</td><td>To sync between your devices</td><td>Encrypted</td></tr>
-      <tr><td>Sign-in sessions: a device label (for example "Android app"), when each session started and was last used</td><td>To keep you signed in and let you sign out everywhere</td><td>Session tokens are stored only as a one-way hash; the device label is encrypted</td></tr>
-      <tr><td>Your IP address and the email or username you tried, as short-lived counters</td><td>To block password-guessing and abuse (rate limiting)</td><td>Stored only as a keyed hash and deleted automatically within 24 hours</td></tr>
+      <tr><td>Email address</td><td>To sign you in, send verification and password-reset codes, and tell you about security changes to your account.</td><td>Encrypted (AES-256-GCM) in our database, and looked up only through a keyed one-way index.</td></tr>
+      <tr><td>Username</td><td>To sign you in and identify your account.</td><td>Encrypted the same way.</td></tr>
+      <tr><td>Password</td><td>To sign you in.</td><td>Never stored. We keep only a salted Argon2id hash, which is itself encrypted. We cannot see or recover your password.</td></tr>
+      <tr><td>Your progress and settings (as in section 2, without reminder time or appearance)</td><td>To sync between your devices.</td><td>Encrypted.</td></tr>
+      <tr><td>Sign-in sessions: a device label (for example "Android app"), when each session started and was last used.</td><td>To keep you signed in and let you sign out everywhere.</td><td>Session tokens are stored only as a one-way hash, and the device label is encrypted.</td></tr>
+      <tr><td>Your IP address and the email or username you tried, as short-lived counters.</td><td>To block password-guessing and abuse (rate limiting).</td><td>Stored only as a keyed hash and deleted automatically within 24 hours.</td></tr>
     </tbody></table>
     <p><strong>Legal basis</strong> (EU/UK): providing the account you asked for (contract), and our legitimate interest in keeping accounts secure. You agreed to the Terms when you created the account.</p>
     <p><strong>Password safety check.</strong> When you choose a password, our server checks whether it has appeared in known data breaches using the Have I Been Pwned "range" service. Only the first five characters of a one-way SHA-1 hash of the password are sent, so neither the service nor anyone watching can learn your password.</p>
@@ -125,8 +125,8 @@
     <p class="meta">Effective ${esc(c().effectiveDate || '')}</p>
     <p>${app()} uses <strong>no cookies</strong> and no tracking technologies. It stores a small amount of data on your device using local storage:</p>
     <table class="legal-table"><thead><tr><th>Name</th><th>Purpose</th><th>Kept for</th></tr></thead><tbody>
-      <tr><td><code>ekigo:v2</code></td><td>Your progress, review schedule and settings. Strictly necessary for the app to remember where you are.</td><td>Until you delete your data, clear site data or uninstall</td></tr>
-      ${accounts() ? '<tr><td><code>ekigo:session</code></td><td>Only if you log in: a random sign-in token, your username and email, so you stay signed in. Strictly necessary for the account feature you asked for.</td><td>Until you log out, the sign-in expires, or you delete your data</td></tr>' : ''}
+      <tr><td><code>ekigo:v2</code></td><td>Your progress, review schedule and settings. Strictly necessary for the app to remember where you are.</td><td>Until you delete your data, clear site data or uninstall.</td></tr>
+      ${accounts() ? '<tr><td><code>ekigo:session</code></td><td>Only if you log in: a random sign-in token, your username and email, so you stay signed in. Strictly necessary for the account feature you asked for.</td><td>Until you log out, the sign-in expires, or you delete your data.</td></tr>' : ''}
     </tbody></table>
     <p>${accounts() ? 'Apart from syncing your progress to your own account when you are signed in, nothing' : 'Nothing'} in this storage is shared with us or anyone else, and it isn't used for advertising or analytics. You can clear it at any time from <em>Me → Delete all my data</em>.</p>`;
 

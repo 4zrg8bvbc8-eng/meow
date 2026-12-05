@@ -108,13 +108,13 @@
 
     signup: () => page('Create your account', 'Takes a minute. We\'ll email you a code to confirm it\'s you.', formTag('signup', `
       ${field({ name: 'email', label: 'Email', type: 'email', value: form.email, auto: 'email', attrs: emailAttrs })}
-      ${field({ name: 'username', label: 'Username', value: form.username, auto: 'username', attrs: usernameAttrs, hint: `${R.USERNAME.min}–${R.USERNAME.max} characters: letters, numbers, _ and . · no spaces. Other learners may see it later.` })}
+      ${field({ name: 'username', label: 'Username', value: form.username, auto: 'username', attrs: usernameAttrs, hint: `${R.USERNAME.min}–${R.USERNAME.max} characters: letters, numbers, underscores and full stops. No spaces. Other learners may see it later.` })}
       ${field({ name: 'password', label: 'Password', type: 'password', auto: 'new-password', attrs: pwAttrs })}
       ${meter('password')}
       ${field({ name: 'confirm', label: 'Confirm password', type: 'password', auto: 'new-password', attrs: pwAttrs })}
-      ${check('ageConfirmed', `I'm ${CFG.minimumAge} or older`)}
-      ${check('acceptTerms', `I agree to the <a href="#legal-terms" data-peek="terms">Terms of Use</a> and have read the <a href="#legal-privacy" data-peek="privacy">Privacy Policy</a>`)}
-    `, 'Create account') + `<p class="acct-alt">Already have an account? <button class="link" data-acct="go" data-to="login">Log in</button></p>`),
+      ${check('ageConfirmed', `I'm ${CFG.minimumAge} or older.`)}
+      ${check('acceptTerms', `I agree to the <a href="#legal-terms" data-peek="terms">Terms of Use</a> and have read the <a href="#legal-privacy" data-peek="privacy">Privacy Policy</a>.`)}
+    `, 'Create account') + `<p class="acct-alt">Already have an account? <button class="link" data-acct="go" data-to="login">Log in</button>.</p>`),
 
     verify: () => page('Check your email', `Enter the 6-digit code we sent to <b>${esc(form.email)}</b>. It expires in 15 minutes. Can't see it? Check your spam folder.`, formTag('verify', `
       ${field({ name: 'code', label: 'Verification code', value: '', auto: 'one-time-code', attrs: codeAttrs })}
@@ -185,7 +185,7 @@
       <p class="muted">Progress saved on this device stays here. To remove it too, use Me → Delete all my data afterwards.</p></div>` + formTag('delete', `
       <input type="text" name="user-hint" autocomplete="username" value="${esc((API.session()?.user || {}).username)}" hidden>
       ${field({ name: 'password', label: 'Enter your password to confirm', type: 'password', auto: 'current-password', attrs: pwAttrs })}
-      ${check('understand', 'I understand my account will be permanently deleted')}
+      ${check('understand', 'I understand my account will be permanently deleted.')}
     `, 'Delete my account permanently')),
   };
 
@@ -262,7 +262,7 @@
     req.textContent = s.ok ? '✓ Meets the minimum' : 'Minimum: Medium';
     req.classList.toggle('met', s.ok);
     const tips = pw ? [...s.problems, ...s.hints] : [`Use ${R.PASSWORD.min} or more characters. A few unrelated words is easy to remember and hard to guess.`];
-    m.querySelector('.pwm-tips').innerHTML = [...new Set(tips)].slice(0, 3).map((t) => `<li>${esc(t)}</li>`).join('');
+    m.querySelector('.pwm-tips').innerHTML = [...new Set(tips)].slice(0, 3).map((t) => `<li>${esc(/[.!?]$/.test(t.trim()) ? t.trim() : t.trim() + '.')}</li>`).join('');
   }
 
   function validate(f, { showAll = false } = {}) {
@@ -465,7 +465,7 @@
         if (!b) return;
         if (b.dataset.x === 'close') return el.remove();
         if (b.dataset.x === 'copy') {
-          try { await navigator.clipboard.writeText(text); H.toast('Copied'); } catch (err) { el.querySelector('textarea').select(); H.toast('Select the text and copy it'); }
+          try { await navigator.clipboard.writeText(text); H.toast('Copied.'); } catch (err) { el.querySelector('textarea').select(); H.toast('Select the text and copy it.'); }
         }
         if (b.dataset.x === 'save') {
           const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -495,7 +495,7 @@
       case 'offline': return 'Offline. Changes will sync when you\'re back online.';
       case 'error': return 'Couldn\'t sync just now. We\'ll try again.';
       case 'pending': return 'Changes waiting to sync…';
-      default: return at ? `Up to date · synced ${ago(at)}` : 'Not synced yet';
+      default: return at ? `Up to date. Synced ${ago(at)}.` : 'Not synced yet.';
     }
   }
   function paintStatus() {

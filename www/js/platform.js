@@ -34,9 +34,9 @@
 
   const REMINDER_ID = 7001;
   const lines = [
-    ['Kuro is waiting at the platform', 'A five-minute lesson keeps your streak going.'],
+    ['Kuro is waiting at the platform!', 'A five-minute lesson keeps your streak going.'],
     ['今日も がんばろう！', 'Let\'s do our best today too. Your next station is ready.'],
-    ['Time for a quick review', 'Words you learned are about to slip. Catch them now.'],
+    ['Time for a quick review!', 'Words you learned are about to slip. Catch them now.'],
   ];
 
   async function setReminder(enabled, time) {

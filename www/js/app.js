@@ -15,10 +15,10 @@
   // ================================================================ state
   // Daily goal tiers are named after Japanese train services; progress is counted in kilometres travelled.
   const GOALS = [
-    { km: 15, glyph: '各', name: 'Local', ja: '各駅停車', time: 'About 5 minutes a day' },
-    { km: 30, glyph: '快', name: 'Rapid', ja: '快速', time: 'About 10 minutes a day' },
-    { km: 45, glyph: '急', name: 'Express', ja: '急行', time: 'About 15 minutes a day' },
-    { km: 75, glyph: '新', name: 'Shinkansen', ja: '新幹線', time: '25 minutes or more' },
+    { km: 15, glyph: '各', name: 'Local', ja: '各駅停車', time: 'About 5 minutes a day.' },
+    { km: 30, glyph: '快', name: 'Rapid', ja: '快速', time: 'About 10 minutes a day.' },
+    { km: 45, glyph: '急', name: 'Express', ja: '急行', time: 'About 15 minutes a day.' },
+    { km: 75, glyph: '新', name: 'Shinkansen', ja: '新幹線', time: '25 minutes or more.' },
   ];
   const nearestGoal = (n) => GOALS.reduce((a, b) => (Math.abs(b.km - n) < Math.abs(a.km - n) ? b : a)).km;
   const defaults = () => ({
@@ -139,6 +139,8 @@
   }
 
   // ================================================================ html helpers
+  /** Add a closing full stop unless the text already ends in punctuation; stop(s, '') removes a trailing one (for text inside quotes). */
+  const stop = (s, end = '.') => { const t = String(s ?? '').trim(); if (end === '') return t.replace(/[.。]$/, ''); return /[.!?…:。！？」)"”]$/.test(t) ? t : t + end; };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function ruby(jp, reading, furigana) {
     if (!furigana || !K.hasKanji(jp) || jp === reading) return esc(jp);
@@ -151,9 +153,10 @@
   function jp(item, opts = {}) {
     const fur = opts.furigana ?? state.settings.furigana;
     const rom = opts.romaji ?? state.settings.romaji;
-    const body = item.type === 'sentence' ? item.tokens.map((t) => ruby(t.jp, t.reading, fur)).join('') + (opts.punct ? esc(item.display.slice(item.jp.length)) : '') : ruby(item.jp, item.reading, fur);
-    return `<span class="jp" lang="ja">${body}</span>` + (rom ? `<span class="rom">${esc(item.romaji)}</span>` : '');
+    const body = item.type === 'sentence' ? item.tokens.map((t) => ruby(t.jp, t.reading, fur)).join('') + esc(item.display.slice(item.jp.length)) : ruby(item.jp, item.reading, fur);
+    return `<span class="jp" lang="ja">${body}</span>` + (rom ? `<span class="rom">${esc(romText(item))}</span>` : '');
   }
+  const romText = (item) => item.romajiText || item.romaji;
   const spoken = (item) => (item.type === 'sentence' ? item.jp : item.reading);
   const audioOn = () => state.settings.audio && speech.available();
   const say = (item, slow) => (state.settings.audio && item ? speech.speak(spoken(item), { slow }) : Promise.resolve());
@@ -253,6 +256,7 @@
       <nav class="nav" aria-label="Main">${TABS.map((t) => `<a href="#${t.id}" ${t.id === r ? 'aria-current="page"' : ''}>${t.icon}<span>${t.label}</span>${t.id === 'practice' && badge ? `<span class="dot">${badge > 99 ? '99+' : badge}</span>` : ''}</a>`).join('')}</nav>
     </div>`;
     document.title = 'Ekigo';
+    ART.fitAll();
     if (r === 'chars') mountCharPads();
   }
 
@@ -299,7 +303,7 @@
       const stations = line.lessons.map((l) => {
         const ok = stationUnlocked(l);
         const isNext = next && next.id === l.id;
-        const sub = readDone(l) ? `<span class="pips">${pips(l)}</span>` : rec(l).skipped ? 'Skipped · come back any time' : isNext ? 'Next stop' : ok ? (l.story ? 'Story' : 'Open') : 'Locked';
+        const sub = readDone(l) ? `<span class="pips">${pips(l)}</span>` : rec(l).skipped ? 'Skipped. Come back any time.' : isNext ? 'Next stop' : ok ? (l.story ? 'Story' : 'Open') : 'Locked';
         return `<li class="station ${ok ? '' : 'locked'} ${isNext ? 'next' : ''}">${roundel(l, isNext ? 'here' : '')}
           <div><div class="t">${esc(l.title)}</div><div class="s">${sub}</div></div>
           ${ok ? `<button class="go" data-station="${l.id}" aria-label="Open ${esc(l.title)}">${ICON.chev.replace('class="chev"', 'style="transform:rotate(-90deg)"')}</button>` : `<span class="lock" aria-label="Locked">${ICON.lock}</span>`}</li>`;
@@ -308,7 +312,7 @@
         <summary><span class="emblem seigaiha"><span>${esc(line.motif)}</span></span>
           <div><h3>${esc(line.name)}<span>${esc(line.jp)}</span></h3><p>${esc(line.blurb)}</p></div>
           <span class="ring">${ringSvg(n / line.lessons.length, line.color)}<span>${n}/${line.lessons.length}</span></span></summary>
-        ${unlocked ? '' : `<div class="line-locked"><span>Opens after ${esc(reqNames)}</span><button class="btn small ghost" data-testout="${line.id}">Skip ahead</button></div>`}
+        ${unlocked ? '' : `<div class="line-locked"><span>Opens after ${esc(reqNames)}.</span><button class="btn small ghost" data-testout="${line.id}">Skip ahead</button></div>`}
         <ol class="stations">${stations}</ol>
         ${unlocked && !lineComplete(line) && line.lessons.some((l) => !cleared(l)) ? `<div class="line-locked"><span>Already know this?</span><button class="btn small ghost" data-testout="${line.id}">Take the skip-ahead test</button></div>` : ''}
       </details>`;
@@ -330,7 +334,7 @@
         ${ticket}
         ${laterHTML}
         <section class="section"><div class="cards2">
-          <div class="card feature">${ART.cat(todayXP() >= goal ? 'cheer' : 'curious')}<div style="flex:1"><b>Today's journey</b><div class="muted">${todayXP() >= goal ? 'Arrived for today. よくできました!' : `${goal - todayXP()} km to go`}</div><div class="goalbar"><i style="width:${Math.min(100, (todayXP() / goal) * 100)}%"></i></div></div></div>
+          <div class="card feature">${ART.cat(todayXP() >= goal ? 'cheer' : 'curious')}<div style="flex:1"><b>Today's journey</b><div class="muted">${todayXP() >= goal ? 'Arrived for today. よくできました!' : `${goal - todayXP()} km to go.`}</div><div class="goalbar"><i style="width:${Math.min(100, (todayXP() / goal) * 100)}%"></i></div></div></div>
           <button class="card feature" style="border:0;text-align:left" data-review="${due ? 'due' : 'weak'}" ${learnedCount() ? '' : 'disabled'}><span class="big">${due}</span><div><b>${due ? 'Ready to review' : 'All caught up'}</b><div class="muted">${learnedCount() ? (due ? 'Catch these before you forget.' : 'Tap to practise your weakest words.') : 'Finish a station to start reviewing.'}</div></div></button>
         </div></section>
         <section class="section"><h2 class="h2">Route map <small>${course.lessons.filter(cleared).length}/${course.lessons.length} stations</small></h2>${lines}</section>
@@ -346,9 +350,9 @@
     if (!l) return;
     if (!stationUnlocked(l)) return toast('Finish the station before this one first.');
     const desc = {
-      read: l.story ? 'Read the story, then answer questions' : l.kind === 'kana' ? 'Learn the characters and their sounds' : 'Learn new words and sentences',
-      speak: l.story ? 'Read the story aloud, line by line' : 'Say each word and sentence aloud',
-      write: l.kind === 'kana' || l.kind === 'kanji' ? 'Trace and write each character' : l.kind === 'sentences' ? 'Compose the sentences yourself' : 'Write the words by hand',
+      read: l.story ? 'Read the story, then answer questions.' : l.kind === 'kana' ? 'Learn the characters and their sounds.' : 'Learn new words and sentences.',
+      speak: l.story ? 'Read the story aloud, line by line.' : 'Say each word and sentence aloud.',
+      write: l.kind === 'kana' || l.kind === 'kanji' ? 'Trace and write each character.' : l.kind === 'sentences' ? 'Compose the sentences yourself.' : 'Write the words by hand.',
     };
     const rows = l.skills.map((s) => {
       const r = rec(l)[s];
@@ -446,7 +450,7 @@
     const strokes = (NN.strokes || {})[ch] || (ch.length > 1 ? null : null);
     const label = item ? (item.type === 'kanji' ? `${item.jp} (${item.reading}) — ${item.en}` : item.romaji) : K.toRomaji(ch);
     const el = overlay(`<div style="--c:var(--accent)">
-      <div class="sheet-head"><div style="font:600 64px/1 var(--jp)" lang="ja">${esc(ch)}</div><div><h2>${esc(label)}</h2><p class="muted">${strokes ? `${strokes.length} stroke${strokes.length > 1 ? 's' : ''} · trace the grey guide in order` : 'Combination of two characters'}</p>${item?.note ? `<p class="muted" style="font-size:14px">${esc(item.note)}</p>` : ''}</div></div>
+      <div class="sheet-head"><div style="font:600 64px/1 var(--jp)" lang="ja">${esc(ch)}</div><div><h2>${esc(label)}</h2><p class="muted">${strokes ? `${strokes.length} stroke${strokes.length > 1 ? 's' : ''}. Trace the grey guide in order.` : 'A combination of two characters.'}</p>${item?.note ? `<p class="muted" style="font-size:14px">${esc(item.note)}</p>` : ''}</div></div>
       <div class="write-wrap" style="margin:14px 0"><div id="charpad"></div>
         <div class="pad-tools"><button class="btn small ghost" data-say-text="${esc(item ? spoken(item) : ch)}">${ICON.speaker} Listen</button><button class="btn small ghost" data-pad="demo">${ICON.replay} Stroke order</button><button class="btn small ghost" data-pad="restart">Clear</button></div></div>
       <div class="sheet-foot"><span class="muted" id="padmsg"></span><button class="btn small ghost" data-x="close">Close</button></div></div>`);
@@ -504,17 +508,17 @@
         ${sw('skills.write', 'Writing', 'Trace and write kana and kanji, and compose sentences.')}
       </div></section>
       <section class="section"><h2 class="h2">Display & sound</h2><div class="card">
-        ${sw('furigana', 'Furigana', 'Small readings above kanji')}
+        ${sw('furigana', 'Furigana', 'Small readings above kanji.')}
         ${sw('romaji', 'Romaji', 'Latin-letter readings. Turn off once kana feels comfortable.')}
-        <div class="setting"><span>Appearance<small>Follow your device or choose</small></span><div class="segs">${[['', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([v, n]) => `<button data-theme="${v}" aria-pressed="${state.settings.theme === v}">${n}</button>`).join('')}</div></div>
+        <div class="setting"><span>Appearance<small>Follow your device, or pick one.</small></span><div class="segs">${[['', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([v, n]) => `<button data-theme="${v}" aria-pressed="${state.settings.theme === v}">${n}</button>`).join('')}</div></div>
         ${sw('audio', 'Japanese audio', voice)}
-        ${sw('sfx', 'Sound effects', 'Chimes for right and wrong answers')}
-        ${sw('haptics', 'Vibration', 'A light tap on answers (phone app)')}
-        ${PF.canRemind() ? `<div class="setting"><span>Daily reminder<small>A gentle nudge at the same time each day</small></span><span class="row"><input type="time" value="${esc(state.settings.reminder.time)}" data-remindtime aria-label="Reminder time"><input type="checkbox" class="switch" data-setting="reminder.on" ${state.settings.reminder.on ? 'checked' : ''}></span></div>` : ''}
-        ${sw('unlockAll', 'Unlock everything', 'Open every line and station now')}
+        ${sw('sfx', 'Sound effects', 'Chimes for right and wrong answers.')}
+        ${sw('haptics', 'Vibration', 'A light tap on answers (phone app).')}
+        ${PF.canRemind() ? `<div class="setting"><span>Daily reminder<small>A gentle nudge at the same time each day.</small></span><span class="row"><input type="time" value="${esc(state.settings.reminder.time)}" data-remindtime aria-label="Reminder time"><input type="checkbox" class="switch" data-setting="reminder.on" ${state.settings.reminder.on ? 'checked' : ''}></span></div>` : ''}
+        ${sw('unlockAll', 'Unlock everything', 'Open every line and station now.')}
       </div></section>
       <section class="section"><h2 class="h2">Backup</h2><p class="muted" style="margin-bottom:10px">${NN.account.signedIn() ? 'Your progress syncs to your account automatically. You can also copy a backup by hand.' : 'Progress lives on this device. Copy it to move to another device, then paste it there.'}</p>
-        <textarea id="backup" aria-label="Progress backup" placeholder="Paste a backup here to restore it"></textarea>
+        <textarea id="backup" aria-label="Progress backup" placeholder="Paste a backup here to restore it."></textarea>
         <div class="row" style="margin-top:10px"><button class="btn dark small" data-act="export">Copy my progress</button><button class="btn ghost small" data-act="import">Restore</button></div></section>
       <section class="section"><h2 class="h2">About & legal</h2>
         ${missing.length ? `<p class="muted" style="margin-bottom:10px"><mark class="todo">Publisher details missing</mark> Fill in js/config.js before publishing.</p>` : ''}
@@ -549,19 +553,19 @@
         </div><div class="onb-foot"><button class="btn wide" data-onbnext>Continue</button></div>`;
     } else if (s === 2) {
       body = `${dots}<h1>What do you want to practise?</h1><p class="lead">Reading is the core of every station. Speaking and writing are optional: skip them now and they'll wait for you in Practice.</p><div class="choices">
-        <button class="choice" aria-pressed="true" disabled><span class="g" lang="ja">読</span><span>Reading & listening<small>Always included</small></span><span class="tick">${ICON.check}</span></button>
-        ${choice('speak', '', onb.speak, '話', 'Speaking', 'Say phrases aloud and get feedback')}
-        ${choice('write', '', onb.write, '書', 'Writing', 'Trace kana and kanji with your finger')}
+        <button class="choice" aria-pressed="true" disabled><span class="g" lang="ja">読</span><span>Reading & listening<small>Always included.</small></span><span class="tick">${ICON.check}</span></button>
+        ${choice('speak', '', onb.speak, '話', 'Speaking', 'Say phrases aloud and get feedback.')}
+        ${choice('write', '', onb.write, '書', 'Writing', 'Trace kana and kanji with your finger.')}
         </div><div class="onb-foot"><button class="btn wide" data-onbnext>Continue</button></div>`;
     } else if (s === 3) {
       body = `${dots}<h1>Where should we start?</h1><p class="lead">Already know some? Take a short test and skip ahead.</p><div class="choices">
-        ${choice('level', 0, onb.level === 0, 'あ', 'I\'m brand new', 'Start from the very first character')}
-        ${choice('level', 1, onb.level === 1, 'か', 'I can read hiragana', 'Take the hiragana test first')}
-        ${choice('level', 2, onb.level === 2, 'カ', 'I can read hiragana and katakana', 'Take a skip-ahead test for both scripts')}
+        ${choice('level', 0, onb.level === 0, 'あ', 'I\'m brand new', 'Start from the very first character.')}
+        ${choice('level', 1, onb.level === 1, 'か', 'I can read hiragana', 'Take the hiragana test first.')}
+        ${choice('level', 2, onb.level === 2, 'カ', 'I can read hiragana and katakana', 'Take a skip-ahead test for both scripts.')}
         </div><div class="onb-foot"><button class="btn wide" data-onbnext>Continue</button></div>`;
     } else if (s === 4 && PF.canRemind()) {
       body = `${dots}<h1>Want a daily reminder?</h1><p class="lead">Little and often is how languages stick. We'll send one quiet notification a day.</p>
-        <div class="card"><div class="setting"><span>Remind me at<small>You can change or turn this off in Me</small></span><input type="time" value="${esc(onb.time)}" data-onbtime aria-label="Reminder time"></div></div>
+        <div class="card"><div class="setting"><span>Remind me at<small>You can change or turn this off in Me.</small></span><input type="time" value="${esc(onb.time)}" data-onbtime aria-label="Reminder time"></div></div>
         <div class="onb-foot"><button class="btn wide" data-onbremind="yes">${ICON.bell} Turn on reminders</button><button class="btn ghost wide" data-onbremind="no">Not now</button></div>`;
     } else {
       body = `${dots}<h1>Your privacy, simply.</h1><p class="lead">No ads and no tracking. Your progress stays on this device unless you choose to create an account to sync it. The microphone is only used when you tap it in a speaking exercise.</p>
@@ -569,6 +573,8 @@
         <p class="consent">By continuing you agree to the <a href="#legal-terms" data-peek="terms">Terms of Use</a> and confirm you've read the <a href="#legal-privacy" data-peek="privacy">Privacy Policy</a>.</p></div>`;
     }
     $app.innerHTML = `<div class="onb"><div class="onb-art">${ART.hero(ART.timeOfDay())}${ART.cat(s === 0 ? 'happy' : s === steps - 1 ? 'cheer' : 'curious')}</div><div class="onb-body">${body}</div></div>`;
+    ART.fitAll();
+    window.scrollTo(0, 0);
   }
   async function finishOnboarding() {
     state.settings.goal = onb.goal;
@@ -666,7 +672,7 @@
         const note = it.note || (it.type === 'kana' ? `Sounds like “${it.romaji}”.` : '');
         return `<div class="prompt">New ${kindWord(it)}</div><div class="focus ${it.type === 'kana' ? 'kana' : ''}">
           ${it.type === 'kanji' ? `<span class="kicker-chip">Kanji ${esc(it.kanji)}</span>` : ''}
-          ${jp(it, { romaji: false, punct: true })}<div class="rom">${esc(it.romaji)}</div>
+          ${jp(it, { romaji: false })}<div class="rom">${esc(romText(it))}</div>
           ${it.type !== 'kana' ? `<div class="en">${esc(it.en)}</div>` : ''}
           ${note ? `<p class="note">${esc(note)}</p>` : ''}
           ${audioOn() ? speakBtns(it, 'big') : ''}</div>`;
@@ -675,12 +681,12 @@
       case 'match': return matchBody(ex);
       case 'type': {
         const reading = ex.mode === 'reading';
-        return `<div class="prompt">${reading ? `How do you read this ${kindWord(it)}?` : `Type <q>${esc(it.en)}</q> in Japanese`}</div>
+        return `<div class="prompt">${reading ? `How do you read this ${kindWord(it)}?` : `Type <q>${esc(stop(it.en, ''))}</q> in Japanese.`}</div>
           ${reading ? `<div class="focus ${it.type === 'kana' ? 'kana' : ''}">${jp(it, { romaji: false, furigana: false })}</div>` : ''}
-          <div class="type-box"><input id="typed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Type in romaji or kana" aria-label="Your answer" value="${esc(session.sel)}" ${session.answered ? 'disabled' : ''}>
+          <div class="type-box"><input id="typed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Type in romaji or kana." aria-label="Your answer" value="${esc(session.sel)}" ${session.answered ? 'disabled' : ''}>
           <div class="preview" id="preview" lang="ja" aria-live="polite">${esc(K.typedToKana(session.sel))}</div></div>`;
       }
-      case 'compose': return `<div class="prompt">Type this sentence in Japanese</div><div class="focus"><div class="en">${esc(it.en)}</div>${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}</div>
+      case 'compose': return `<div class="prompt">Type this sentence in Japanese.</div><div class="focus"><div class="en">${esc(it.en)}</div>${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}</div>
           <div class="type-box"><input id="typed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Type in romaji or kana, e.g. watashi wa…" aria-label="Your sentence" value="${esc(session.sel)}" ${session.answered ? 'disabled' : ''}>
           <div class="preview" id="preview" lang="ja" aria-live="polite">${esc(K.typedToKana(session.sel))}</div></div>`;
       case 'build': return buildBody(ex);
@@ -726,14 +732,14 @@
       const face = side === 'left' ? jp(o, { romaji: false, furigana: !o.kanjiFocus && state.settings.furigana }) : `<span>${esc(meaning(o))}</span>`;
       return `<button class="opt ${o.type === 'kana' && side === 'left' ? 'kana' : ''} ${s.done.includes(id) ? 'gone' : ''}" data-match="${side}" data-id="${esc(id)}" aria-pressed="${s[side] === id}" ${s.done.includes(id) ? 'disabled' : ''}>${face}</button>`;
     };
-    return `<div class="prompt">Connect each pair</div><div class="match"><div class="col">${ex.left.map((id) => btn('left', id)).join('')}</div><div class="col">${ex.right.map((id) => btn('right', id)).join('')}</div></div>`;
+    return `<div class="prompt">Connect each pair.</div><div class="match"><div class="col">${ex.left.map((id) => btn('left', id)).join('')}</div><div class="col">${ex.right.map((id) => btn('right', id)).join('')}</div></div>`;
   }
 
   const tileFace = (ex, t) => (ex.mode === 'en' ? `<span>${esc(t.text)}</span>` : `<span class="jp" lang="ja">${ruby(t.jp, t.reading, state.settings.furigana)}</span>${state.settings.romaji ? `<span class="rom">${esc(t.romaji)}</span>` : ''}`);
   function buildBody(ex) {
     const it = ex.item;
-    const prompt = { en: 'What does this sentence mean?', jp: 'Build this in Japanese', listen: 'Build the sentence you hear' }[ex.mode];
-    const focus = ex.mode === 'en' ? `<div class="focus">${jp(it, { punct: true })}${audioOn() ? speakBtns(it, 'small') : ''}</div>`
+    const prompt = { en: 'What does this sentence mean?', jp: 'Build this in Japanese.', listen: 'Build the sentence you hear.' }[ex.mode];
+    const focus = ex.mode === 'en' ? `<div class="focus">${jp(it)}${audioOn() ? speakBtns(it, 'small') : ''}</div>`
       : ex.mode === 'jp' ? `<div class="focus"><div class="en">${esc(it.en)}</div></div>` : `<div class="focus">${speakBtns(it, 'huge')}</div>`;
     const chosen = session.sel.map((ti) => `<button class="tok" data-unpick="${ti}" ${session.answered ? 'disabled' : ''}>${tileFace(ex, ex.tiles[ti])}</button>`).join('');
     const bank = ex.tiles.map((t, ti) => `<button class="tok ${session.sel.includes(ti) ? 'used' : ''}" data-pick="${ti}" ${session.answered ? 'disabled' : ''}>${tileFace(ex, t)}</button>`).join('');
@@ -762,16 +768,16 @@
     } else {
       const meter = sp.status === 'done' ? `<div class="meter"><i style="width:${Math.round(sp.score * 100)}%"></i></div><div class="heard">${sp.heard.length ? `We heard: <span lang="ja">${esc(sp.heard[0])}</span>` : 'We didn\'t catch that.'}</div>` : '';
       zone = `<div class="mic-zone"><button class="mic ${sp.status === 'listening' ? 'listening' : ''}" data-act="mic" aria-label="${sp.status === 'listening' ? 'Listening' : 'Tap and speak'}" ${session.answered ? 'disabled' : ''}>${ICON.mic}</button>
-        <div class="muted" style="font-weight:800">${sp.status === 'listening' ? 'Listening… speak now' : sp.status === 'done' && !session.answered ? 'Close! Tap to try again.' : session.answered ? '' : 'Tap the microphone and speak'}</div>${meter}</div>`;
+        <div class="muted" style="font-weight:800">${sp.status === 'listening' ? 'Listening… speak now.' : sp.status === 'done' && !session.answered ? 'Close! Tap to try again.' : session.answered ? '' : 'Tap the microphone and speak.'}</div>${meter}</div>`;
     }
-    return `<div class="prompt">Say this aloud</div><div class="focus">${jp(it, { punct: true })}<div class="en">${esc(it.en)}</div>${audioOn() ? speakBtns(it, 'big') : ''}</div>${zone}`;
+    return `<div class="prompt">Say this aloud.</div><div class="focus">${jp(it)}<div class="en">${esc(it.en)}</div>${audioOn() ? speakBtns(it, 'big') : ''}</div>${zone}`;
   }
 
   function writeBody(ex) {
     const it = ex.item;
     const prompt = ex.mode === 'trace'
-      ? (it.type === 'kana' ? `Trace <q>${esc(it.jp)}</q> (${esc(it.romaji)})` : `Trace <q>${esc(ex.text)}</q> — ${esc(it.en)}`)
-      : (it.type === 'kana' ? `Write the ${it.script} for <q>${esc(it.romaji)}</q>` : it.type === 'kanji' ? `Write the kanji for <q>${esc(it.en)}</q> <span lang="ja">(${esc(it.reading)})</span>` : `Write <q>${esc(it.en)}</q> <span lang="ja">(${esc(it.reading)})</span>`);
+      ? (it.type === 'kana' ? `Trace <q>${esc(it.jp)}</q> (${esc(it.romaji)}).` : `Trace <q>${esc(ex.text)}</q> (${esc(stop(it.en, ''))}).`)
+      : (it.type === 'kana' ? `Write the ${it.script} for <q>${esc(it.romaji)}</q>.` : it.type === 'kanji' ? `Write the kanji for <q>${esc(it.en)}</q> <span lang="ja">(${esc(it.reading)})</span>.` : `Write <q>${esc(stop(it.en, ''))}</q> <span lang="ja">(${esc(it.reading)})</span>.`);
     return `<div class="prompt">${prompt}</div><div class="write-wrap"><div id="padhost"></div>
       <div class="pad-tools"><button class="btn small ghost" data-pad="demo">${ICON.replay} Stroke order</button><button class="btn small ghost" data-pad="hint">${ICON.hint} Hint</button><button class="btn small ghost" data-pad="restart">Clear</button></div></div>`;
   }
@@ -819,7 +825,7 @@
     else if (ex.kind === 'quiz') ans = esc(ex.answer);
     else if (ex.kind === 'write') ans = ok ? `Clean strokes${session.extra?.writeMisses ? ` (${session.extra.writeMisses} retr${session.extra.writeMisses > 1 ? 'ies' : 'y'})` : ''}.` : 'Finished, but some strokes needed help. Practise it again in the Write tab.';
     else if (ex.kind === 'speak') ans = session.sel.self ? 'Keep practising out loud — it builds confidence.' : ok ? `Pronunciation match ${Math.round(session.sel.score * 100)}%.` : 'Keep practising this one.';
-    else if (it.type === 'sentence') ans = `<div>${jp(it, { romaji: false, punct: true })}<span class="rom">${esc(it.romaji)}</span></div><div>${esc(it.en)}</div>`;
+    else if (it.type === 'sentence') ans = `<div>${jp(it, { romaji: false })}<span class="rom">${esc(romText(it))}</span></div><div>${esc(it.en)}</div>`;
     else if (it.type === 'kana') ans = `<span class="jp" lang="ja">${esc(it.jp)}</span><span class="rom">${esc(it.romaji)}</span>`;
     else ans = `<span class="jp" lang="ja">${ruby(it.jp, it.reading, true)}</span><span class="rom">${esc(it.romaji)}</span> = ${esc(it.en)}`;
     const note = !ok && it && it.note ? `<div class="note" style="margin:4px 0 0">${esc(it.note)}</div>` : '';
@@ -1031,11 +1037,10 @@
     $app.innerHTML = `<div class="done-screen"><canvas aria-hidden="true"></canvas>
       ${ART.cat(s.mistakes === 0 ? 'cheer' : 'happy')}
       <div><h1>${title}</h1><p style="margin-top:6px">${esc(sub || (s.mistakes === 0 ? 'A perfect run. Kuro the station cat approves.' : 'Anything you missed will come back in reviews until it sticks.'))}</p></div>
-      ${goalHit ? '<div class="goal-hit">Today\'s journey complete · 到着</div>' : ''}
+      ${goalHit ? '<div class="goal-hit">Today\'s journey is complete! 到着</div>' : ''}
       ${stamps.map((st) => `<div class="new-stamp">${ART.stamp(st.glyph, st.sub, '#ffd166', true)}<span>New stamp: ${esc(st.label)}</span></div>`).join('')}
-      <div class="kippu"><header>${headline}<span class="sub" lang="ja">${{ read: 'とうちゃく', review: 'ふくしゅう', speak: 'はなす', write: 'かく', testout: 'しけん' }[s.kind]}</span></header>
-        <div class="cells"><div><b>+${xp}</b><span>km</span></div><div><b>${acc}%</b><span>${s.kind === 'speak' ? 'spoken' : 'accuracy'}</span></div><div><b>${Math.floor(secs / 60)}:${pad2(secs % 60)}</b><span>time</span></div></div>
-        <span class="punch">${dayKey().slice(5).replace('-', '/')}</span></div>
+      <div class="kippu"><header>${headline}<span class="kippu-side"><span class="sub" lang="ja">${{ read: 'とうちゃく', review: 'ふくしゅう', speak: 'はなす', write: 'かく', testout: 'しけん' }[s.kind]}</span><span class="punch">${dayKey().slice(5).replace('-', '/')}</span></span></header>
+        <div class="cells"><div><b>+${xp}</b><span>km</span></div><div><b>${acc}%</b><span>${s.kind === 'speak' ? 'spoken' : 'accuracy'}</span></div><div><b>${Math.floor(secs / 60)}:${pad2(secs % 60)}</b><span>time</span></div></div></div>
       <div class="row" style="justify-content:center">${nextBtn}<button class="btn ${nextBtn ? 'ghost' : ''}" data-act="home">Back to the map</button></div>
     </div>`;
     ART.petals($app.querySelector('.done-screen canvas'), s.mistakes === 0 || stamps.length ? 3200 : 1800);
@@ -1135,7 +1140,7 @@
         ok: 'Delete everything', danger: true,
         run: async () => {
           if (NN.account.signedIn()) { try { await NN.api.call('POST', '/v1/auth/logout', {}); } catch (e) { /* offline: forget the token anyway */ } NN.api.store(null); }
-          wipeLocal(); go('home'); toast('All data deleted from this device');
+          wipeLocal(); go('home'); toast('All data deleted from this device.');
         },
       });
     }
@@ -1215,7 +1220,7 @@
     const text = JSON.stringify(state);
     const area = document.getElementById('backup');
     area.value = text;
-    try { await navigator.clipboard.writeText(text); toast('Progress copied to clipboard'); } catch (e) { area.select(); toast('Select the text above and copy it'); }
+    try { await navigator.clipboard.writeText(text); toast('Progress copied to clipboard.'); } catch (e) { area.select(); toast('Select the text above and copy it.'); }
   }
   function importProgress() {
     const area = document.getElementById('backup');
@@ -1224,8 +1229,8 @@
       if (!s.srs || !s.done) throw new Error('bad');
       state = s; state.onboarded = true;
       save(); applyTheme(); render();
-      toast('Progress restored');
-    } catch (e) { toast('That doesn\'t look like an Ekigo backup'); }
+      toast('Progress restored.');
+    } catch (e) { toast('That doesn\'t look like an Ekigo backup.'); }
   }
 
   // ================================================================ boot

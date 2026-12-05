@@ -30,42 +30,73 @@
   function hero(tod = timeOfDay()) {
     const s = SKY[tod];
     const night = tod === 'night';
-    const stars = night ? Array.from({ length: 40 }, (_, i) => {
-      const x = (i * 97) % 400, y = (i * 53) % 120, r = (i % 3) * 0.35 + 0.5;
+    const stars = night ? Array.from({ length: 110 }, (_, i) => {
+      const x = (i * 97) % 1400 - 500, y = (i * 53) % 120, r = (i % 3) * 0.35 + 0.5;
       return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${0.4 + (i % 5) / 10}" class="tw" style="animation-delay:${(i % 7) * 0.6}s"/>`;
     }).join('') : '';
-    const clouds = night ? '' : `<g class="drift" fill="#fff" opacity=".75"><ellipse cx="80" cy="58" rx="34" ry="9"/><ellipse cx="98" cy="52" rx="20" ry="9"/><ellipse cx="300" cy="40" rx="28" ry="7"/><ellipse cx="315" cy="35" rx="15" ry="7"/></g>`;
+    const clouds = night ? '' : `<g class="drift" fill="#fff" opacity=".75"><ellipse cx="80" cy="58" rx="34" ry="9"/><ellipse cx="98" cy="52" rx="20" ry="9"/><ellipse cx="300" cy="40" rx="28" ry="7"/><ellipse cx="315" cy="35" rx="15" ry="7"/><ellipse cx="-150" cy="44" rx="30" ry="8"/><ellipse cx="-134" cy="38" rx="16" ry="7"/><ellipse cx="560" cy="66" rx="32" ry="8"/><ellipse cx="578" cy="60" rx="17" ry="7"/></g>`;
     const sunY = tod === 'evening' ? 120 : tod === 'morning' ? 98 : 58;
     const moon = night ? `<circle cx="318" cy="56" r="17" fill="${s.sun}"/><circle cx="326" cy="50" r="15" fill="${s.top}" opacity=".95"/>` : `<circle cx="318" cy="${sunY}" r="${tod === 'evening' ? 30 : 22}" fill="${s.sun}"/>`;
     const windows = Array.from({ length: 4 }, (_, i) => `<rect x="${8 + i * 13}" y="4" width="8" height="5" rx="1.5" fill="${night || tod === 'evening' ? '#ffe7a3' : '#cfe8ff'}"/>`).join('');
     const car = (x, front) => `<g transform="translate(${x} 0)"><rect width="60" height="15" rx="${front ? 7 : 3}" fill="#f5f3ee"/><rect y="10" width="60" height="2.5" fill="#e2553d"/>${windows}</g>`;
+    // The scene is composed in a 400×260 frame and continues to the sides, so wide screens
+    // see more landscape instead of a zoomed-in strip (see fit() below).
     return `<svg class="hero-art" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
-        <linearGradient id="sky-${tod}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.top}"/><stop offset=".62" stop-color="${s.mid}"/><stop offset="1" stop-color="${s.low}"/></linearGradient>
-        <radialGradient id="glow-${tod}" cx=".8" cy=".35" r=".5"><stop offset="0" stop-color="${s.glow}"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient>
+        <linearGradient id="sky-${tod}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="260"><stop offset="0" stop-color="${s.top}"/><stop offset=".62" stop-color="${s.mid}"/><stop offset="1" stop-color="${s.low}"/></linearGradient>
+        <radialGradient id="glow-${tod}" gradientUnits="userSpaceOnUse" cx="320" cy="140" r="200" gradientTransform="scale(1 .65)"><stop offset="0" stop-color="${s.glow}"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient>
         <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe8ff"/></linearGradient>
         ${blossom}
       </defs>
-      <rect width="400" height="260" fill="url(#sky-${tod})"/>
-      <rect width="400" height="260" fill="url(#glow-${tod})"/>
+      <rect x="-1200" width="2800" height="260" fill="url(#sky-${tod})"/>
+      <rect x="-1200" width="2800" height="260" fill="url(#glow-${tod})"/>
       ${stars}${moon}${clouds}
+      <path d="M-470 205 L-330 138 Q-318 132 -306 138 L-150 205 Z M480 205 L610 146 Q622 140 634 146 L800 205 Z" fill="${s.fuji}" opacity=".55"/>
       <path d="M40 205 L170 92 Q200 74 230 92 L372 205 Z" fill="${s.fuji}"/>
       <path d="M200 84 Q215 80 230 92 L372 205 L250 205 Z" fill="${s.fujiShade}"/>
       <path d="M170 92 Q200 74 230 92 L246 106 L234 103 L224 112 L212 102 L200 113 L189 101 L178 110 L165 99 Z" fill="url(#snow)"/>
-      <path d="M0 190 Q60 160 120 182 T250 176 T400 168 V260 H0 Z" fill="${s.hill}"/>
-      <path d="M0 210 Q90 188 170 204 T400 196 V260 H0 Z" fill="${s.hill2}"/>
+      <path d="M0 190 Q60 160 120 182 T250 176 T400 168 V260 H0 Z M-1200 184 Q-600 160 -300 180 T0 190 V260 H-1200 Z M400 168 Q560 150 720 176 T1100 170 T1600 180 V260 H400 Z" fill="${s.hill}"/>
+      <path d="M0 210 Q90 188 170 204 T400 196 V260 H0 Z M-1200 206 Q-800 190 -500 204 T0 210 V260 H-1200 Z M400 196 Q600 184 800 202 T1600 200 V260 H400 Z" fill="${s.hill2}"/>
       <g class="viaduct" fill="none" stroke="${s.ground}" stroke-width="3">
-        <path d="M-10 214 H410" stroke-width="5"/>
-        ${Array.from({ length: 9 }, (_, i) => `<path d="M${i * 50 - 5} 260 V226 Q${i * 50 + 20} 212 ${i * 50 + 45} 226 V260"/>`).join('')}
+        <path d="M-1210 214 H1610" stroke-width="5"/>
+        ${Array.from({ length: 56 }, (_, j) => j - 24).map((i) => `<path d="M${i * 50 - 5} 260 V226 Q${i * 50 + 20} 212 ${i * 50 + 45} 226 V260"/>`).join('')}
       </g>
       <g class="train-run"><g transform="translate(0 197)">${car(0)}${car(63)}${car(126, true)}<path d="M180 0 Q194 0 196 13 L186 15 Z" fill="#f5f3ee"/></g></g>
-      <rect y="232" width="400" height="28" fill="${s.ground}"/>
-      <g class="branch">
+      <rect x="-1200" y="232" width="2800" height="28" fill="${s.ground}"/>
+      <g class="branch" transform="translate(400 0) scale(-1 1)">
         <path d="M-6 6 Q40 22 70 18 Q100 14 128 34 M58 19 Q66 40 92 46" stroke="#4a2c2a" stroke-width="4" fill="none" stroke-linecap="round"/>
         <g fill="#f6a8bf">${[[18, 14], [34, 22], [52, 14], [70, 24], [86, 16], [104, 26], [122, 36], [76, 38], [92, 48], [40, 8]].map(([x, y], i) => `<use href="#bl" transform="translate(${x} ${y}) scale(${0.9 + (i % 3) * 0.15}) rotate(${i * 23})"/>`).join('')}</g>
       </g>
-      <g class="petals" fill="#f6a8bf">${Array.from({ length: 9 }, (_, i) => `<ellipse cx="${20 + i * 42}" cy="-10" rx="2.6" ry="1.6" style="animation-delay:${i * 1.3}s;animation-duration:${9 + (i % 4)}s"/>`).join('')}</g>
+      <g class="petals" fill="#f6a8bf">${Array.from({ length: 20 }, (_, i) => `<ellipse cx="${-400 + i * 63}" cy="-10" rx="2.6" ry="1.6" style="animation-delay:${i * 1.3}s;animation-duration:${9 + (i % 4)}s"/>`).join('')}</g>
     </svg>`;
+  }
+
+  /**
+   * Fit a hero scene to its box: narrow boxes crop the sides of the 400×260 frame, wide boxes
+   * widen the view so the whole of Fuji stays in shot. The branch and the train follow the visible edges.
+   */
+  function fit(svg) {
+    const w = svg.clientWidth;
+    const h = svg.clientHeight;
+    if (!w || !h) return;
+    const vw = 260 * (w / h);
+    const vx = 200 - vw / 2;
+    if (vw > 400) {
+      svg.setAttribute('viewBox', `${vx.toFixed(1)} 0 ${vw.toFixed(1)} 260`);
+      svg.setAttribute('preserveAspectRatio', 'xMidYMax meet');
+    } else {
+      svg.setAttribute('viewBox', '0 0 400 260');
+      svg.setAttribute('preserveAspectRatio', 'xMidYMax slice');
+    }
+    svg.querySelector('.branch')?.setAttribute('transform', `translate(${(vx + vw).toFixed(1)} 0) scale(-1 1)`);
+    svg.style.setProperty('--run-from', `${Math.round(vx - 220)}px`);
+    svg.style.setProperty('--run-to', `${Math.round(vx + vw + 40)}px`);
+    svg.style.setProperty('--run-time', `${Math.max(10, (16 * (vw + 260)) / 660).toFixed(1)}s`);
+  }
+  const fitAll = () => document.querySelectorAll('.hero-art').forEach(fit);
+  if (root.addEventListener) {
+    let t;
+    root.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fitAll, 60); });
   }
 
   /** Kuro, the station-master cat. moods: happy, curious, cheer, sleepy */
@@ -153,5 +184,5 @@
     })(start);
   }
 
-  NN.art = { hero, cat, stamp, ICON, SKILL, petals, timeOfDay, GREETING };
+  NN.art = { hero, fit, fitAll, cat, stamp, ICON, SKILL, petals, timeOfDay, GREETING };
 })(typeof window !== 'undefined' ? window : globalThis);

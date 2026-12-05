@@ -80,12 +80,16 @@
   function sentence(id, spec, en, alt, note, extra = {}) {
     const tokens = tokenize(spec);
     const jp = tokens.map((t) => t.jp).join('');
-    const question = /\?$/.test(en);
+    const question = /\?$/.test(en) || /か$/.test(jp);
+    // Every sentence ends with punctuation in all three forms: English, Japanese and romaji.
+    const close = (t) => (/[.!?…"”)]$/.test(t) ? t : t + (question ? '?' : '.'));
+    const romaji = tokens.map((t) => t.romaji).join(' ').replace(/\s+,/g, ',');
     return {
-      id, type: 'sentence', tokens, jp, en, alt, note, ...extra,
+      id, type: 'sentence', tokens, jp, en: close(en), alt: (alt || []).map(close), note, ...extra,
       display: jp + (/[。！？]$/.test(jp) ? '' : question ? '？' : '。'),
       reading: tokens.map((t) => t.reading).join(''),
-      romaji: tokens.map((t) => t.romaji).join(' ').replace(/\s+,/g, ','),
+      romaji,
+      romajiText: close(romaji.charAt(0).toUpperCase() + romaji.slice(1)),
       enTokens: en.replace(/[.,!?]/g, '').split(/\s+/).filter(Boolean),
     };
   }
@@ -274,7 +278,7 @@
           よろしく おねがいします = Pleased to meet you.
         `, [
           ['Where is Yuki from?', ['Japan', 'America', 'Canada']],
-          ['What does Yuki do?', ['She is a university student', 'She is a teacher', 'She is an office worker']],
+          ['What does Yuki do?', ['She is a university student.', 'She is a teacher.', 'She is an office worker.']],
           ['Who is Amara?', ["Yuki's friend", "Yuki's teacher", "Yuki's sister"]],
           ['What is Amara\'s job?', ['Teacher', 'Student', 'Doctor']],
         ]),
