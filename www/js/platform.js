@@ -49,7 +49,7 @@
       if (perm.display !== 'granted') return { ok: false, reason: 'denied' };
       const [hour, minute] = time.split(':').map(Number);
       const [title, body] = lines[Math.floor(Math.random() * lines.length)];
-      await ln.schedule({ notifications: [{ id: REMINDER_ID, title, body, schedule: { on: { hour, minute }, allowWhileIdle: true } }] });
+      await ln.schedule({ notifications: [{ id: REMINDER_ID, title, body, schedule: { on: { hour, minute }, allowWhileIdle: false } }] });
       return { ok: true };
     } catch (e) { return { ok: false, reason: 'error' }; }
   }
