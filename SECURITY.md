@@ -1,0 +1,76 @@
+# Security
+
+Ekigo accounts are optional. Without an account, nothing leaves the device. With one, the app talks only to
+your own accounts server (`server/`). This document describes how that server and the app protect accounts,
+and what they don't protect against.
+
+**Reporting a vulnerability:** email the contact address in the app's Privacy Policy. Please don't open a public issue.
+
+## What is protected, and how
+
+### Passwords
+- Hashed with **Argon2id** (19 MiB memory, 2 iterations, OWASP's recommended settings), each with its own random salt.
+  The hash is then **encrypted** as well, so a stolen database alone can't even be attacked offline.
+- **Minimum strength "Medium"**: at least 10 characters and a [zxcvbn](https://github.com/zxcvbn-ts/zxcvbn) score of 2 or more,
+  checked in the app (live strength bar) and again on the server with the same rules file (`www/js/rules.js`).
+  Passwords can't contain the username or the email name, and can be up to 128 characters (spaces and passphrases welcome).
+- New passwords are checked against **known data breaches** with Have I Been Pwned's k-anonymity range API: only the first
+  5 hex characters of the password's SHA-1 are sent, with response padding.
+- Passwords are never logged, stored in the app, or sent anywhere except over HTTPS to the server.
+- Changing or resetting a password **signs out every other device** and emails a notice.
+
+### Email addresses and usernames
+- Encrypted with **AES-256-GCM** (a fresh random nonce per value). Each value is bound to its table, column and row,
+  so encrypted values can't be swapped between accounts.
+- Looked up through **HMAC-SHA-256 blind indexes** using a separate key, so the database never holds them in readable form.
+- Encryption keys live in environment secrets, never in the database or the repository, and can be rotated.
+- Usernames: 3–20 characters, letters, numbers, `_` and `.` only, **no spaces**, no look-alike Unicode, reserved names
+  (admin, support…) blocked, unique regardless of case.
+
+### Signing in
+- **No account enumeration:** sign-up and password-reset always give the same response; login errors don't say whether
+  the email or the password was wrong, and a dummy hash check keeps response times the same.
+- **Brute-force limits:** per IP, per account and per IP+account. After 5 wrong passwords an account is locked for
+  that IP for 15 minutes; after 30 in an hour it is locked for everyone. Rate-limit records are stored only as keyed hashes
+  and deleted within 24 hours.
+- **Email verification** before an account exists, with **6-digit codes** that expire in 15 minutes, allow 5 tries and
+  are stored only as keyed hashes.
+- **Sessions** are random 256-bit tokens. The server keeps only their SHA-256 hash. They expire after 30 days unused and
+  180 days at most, and can be revoked (log out, log out everywhere, password change, account deletion).
+- Email notices for password changes, email changes (to both addresses) and account deletion.
+
+### Transport and the API
+- HTTPS only in production (HSTS; plain HTTP is refused). Strict JSON with size limits; strict CORS allow-list;
+  `Content-Security-Policy: default-src 'none'`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and
+  `Cache-Control: no-store` on every response. No cookies, so no CSRF.
+- The app has its own Content-Security-Policy (no inline or remote scripts) and escapes everything it displays.
+
+### Your data
+- Progress is encrypted on the server like the other fields. The app merges progress from different devices so nothing
+  is lost, and device-only details (reminder time, theme, consent) never leave the device.
+- **Export** everything held (in the app: Account → Download a copy of my data) and **delete** the account
+  (in the app, or on `delete-account.html`), which erases it immediately.
+
+## Limits: what this does not protect against
+
+No system can be made impossible to breach. In particular:
+
+- **A compromised server.** Someone who controls the running server (and so its keys in memory) can read accounts.
+  Keep the host account protected with a strong password and two-factor authentication.
+- **A compromised phone or browser**, malware, or someone who knows the user's password or controls their email inbox
+  (email is the recovery method).
+- **Weak passwords reused elsewhere.** The strength and breach checks reduce this but can't prevent it.
+- **No two-factor authentication (2FA) yet** for Ekigo accounts. See below.
+- On the phone, the sign-in token is kept in the app's private storage (Android backups are disabled for the app). It is
+  not yet in the Keychain/Keystore.
+- **Not independently audited.** The code has an automated security test suite (`cd server && npm test`), but no
+  external penetration test has been done.
+
+## Recommended before a large public launch
+
+1. An independent security review or penetration test of `server/` and the app.
+2. Optional TOTP two-factor authentication (authenticator apps) and/or passkeys.
+3. Store the sign-in token in the iOS Keychain / Android Keystore via a secure-storage plugin.
+4. Turn on 2FA for every account that can reach production: hosting, DNS, email provider, GitHub, app stores.
+5. Automated dependency updates (Dependabot) and regular `npm audit`.
+6. Encrypted, tested backups, with the keys stored separately.

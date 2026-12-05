@@ -1,0 +1,30 @@
+# Runs the app's unit tests and the accounts server's security tests on every push.
+name: Tests
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: App tests
+        run: node tests/run-tests.js
+      - name: Server security tests
+        working-directory: server
+        run: |
+          npm ci
+          npm test
+      - name: Dependency audit (server)
+        working-directory: server
+        run: npm audit --omit=dev --audit-level=high

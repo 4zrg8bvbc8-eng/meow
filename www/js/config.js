@@ -14,5 +14,11 @@
     website: '',        // Optional: where the privacy policy is hosted, e.g. https://example.com/privacy.html
     effectiveDate: '5 December 2026',
     minimumAge: 13,
+    // Address of your Ekigo accounts server (see server/README.md), e.g. 'https://api.example.com'.
+    // Leave empty to ship without accounts: the app then works entirely on the device.
+    apiBase: '',
+    // Only needed when apiBase is set (named in the Privacy Policy):
+    hostingProvider: '', // Who hosts the accounts server and where, e.g. "Fly.io, Inc. (servers in Frankfurt, Germany)"
+    emailProvider: '',   // Who delivers account emails, e.g. "Postmark (ActiveCampaign, LLC, USA)"
   };
 })(typeof window !== 'undefined' ? window : globalThis);

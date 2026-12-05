@@ -53,10 +53,22 @@
     return defaults();
   }
   let state = load();
-  function save() {
+  function saveLocal() {
     const raw = JSON.stringify(state);
     try { localStorage.setItem(KEY, raw); storageOk = true; } catch (e) { storageOk = false; }
     PF.persist(KEY, raw);
+  }
+  /** Save on this device, then (if signed in) queue an encrypted upload to the account. */
+  function save() {
+    saveLocal();
+    NN.account?.schedule();
+  }
+  /** Erase everything Ekigo keeps on this device (progress, settings, reminder). */
+  function wipeLocal() {
+    try { localStorage.removeItem(KEY); OLD_KEYS.forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
+    PF.forget(KEY); OLD_KEYS.forEach((k) => PF.forget(k)); PF.setReminder(false);
+    state = defaults();
+    onb = { step: 0, goal: 30, speak: true, write: true, level: 0, remind: false, time: '19:00' };
   }
 
   // ================================================================ dates & XP
@@ -213,7 +225,7 @@
   ];
   const route = () => {
     const h = location.hash.slice(1);
-    if (h.startsWith('legal-')) return h;
+    if (h.startsWith('legal-') || h === 'account') return h;
     return TABS.some((t) => t.id === h) ? h : 'home';
   };
   const go = (hash) => { if (location.hash === '#' + hash) render(); else location.hash = '#' + hash; };
@@ -226,8 +238,13 @@
 
   function render() {
     if (session) return renderExercise();
-    if (!state.onboarded) return renderOnboarding();
     const r = route();
+    if (r === 'account') {
+      $app.innerHTML = NN.account.view();
+      document.title = 'Account · Ekigo';
+      return NN.account.mounted();
+    }
+    if (!state.onboarded) return renderOnboarding();
     if (r.startsWith('legal-')) return renderLegal(r.slice(6));
     const views = { home: viewHome, practice: viewPractice, chars: viewChars, me: viewMe };
     const badge = pending().length + dueCount();
@@ -476,6 +493,7 @@
         <div class="stat"><b>${learnedCount()}</b><span>items learned</span></div>
         <div class="stat"><b>${course.lessons.filter((l) => skillDone(l, 'speak')).length + course.lessons.filter((l) => skillDone(l, 'write')).length}</b><span>speaking & writing sessions</span></div>
       </div></section>
+      ${NN.account.meSection()}
       <section class="section"><h2 class="h2">This week</h2><div class="card"><div class="bars">${days.map((d, i) => `<div class="bar ${i === 6 ? 'today' : ''}"><em>${vals[i] || ''}</em><i style="height:${(vals[i] / max) * 100}%"></i><span>${wd(d)}</span></div>`).join('')}</div></div></section>
       <section class="section"><h2 class="h2">Stamp book <small>${Object.keys(state.stamps).length}/${stamps.length}</small></h2><p class="muted" style="margin:-4px 0 12px">Japanese stations keep a rubber stamp for travellers to collect. Complete lines and milestones to fill your book.</p>
         <div class="stamps">${stamps.map((s) => `<div class="stamp-cell">${ART.stamp(s.glyph, s.sub, s.color, !!state.stamps[s.id])}<div>${esc(s.label)}</div></div>`).join('')}</div></section>
@@ -495,7 +513,7 @@
         ${PF.canRemind() ? `<div class="setting"><span>Daily reminder<small>A gentle nudge at the same time each day</small></span><span class="row"><input type="time" value="${esc(state.settings.reminder.time)}" data-remindtime aria-label="Reminder time"><input type="checkbox" class="switch" data-setting="reminder.on" ${state.settings.reminder.on ? 'checked' : ''}></span></div>` : ''}
         ${sw('unlockAll', 'Unlock everything', 'Open every line and station now')}
       </div></section>
-      <section class="section"><h2 class="h2">Backup</h2><p class="muted" style="margin-bottom:10px">Progress lives on this device only. Copy it to move to another device, then paste it there.</p>
+      <section class="section"><h2 class="h2">Backup</h2><p class="muted" style="margin-bottom:10px">${NN.account.signedIn() ? 'Your progress syncs to your account automatically. You can also copy a backup by hand.' : 'Progress lives on this device. Copy it to move to another device, then paste it there.'}</p>
         <textarea id="backup" aria-label="Progress backup" placeholder="Paste a backup here to restore it"></textarea>
         <div class="row" style="margin-top:10px"><button class="btn dark small" data-act="export">Copy my progress</button><button class="btn ghost small" data-act="import">Restore</button></div></section>
       <section class="section"><h2 class="h2">About & legal</h2>
@@ -524,7 +542,7 @@
     let body;
     if (s === 0) {
       body = `<h1>Learn Japanese, one station at a time.</h1><p class="lead">Read it, say it, write it. Short daily lessons from your first あ to real conversations, with Kuro the station cat.</p>
-        <div class="onb-foot"><button class="btn wide" data-onbnext>Get started</button></div>`;
+        <div class="onb-foot"><button class="btn wide" data-onbnext>Get started</button>${NN.account.available() ? '<button class="btn ghost wide" data-acct="go" data-to="login">I already have an account</button>' : ''}</div>`;
     } else if (s === 1) {
       body = `${dots}<h1>Which train are you catching?</h1><p class="lead">Pick a daily pace. Every lesson moves Kuro's train down the line; you can change trains whenever you like.</p><div class="choices">
         ${GOALS.map((g) => choice('goal', g.km, onb.goal === g.km, g.glyph, `${g.name} <span lang="ja" class="muted">${g.ja}</span> · ${g.km} km`, g.time)).join('')}
@@ -546,7 +564,7 @@
         <div class="card"><div class="setting"><span>Remind me at<small>You can change or turn this off in Me</small></span><input type="time" value="${esc(onb.time)}" data-onbtime aria-label="Reminder time"></div></div>
         <div class="onb-foot"><button class="btn wide" data-onbremind="yes">${ICON.bell} Turn on reminders</button><button class="btn ghost wide" data-onbremind="no">Not now</button></div>`;
     } else {
-      body = `${dots}<h1>Your privacy, simply.</h1><p class="lead">No account, no ads and no tracking. Your progress stays on this device. The microphone is only used when you tap it in a speaking exercise.</p>
+      body = `${dots}<h1>Your privacy, simply.</h1><p class="lead">No ads and no tracking. Your progress stays on this device unless you choose to create an account to sync it. The microphone is only used when you tap it in a speaking exercise.</p>
         <div class="onb-foot"><button class="btn wide" data-onbdone>Agree & start learning</button>
         <p class="consent">By continuing you agree to the <a href="#legal-terms" data-peek="terms">Terms of Use</a> and confirm you've read the <a href="#legal-privacy" data-peek="privacy">Privacy Policy</a>.</p></div>`;
     }
@@ -1110,8 +1128,15 @@
       case 'export': return exportProgress();
       case 'import': return importProgress();
       case 'reset': return confirmBox({
-        title: 'Delete all your data?', body: 'This permanently erases your progress, streak, review schedule and settings from this device.', ok: 'Delete everything', danger: true,
-        run: () => { try { localStorage.removeItem(KEY); OLD_KEYS.forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignore */ } PF.forget(KEY); OLD_KEYS.forEach((k) => PF.forget(k)); PF.setReminder(false); state = defaults(); onb = { step: 0, goal: 20, speak: true, write: true, level: 0, remind: false, time: '19:00' }; go('home'); toast('All data deleted'); },
+        title: 'Delete all your data?',
+        body: NN.account.signedIn()
+          ? 'This erases your progress, streak, review schedule and settings from this device and logs you out here. Your account and its synced copy stay on the server; delete those in Account → Delete my account.'
+          : 'This permanently erases your progress, streak, review schedule and settings from this device.',
+        ok: 'Delete everything', danger: true,
+        run: async () => {
+          if (NN.account.signedIn()) { try { await NN.api.call('POST', '/v1/auth/logout', {}); } catch (e) { /* offline: forget the token anyway */ } NN.api.store(null); }
+          wipeLocal(); go('home'); toast('All data deleted from this device');
+        },
       });
     }
   });
@@ -1200,7 +1225,7 @@
       state = s; state.onboarded = true;
       save(); applyTheme(); render();
       toast('Progress restored');
-    } catch (e) { toast('That doesn\'t look like a Ekigo backup'); }
+    } catch (e) { toast('That doesn\'t look like an Ekigo backup'); }
   }
 
   // ================================================================ boot
@@ -1210,8 +1235,21 @@
       if (raw) try { state = hydrate(raw); } catch (e) { /* ignore */ }
     }
     applyTheme();
+    NN.account.init({
+      getState: () => state,
+      setState: (s) => { state = hydrate(JSON.stringify(s)); applyTheme(); },
+      saveLocal, wipeLocal, render, toast, overlay, confirmBox, go, route,
+      refresh: () => { if (!session && route() !== 'account') render(); },
+      finishWithAccount: () => {
+        state.accepted = { at: new Date().toISOString(), terms: CFG.effectiveDate };
+        state.onboarded = true;
+        saveLocal();
+      },
+      icon: ICON.me, chev: ICON.chev,
+    });
     speech.onChange(() => { if (!session && route() === 'me') render(); });
     speech.init();
+    await NN.account.boot().catch(() => {}); // reads the saved sign-in; syncing continues in the background
     render();
     PF.hideSplash();
     if (!PF.isNative() && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});

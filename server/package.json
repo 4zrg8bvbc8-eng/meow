@@ -1,0 +1,22 @@
+{
+  "name": "ekigo-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ekigo accounts and progress-sync API",
+  "license": "UNLICENSED",
+  "main": "src/server.js",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "keys": "node src/keys.js",
+    "sync-rules": "node -e \"require('fs').copyFileSync('../www/js/rules.js', 'shared/rules.js')\""
+  },
+  "dependencies": {
+    "@zxcvbn-ts/core": "^4.3.0",
+    "@zxcvbn-ts/language-common": "^4.2.0",
+    "@zxcvbn-ts/language-en": "^4.1.2",
+    "argon2": "^0.45.2",
+    "nodemailer": "^10.6.3"
+  }
+}

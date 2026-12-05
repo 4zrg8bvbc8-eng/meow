@@ -1,9 +1,9 @@
 /* Run with: node tests/run-tests.js */
 const path = require('path');
 const assert = require('assert');
-for (const f of ['config', 'kana', 'course', 'srs', 'exercises', 'legal']) require(path.join(__dirname, '..', 'www', 'js', f + '.js'));
+for (const f of ['config', 'kana', 'course', 'srs', 'exercises', 'legal', 'rules', 'sync']) require(path.join(__dirname, '..', 'www', 'js', f + '.js'));
 require(path.join(__dirname, '..', 'www', 'data', 'strokes.js'));
-const { kana: K, course, srs: SRS, ex: EX, strokes: STROKES, legal: LEGAL } = globalThis.NN;
+const { kana: K, course, srs: SRS, ex: EX, strokes: STROKES, legal: LEGAL, rules: RULES, sync: SYNC } = globalThis.NN;
 
 let passed = 0;
 const test = (name, fn) => { try { fn(); passed++; } catch (e) { console.error('FAIL', name, '\n ', e.message); process.exitCode = 1; } };
@@ -173,6 +173,56 @@ test('leitner boxes', () => {
   SRS.grade(s, 'a', false, t0 + 3 * SRS.DAY);
   assert.strictEqual(s.a.box, 1);
   assert.deepStrictEqual(SRS.dueIds(s, t0 + 3 * SRS.DAY), ['a']);
+});
+
+test('usernames: no spaces, safe characters, reserved names', () => {
+  const bad = ['kuro fan', ' kuro', 'kuro\t', 'ab', 'a'.repeat(21), '_kuro', 'kuro.', 'ku..ro', 'kuro-fan', 'くろ', 'Admin', 'e.k.i.g.o', 'kuro@fan'];
+  bad.forEach((u) => assert(!RULES.checkUsername(u).ok, u));
+  assert(/spaces/.test(RULES.checkUsername('kuro fan').error));
+  const ok = RULES.checkUsername('Kuro_Fan.92');
+  assert(ok.ok && ok.display === 'Kuro_Fan.92' && ok.canonical === 'kuro_fan.92');
+});
+
+test('emails and password rules (without the dictionary checker)', () => {
+  assert(RULES.checkEmail(' Yuki@Example.COM ').value === 'yuki@example.com');
+  ['', 'yuki', 'yuki@', 'yuki@example', 'a b@example.com', '<x>@example.com'].forEach((e) => assert(!RULES.checkEmail(e).ok, e));
+  const est = (score) => () => ({ score, feedback: { warning: null, suggestions: [] } });
+  assert(!RULES.passwordStrength('short', {}, est(4)).ok, 'under 10 characters fails');
+  assert(!RULES.passwordStrength('abcdefghijkl', {}, est(1)).ok, 'score 1 (Weak) fails');
+  const medium = RULES.passwordStrength('abcdefghijkl', {}, est(2));
+  assert(medium.ok && medium.label === 'Medium', 'score 2 (Medium) is the minimum');
+  assert(!RULES.passwordStrength('xx-kurofan-2026', { username: 'kurofan' }, est(4)).ok, 'may not contain the username');
+  assert(!RULES.passwordStrength('yukiyuki-2026!', { email: 'yukiyuki@example.com' }, est(4)).ok, 'may not contain the email name');
+  assert.strictEqual(RULES.LEVELS.length, 5);
+});
+
+test('sync merge never loses progress', () => {
+  const local = { v: 2, xp: 100, xpByDay: { a: 10, b: 5 }, streak: 2, best: 4, lastDay: '2026-12-04', onboarded: true, accepted: { at: 'x' },
+    done: { l1: { read: { times: 1, best: 80, at: 5 } }, l2: { skipped: true } }, srs: { w1: { box: 2, seen: 10, right: 3, wrong: 1 } },
+    writeStats: { あ: { ok: 2, miss: 1 } }, testedOut: { H: true }, stamps: { s1: '2026-12-01' }, settings: { goal: 30, theme: 'dark', reminder: { on: true } } };
+  const remote = { v: 2, xp: 140, xpByDay: { a: 4, c: 9 }, streak: 5, best: 5, lastDay: '2026-12-05',
+    done: { l1: { read: { times: 3, best: 70, at: 9 }, speak: { times: 1, best: 100, at: 9 } }, l2: { read: { times: 1, best: 90, at: 3 } } },
+    srs: { w1: { box: 3, seen: 20, right: 4, wrong: 0 }, w2: { box: 1, seen: 1 } }, writeStats: { あ: { ok: 1, miss: 3 } }, testedOut: { K: true },
+    stamps: { s1: '2026-11-30', s2: '2026-12-02' }, settings: { goal: 75, theme: 'light' } };
+  const m = SYNC.merge(local, remote);
+  assert.strictEqual(m.xp, 140);
+  assert.deepStrictEqual(m.xpByDay, { a: 10, b: 5, c: 9 });
+  assert.strictEqual(m.streak, 5); assert.strictEqual(m.lastDay, '2026-12-05'); assert.strictEqual(m.best, 5);
+  assert.deepStrictEqual(m.done.l1.read, { times: 3, best: 80, at: 9 });
+  assert(m.done.l1.speak && m.done.l2.read && !m.done.l2.skipped);
+  assert.strictEqual(m.srs.w1.box, 3); assert.strictEqual(m.srs.w1.right, 4); assert.strictEqual(m.srs.w1.wrong, 1); assert(m.srs.w2);
+  assert.deepStrictEqual(m.writeStats.あ, { ok: 2, miss: 3 });
+  assert(m.testedOut.H && m.testedOut.K);
+  assert.deepStrictEqual(m.stamps, { s1: '2026-11-30', s2: '2026-12-02' });
+  assert.strictEqual(m.settings.goal, 30, 'an existing device keeps its own settings');
+  assert.strictEqual(m.settings.theme, 'dark');
+  assert(m.onboarded && m.accepted, 'device-only fields stay');
+  const fresh = SYNC.merge({ v: 2, xp: 0, done: {}, settings: { goal: 30, theme: '' } }, remote);
+  assert.strictEqual(fresh.settings.goal, 75, 'a new device takes the account settings');
+  assert.strictEqual(fresh.settings.theme, '', 'but not the theme');
+  const up = SYNC.syncable(local);
+  assert(!('onboarded' in up) && !('accepted' in up) && !('reminder' in up.settings) && !('theme' in up.settings));
+  assert.deepStrictEqual(SYNC.merge(m, m), m, 'merging is idempotent');
 });
 
 console.log(`${passed} test groups passed` + (process.exitCode ? ' (with failures)' : ''));

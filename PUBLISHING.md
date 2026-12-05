@@ -24,6 +24,9 @@ This is a checklist for getting the app onto your own phone, then into Google Pl
 
    To rename it again, change `appName` in `capacitor.config.json` and `www/js/config.js`, the app name in `android/app/src/main/res/values/strings.xml` and in `ios/App/App/Info.plist`, and the `<title>` tags. Then run `npm run build:assets` to redraw the splash.
 4. **Host the legal pages.** Both stores need a public Privacy Policy URL. The simplest option is to turn on GitHub Pages for this repository and use `…/www/privacy.html` and `…/www/terms.html`. Any static host works. Put that URL in `config.js` → `website`.
+5. **Decide about accounts.** Accounts (sign-up, login, sync between devices) are optional and off until you run the accounts server:
+   - **Ship without accounts:** leave `apiBase` empty. The app collects no personal data and the store answers below marked *without accounts* apply.
+   - **Ship with accounts:** deploy `server/` by following [server/README.md](server/README.md), then set `apiBase`, `hostingProvider` and `emailProvider` in `config.js`. The Privacy Policy, Terms and storage notice switch to their account wording automatically. Use the answers marked *with accounts*. Read [SECURITY.md](SECURITY.md) for what is and isn't protected.
 
 ## 2. Try it on your own Android phone
 
@@ -63,9 +66,14 @@ You can also build it locally with Android Studio: run `npm install`, then `npm 
 4. **App content forms:**
    - **Privacy policy:** your hosted URL.
    - **Ads:** No.
-   - **Data safety:**
+   - **Data safety**, *without accounts*:
      - The app itself collects and shares **no data**. Progress stays on the device, and Android backup is switched off (`allowBackup="false"`).
-     - Speech recognition is done by the system's speech service (Google), not by the app. Answer the questions about microphone use truthfully: audio is used only on-device by the OS service for app functionality, and is not collected by you. Read Google's current guidance on whether OS-provided recognition counts as collection, and explain it in the policy, which `legal.js` already does.
+   - **Data safety**, *with accounts*:
+     - *Does your app collect or share user data?* Yes, collected. None is shared (your host and email provider are service providers, which Google doesn't count as sharing).
+     - *Data types:* **Personal info → Email address** and **User IDs** (the username), both for *Account management* and *App functionality*. **App activity → Other user-generated content / App interactions** (learning progress), for *App functionality*. All are *optional* (users can use the app without an account) and *not processed ephemerally*.
+     - *Is data encrypted in transit?* Yes (HTTPS only).
+     - *Can users request deletion?* Yes. Give the in-app path and your hosted `delete-account.html` URL, which Google requires as a web link for account deletion.
+   - **Speech** (both cases): speech recognition is done by the system's speech service (Google), not by the app. Answer the questions about microphone use truthfully: audio is used only on-device by the OS service for app functionality, and is not collected by you. Read Google's current guidance on whether OS-provided recognition counts as collection, and explain it in the policy, which `legal.js` already does.
    - **Content rating:** fill in the IARC questionnaire. Education, no violence, and so on, which should give an Everyone/3+ rating.
    - **Target audience:** 13 and over. Choosing under-13 brings in the Families policy. `minimumAge` in `config.js` must match.
    - **Permissions:**
@@ -82,7 +90,9 @@ You need **a Mac with Xcode** and an **Apple Developer Program** membership (US$
 2. In Xcode, go to *Signing & Capabilities*. Choose your team and set the bundle identifier to the app ID you chose.
 3. Run it on your iPhone over USB to test. The microphone and speech-recognition permission texts are already in `Info.plist`.
 4. In App Store Connect, create the app and fill in:
-   - **Privacy Nutrition Label:** *Data Not Collected*. Apple's speech recognition is Apple's own service.
+   - **Privacy Nutrition Label**, *without accounts:* *Data Not Collected*. Apple's speech recognition is Apple's own service.
+   - **Privacy Nutrition Label**, *with accounts:* **Contact Info → Email Address** and **Identifiers → User ID**, plus **User Content → Other User Content** (progress). All *linked to the user*, for *App Functionality*, *not used for tracking*.
+   - **Account deletion** (*with accounts*): Apple requires that apps with sign-up let people delete their account inside the app. Ekigo does this at *Me → Account → Manage → Delete my account*. Mention it in the review notes and give the reviewer a demo login.
    - **Privacy policy URL**
    - **Age rating** questionnaire, which should come out 4+
    - **Export compliance:** no non-exempt encryption. This is already declared in `Info.plist`.
@@ -103,6 +113,7 @@ The legal pages are in the app (**Me → Legal**) and at `www/privacy.html` and 
 | Privacy Policy | Required by both stores and by GDPR/UK GDPR/CCPA-style laws. Written for an app that collects nothing, and explains microphone and speech handling. |
 | Terms of Use | Licence, disclaimers, liability limits, governing law and Apple's required clauses. |
 | Cookies & storage notice | No cookies or trackers, so no consent banner. One strictly necessary local-storage key is disclosed. |
-| Credits & licences | Required attribution: KanjiVG (CC BY-SA 3.0, which also applies to `data/strokes.js`), fonts (OFL 1.1, full text in `www/licenses/OFL.txt`) and Capacitor (MIT). |
+| Credits & licences | Required attribution: KanjiVG (CC BY-SA 3.0, which also applies to `data/strokes.js`), fonts (OFL 1.1, full text in `www/licenses/OFL.txt`), Capacitor and zxcvbn-ts (MIT). |
+| Account deletion page | `www/delete-account.html`, for Google Play's account-deletion URL (only with accounts). |
 
-Users accept the Terms and acknowledge the Privacy Policy during onboarding, and the date is stored on the device. If you later add analytics, accounts, ads, cloud sync or in-app purchases, the policy, the Data safety and Privacy Label answers, and possibly a consent screen must all be updated **before** you release that change.
+Users accept the Terms and acknowledge the Privacy Policy during onboarding, and the date is stored on the device. When you switch accounts on, Google Play's Data safety form and Apple's privacy label must be updated **before** that release (see above). If you later add analytics, ads or in-app purchases, the policy, the Data safety and Privacy Label answers, and possibly a consent screen must all be updated **before** you release that change.

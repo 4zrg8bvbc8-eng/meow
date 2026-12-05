@@ -5,7 +5,8 @@
   "backgroundColor": "#141c3f",
   "android": {
     "allowMixedContent": false,
-    "captureInput": true
+    "captureInput": true,
+    "minWebViewVersion": 90
   },
   "ios": {
     "contentInset": "never",
