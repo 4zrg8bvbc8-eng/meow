@@ -87,15 +87,34 @@ mark.todo { background: #ffe58a; color: #3a2a00; border-radius: 4px; padding: 0 
 .hero { position: relative; color: #fff; overflow: hidden; background: var(--night); padding-top: var(--safe-t); }
 .hero-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hero-in { position: relative; z-index: 1; padding-top: 22px; padding-bottom: 92px; min-height: clamp(300px, 46vw, 400px); display: flex; flex-direction: column; }
+.hero-top { display: flex; align-items: center; gap: 12px; }
+.scene-toggle { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px 0 10px; border-radius: 999px; border: 0; cursor: pointer; color: #fff; font: inherit; font-weight: 800; font-size: 13px;
+  background: rgba(10, 16, 46, .38); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(255,255,255,.22) inset;
+  transition: transform .15s ease, background .15s ease; }
+.scene-toggle:hover { background: rgba(10, 16, 46, .5); }
+.scene-toggle:active { transform: scale(.92) rotate(-12deg); }
+.scene-toggle svg { width: 18px; height: 18px; }
 .brandline { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 14px; opacity: .9; text-shadow: 0 1px 6px rgba(0,0,0,.3); }
 .brandline svg { width: 30px; height: 30px; }
 .greet { margin-top: 16px; text-shadow: 0 2px 14px rgba(10, 14, 40, .45); }
 .greet .jp { font: 600 clamp(34px, 8vw, 52px)/1.1 var(--jp); display: block; }
 .greet .en { font-size: 17px; font-weight: 800; opacity: .95; }
 .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-.pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 999px; background: rgba(10, 16, 46, .38); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(255,255,255,.18) inset; color: #fff; text-decoration: none; font-weight: 800; font-size: 14px; }
-.pill b { font-size: 17px; font-weight: 900; }
-.pill svg { width: 24px; height: 24px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px 0 8px; border-radius: 999px; background: rgba(10, 16, 46, .38); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(255,255,255,.18) inset; color: #fff; text-decoration: none; font-weight: 800; font-size: 14px; line-height: 1; }
+.pill-t { white-space: nowrap; }
+.pill-t i { font-style: normal; }
+@media (max-width: 560px) {
+  /* Phones: three even tiles in one row instead of pills that wrap. */
+  .pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pill { height: auto; min-width: 0; flex-wrap: wrap; justify-content: center; column-gap: 5px; row-gap: 3px; padding: 9px 6px 8px; border-radius: 18px; text-align: center; }
+  .pill-t { display: contents; white-space: normal; }
+  .pill b { font-size: 19px; margin: 0; }
+  .pill-t i { flex: 0 0 100%; }
+  .pill-t i { font-size: 11.5px; font-weight: 800; line-height: 1.15; opacity: .9; }
+  .pill svg { width: 20px; height: 20px; }
+}
+.pill b { font-size: 16px; font-weight: 900; margin-right: 1px; font-variant-numeric: tabular-nums; }
+.pill svg { flex: none; width: 22px; height: 22px; }
 .hero > .cat { position: absolute; right: max(4vw, 14px); bottom: 78px; width: clamp(78px, 17vw, 120px); height: auto; z-index: 1; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .35)); animation: bob 4s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(-5px) rotate(-2deg); } }
 .train-run { animation: run var(--run-time, 16s) linear infinite; }
@@ -575,3 +594,9 @@ textarea { width: 100%; min-height: 100px; font: 14px/1.4 ui-monospace, monospac
 .acct-promo { display: flex; flex-direction: column; gap: 12px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, var(--card)), var(--card) 60%); }
 .dialog .col { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
 .dialog.wide .export-box { min-height: 260px; margin-top: 12px; }
+
+/* Phones: room under the stat tiles so the conductor cat sits on the card's edge instead of over a tile. */
+@media (max-width: 560px) {
+  .hero-in { padding-bottom: 132px; }
+  .hero > .cat { width: 64px; bottom: 76px; }
+}

@@ -233,6 +233,19 @@
   };
   const go = (hash) => { if (location.hash === '#' + hash) render(); else location.hash = '#' + hash; };
 
+  /** Day or night: the scene follows the Day / Night setting, or the clock when it's on Auto. */
+  function sceneTod() {
+    const clock = ART.timeOfDay();
+    if (state.settings.theme === 'dark') return 'night';
+    if (state.settings.theme === 'light') return ['evening', 'night'].includes(clock) ? 'day' : clock;
+    return clock;
+  }
+  const nightNow = () => (state.settings.theme ? state.settings.theme === 'dark' : ['evening', 'night'].includes(ART.timeOfDay()));
+  const sceneButton = () => {
+    const night = nightNow();
+    return `<button class="scene-toggle" data-scene aria-label="${night ? 'Switch to Day Mode' : 'Switch to Night Mode'}">${night ? ICON.sun : ICON.moon}<span>${night ? 'Day' : 'Night'}</span></button>`;
+  };
+
   function applyTheme() {
     const t = state.settings.theme;
     if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
@@ -270,7 +283,7 @@
 
   // ================================================================ home
   function viewHome() {
-    const tod = ART.timeOfDay();
+    const tod = sceneTod();
     const [gj, ge] = ART.GREETING[tod];
     const next = nextLesson();
     const goal = state.settings.goal;
@@ -328,12 +341,12 @@
 
     return `<header class="hero">${ART.hero(tod)}
         <div class="wrap hero-in">
-          <div class="brandline">${ART.cat('happy')} Ekigo</div>
+          <div class="hero-top"><div class="brandline">${ART.cat('happy')} Ekigo</div>${sceneButton()}</div>
           <div class="greet"><span class="jp" lang="ja">${gj}</span><span class="en">${ge}</span></div>
           <div class="pills">
-            <span class="pill">${ICON.lantern}<b>${streakNow()}</b> ${streakNow() === 1 ? 'Day' : 'Days'} in a Row</span>
-            <span class="pill"><b>${todayXP()}</b>/ ${goal} km</span>
-            <a class="pill" href="#practice">${ICON.cards}<b>${due}</b> to Review</a>
+            <span class="pill">${ICON.lantern}<span class="pill-t"><b>${streakNow()}</b> <i>${streakNow() === 1 ? 'Day' : 'Days'} in a Row</i></span></span>
+            <span class="pill">${ICON.train}<span class="pill-t"><b>${todayXP()}</b> <i>of ${goal} km Today</i></span></span>
+            <a class="pill" href="#practice">${ICON.cards}<span class="pill-t"><b>${due}</b> <i>to Review</i></span></a>
           </div>
         </div>
         ${ART.cat(tod === 'night' ? 'sleepy' : 'happy')}
@@ -518,7 +531,7 @@
       <section class="section"><h2 class="h2">Display & Sound</h2><div class="card">
         ${sw('furigana', 'Furigana', 'Small readings above kanji.')}
         ${sw('romaji', 'Romaji', 'Latin-letter readings. Turn off once kana feels comfortable.')}
-        <div class="setting"><span>Appearance<small>Follow your device, or pick one.</small></span><div class="segs">${[['', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([v, n]) => `<button data-theme="${v}" aria-pressed="${state.settings.theme === v}">${n}</button>`).join('')}</div></div>
+        <div class="setting"><span>Day or Night Mode<small>Auto follows the clock and your device.</small></span><div class="segs">${[['', 'Auto'], ['light', 'Day'], ['dark', 'Night']].map(([v, n]) => `<button data-theme="${v}" aria-pressed="${state.settings.theme === v}">${n}</button>`).join('')}</div></div>
         ${sw('audio', 'Japanese Audio', voice)}
         ${sw('sfx', 'Sound Effects', 'Chimes for right and wrong answers.')}
         ${sw('haptics', 'Vibration', 'A light tap on answers (phone app).')}
@@ -583,7 +596,7 @@
         <div class="onb-foot"><button class="btn wide" data-onbdone>Agree & Start Learning</button>
         <p class="consent">By continuing you agree to the <a href="#legal-terms" data-peek="terms">Terms of Use</a> and confirm you've read the <a href="#legal-privacy" data-peek="privacy">Privacy Policy</a>.</p></div>`;
     }
-    $app.innerHTML = `<div class="onb"><div class="onb-art">${ART.hero(ART.timeOfDay())}${ART.cat(s === 0 ? 'happy' : s === steps - 1 ? 'cheer' : 'curious')}</div><div class="onb-body">${body}</div></div>`;
+    $app.innerHTML = `<div class="onb"><div class="onb-art">${ART.hero(sceneTod())}${ART.cat(s === 0 ? 'happy' : s === steps - 1 ? 'cheer' : 'curious')}</div><div class="onb-body">${body}</div></div>`;
     ART.fitAll();
     window.scrollTo(0, 0);
   }
@@ -1091,6 +1104,12 @@
     if (d.chartab) { charTab = d.chartab; return render(); }
     if (d.goal) { state.settings.goal = Number(d.goal); save(); return render(); }
     if (d.theme !== undefined && t.closest('.segs')) { state.settings.theme = d.theme; save(); applyTheme(); return render(); }
+    if (d.scene !== undefined) {
+      state.settings.theme = nightNow() ? 'light' : 'dark';
+      save(); applyTheme(); render();
+      document.querySelector('[data-scene]')?.focus({ preventScroll: true });
+      return toast(state.settings.theme === 'dark' ? 'Night mode on. Choose Auto in Me to follow the clock again.' : 'Day mode on. Choose Auto in Me to follow the clock again.');
+    }
     if (d.legal) return go('legal-' + d.legal);
     if (d.pad && pad) return pad[d.pad]();
 

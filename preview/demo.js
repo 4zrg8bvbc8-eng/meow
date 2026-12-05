@@ -230,7 +230,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     const tag = document.createElement('div');
     tag.textContent = 'Preview · accounts are simulated';
-    tag.style.cssText = 'position:fixed;right:8px;top:8px;z-index:9997;background:rgba(20,28,63,.85);color:#fff;font:600 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:999px;pointer-events:none;letter-spacing:.02em';
+    tag.style.cssText = 'position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:9997;background:rgba(20,28,63,.85);color:#fff;font:600 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:999px;pointer-events:none;letter-spacing:.02em';
     document.body.appendChild(tag);
   });
 })(window);
