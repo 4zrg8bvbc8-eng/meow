@@ -75,7 +75,8 @@ function load(env = process.env) {
     // Behind a TLS-terminating proxy (Fly.io, Render, Railway, nginx…): trust X-Forwarded-For/Proto from it.
     trustProxy: env.TRUST_PROXY === 'true',
     requireHttps: production && env.REQUIRE_HTTPS !== 'false',
-    pwnedCheck: env.PWNED_CHECK ? env.PWNED_CHECK === 'on' : production,
+    // Optional breach check for new passwords. Off unless PWNED_CHECK=on, so the only password rules are the four in rules.js.
+    pwnedCheck: env.PWNED_CHECK === 'on',
     argon2: {
       memoryCost: Number(env.ARGON2_MEMORY_KIB || 19456), // OWASP: Argon2id, 19 MiB, 2 iterations, 1 lane
       timeCost: Number(env.ARGON2_ITERATIONS || 2),

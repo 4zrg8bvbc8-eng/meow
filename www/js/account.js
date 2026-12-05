@@ -9,7 +9,8 @@
  * Security notes for the app side:
  *  - Passwords are never stored, logged or put back into the page; they live only in the input fields.
  *  - Username, email and password rules come from js/rules.js, which the server shares and re-checks.
- *  - The strength meter uses zxcvbn-ts (loaded only when a password field is shown). Minimum: "Medium".
+ *  - New passwords need a lowercase letter, an uppercase letter, a number and a special character. That's all.
+ *    The strength bar (zxcvbn-ts, loaded only when a password field is shown) is a guide and never blocks a password.
  */
 (function (root) {
   const NN = root.NN;
@@ -85,9 +86,10 @@
     </div>`;
   }
   const meter = (name) => `<div class="pwm" data-meter="${name}">
-      <div class="pwm-bar" role="meter" aria-label="Password Strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="No Password Yet"><i></i><i></i><i></i><i></i><span class="pwm-min" aria-hidden="true"></span></div>
-      <div class="pwm-row"><b class="pwm-label">Password Strength</b><span class="pwm-req">Minimum: Medium</span></div>
-      <ul class="pwm-tips"><li>Use ${R.PASSWORD.min} or more characters. A few unrelated words is easy to remember and hard to guess.</li></ul>
+      <div class="pwm-bar" role="meter" aria-label="Password Strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="No Password Yet"><i></i><i></i><i></i><i></i></div>
+      <div class="pwm-row"><b class="pwm-label">Password Strength</b><span class="pwm-req">Needs all four</span></div>
+      <ul class="pwm-checks" aria-label="Password requirements">${R.REQUIREMENTS.map((q) => `<li data-req="${q.key}"><span class="pwm-dot" aria-hidden="true"></span>${q.label}<span class="sr-only">: not yet</span></li>`).join('')}</ul>
+      <ul class="pwm-tips"></ul>
     </div>`;
   const check = (name, html) => `<div class="fld chk" data-fld="${name}"><label class="tick-row"><input type="checkbox" name="${name}" id="${fieldId(name)}"><span>${html}</span></label><small class="fe" id="${fieldId(name)}-err" aria-live="polite"></small></div>`;
   const usernameAttrs = `inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="${R.USERNAME.max}" pattern="[A-Za-z0-9_.]+"`;
@@ -263,7 +265,7 @@
       case 'password': {
         if (['login', 'email', 'delete'].includes(f.dataset.form)) return v ? '' : 'Enter your password.';
         const s = strength(f);
-        if (!s.ok) return s.problems[0] || (estimator ? 'Choose a stronger password.' : 'Checking strength…');
+        if (!s.ok) return s.problems[0];
         if (f.elements.currentPassword && v && v === val(f, 'currentPassword')) return 'Choose a password that\'s different from your current one.';
         return '';
       }
@@ -294,14 +296,20 @@
     m.querySelectorAll('.pwm-bar i').forEach((seg, i) => seg.classList.toggle('on', i < filled));
     const bar = m.querySelector('.pwm-bar');
     bar.setAttribute('aria-valuenow', String(pw ? s.score : 0));
-    bar.setAttribute('aria-valuetext', pw ? `${s.label}${s.ok ? '' : ', below the minimum of Medium'}` : 'No Password Yet');
+    bar.setAttribute('aria-valuetext', pw ? (estimator ? s.label : 'Checking') : 'No Password Yet');
     m.querySelector('.pwm-label').textContent = pw ? (estimator ? s.label : 'Checking…') : 'Password Strength';
     m.querySelector('.pwm-label').style.color = pw && estimator ? level.color : '';
     const req = m.querySelector('.pwm-req');
-    req.textContent = s.ok ? '✓ Meets the minimum' : 'Minimum: Medium';
+    req.textContent = s.ok ? '✓ Good to go' : 'Needs all four';
     req.classList.toggle('met', s.ok);
-    const tips = pw ? [...s.problems, ...s.hints] : [`Use ${R.PASSWORD.min} or more characters. A few unrelated words is easy to remember and hard to guess.`];
-    m.querySelector('.pwm-tips').innerHTML = [...new Set(tips)].slice(0, 3).map((t) => `<li>${esc(/[.!?]$/.test(t.trim()) ? t.trim() : t.trim() + '.')}</li>`).join('');
+    s.checks.forEach((c) => {
+      const li = m.querySelector(`[data-req="${c.key}"]`);
+      li.classList.toggle('met', c.met);
+      li.querySelector('.sr-only').textContent = c.met ? ': done' : ': not yet';
+    });
+    // Optional tips from the strength checker, once the four requirements are met.
+    const tips = pw && s.ok ? s.hints : [];
+    m.querySelector('.pwm-tips').innerHTML = [...new Set(tips)].slice(0, 2).map((t) => `<li>${esc(/[.!?]$/.test(t.trim()) ? t.trim() : t.trim() + '.')}</li>`).join('');
   }
 
   function validate(f, { showAll = false } = {}) {

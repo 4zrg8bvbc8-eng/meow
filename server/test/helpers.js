@@ -3,8 +3,8 @@ const http = require('node:http');
 const { load } = require('../src/config');
 const { createApp } = require('../src/app');
 
-const STRONG = 'lantern-orbit-maple-91';
-const STRONG2 = 'quiet harbour violin 47';
+const STRONG = 'Lantern-orbit-maple-91';
+const STRONG2 = 'Quiet harbour violin 47';
 
 /** Starts the API on a random port with an in-memory database and a captured mailbox. */
 async function start(opts = {}) {

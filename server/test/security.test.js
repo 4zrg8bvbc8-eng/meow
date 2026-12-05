@@ -80,15 +80,18 @@ test('usernames: no spaces, sensible characters, case-insensitive uniqueness', a
   assert.equal(dup.body.error, 'username_taken');
 });
 
-test('passwords must reach "Medium": length, guessability, no username or email inside', async () => {
+test('passwords need a lowercase letter, an uppercase letter, a number and a special character', async () => {
   const base = { email: 'sam@example.com', username: 'sam_learns', acceptTerms: true, ageConfirmed: true };
-  for (const password of ['short1!', 'password123', 'qwertyuiop', '1234567890', 'aaaaaaaaaaaa', 'sam_learns2024!', 'sam@example.com1', 'iloveyou12']) {
+  for (const password of ['short1!', 'password123', 'PASSWORD123!', 'Password!!', 'Password123', '1234567890', 'iloveyou12', '']) {
     const r = await t.call('POST', '/v1/auth/signup', { body: { ...base, password } });
     assert.equal(r.status, 400, `accepted weak password ${password}`);
     assert.equal(r.body.field, 'password');
   }
-  const ok = await t.call('POST', '/v1/auth/signup', { body: { ...base, password: STRONG } });
-  assert.equal(ok.status, 202);
+  t.advance(61 * 60 * 1000); // past the sign-up rate limit
+  for (const [i, password] of ['Aa1!', 'Password1!', 'Sam_learns2024'].entries()) {
+    const ok = await t.call('POST', '/v1/auth/signup', { body: { ...base, email: `sam${i}@example.com`, username: `sam_learns${i}`, password } });
+    assert.equal(ok.status, 202, `refused ${password}`);
+  }
 });
 
 test('passwords found in data breaches are refused', async () => {

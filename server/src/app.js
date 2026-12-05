@@ -7,7 +7,8 @@
  *  - Sessions: random 256-bit bearer tokens; only SHA-256 hashes are stored; idle and absolute expiry.
  *  - No account enumeration: sign-up, login and password reset give the same answer whether or not an email exists.
  *  - Brute force: per-IP, per-account and per-IP+account limits; 6-digit codes allow 5 tries and expire in 15 minutes.
- *  - New passwords must be at least "Medium" (shared rules in www/js/rules.js) and not in known data breaches.
+ *  - New passwords need a lowercase letter, an uppercase letter, a number and a special character (shared rules in
+ *    www/js/rules.js). Refusing passwords found in data breaches is optional (PWNED_CHECK=on).
  *  - Sign in with Google / Apple: ID tokens are verified here (signature, issuer, audience, age, single-use nonce);
  *    the provider's user ID is stored only as a keyed hash. See oauth.js.
  */

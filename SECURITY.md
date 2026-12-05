@@ -12,11 +12,13 @@ and what they don't protect against.
 ### Passwords
 - Hashed with **Argon2id** (19 MiB memory, 2 iterations, OWASP's recommended settings), each with its own random salt.
   The hash is then **encrypted** as well, so a stolen database alone can't even be attacked offline.
-- **Minimum strength "Medium"**: at least 10 characters and a [zxcvbn](https://github.com/zxcvbn-ts/zxcvbn) score of 2 or more,
-  checked in the app (live strength bar) and again on the server with the same rules file (`www/js/rules.js`).
-  Passwords can't contain the username or the email name, and can be up to 128 characters (spaces and passphrases welcome).
-- New passwords are checked against **known data breaches** with Have I Been Pwned's k-anonymity range API: only the first
-  5 hex characters of the password's SHA-1 are sent, with response padding.
+- **Password rules**: at least one lowercase letter, one uppercase letter, one number and one special character. Nothing
+  else is required. They're checked in the app (live checklist) and again on the server with the same rules file
+  (`www/js/rules.js`). The strength bar ([zxcvbn](https://github.com/zxcvbn-ts/zxcvbn)) is a guide only and never blocks a password.
+  Passwords can be up to 128 characters (spaces and passphrases welcome).
+- **Optional:** set `PWNED_CHECK=on` to refuse new passwords found in **known data breaches**, using Have I Been Pwned's
+  k-anonymity range API: only the first 5 hex characters of the password's SHA-1 are sent, with response padding.
+  It's off by default, because it refuses common passwords such as `Password1!` that meet the four rules.
 - Passwords are never logged, stored in the app, or sent anywhere except over HTTPS to the server.
 - Changing or resetting a password **signs out every other device** and emails a notice.
 
@@ -72,7 +74,7 @@ No system can be made impossible to breach. In particular:
   Keep the host account protected with a strong password and two-factor authentication.
 - **A compromised phone or browser**, malware, or someone who knows the user's password or controls their email inbox
   (email is the recovery method).
-- **Weak passwords reused elsewhere.** The strength and breach checks reduce this but can't prevent it.
+- **Weak passwords reused elsewhere.** The password rules (and the optional breach check) reduce this but can't prevent it. With only four character rules, a short password like `Aa1!` is allowed, so Argon2id, encryption at rest and rate limiting do more of the work.
 - **No two-factor authentication (2FA) yet** for Ekigo accounts. See below.
 - On the phone, the sign-in token is kept in the app's private storage (Android backups are disabled for the app). It is
   not yet in the Keychain/Keystore.

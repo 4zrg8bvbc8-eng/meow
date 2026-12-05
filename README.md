@@ -40,7 +40,7 @@ Each station has three skills:
 - dark mode
 - backup and restore
 - full offline use
-- **accounts** with sync between devices, required once you run the accounts server: "Get Started" leads to *Continue with Google*, *Continue with Apple* or email sign-up (username with no spaces, a live password-strength bar with a "Medium" minimum, email verification), then the setup questions. Password reset, data export and in-app account deletion included. Emails, usernames, password hashes and progress are encrypted on the server. See [SECURITY.md](SECURITY.md) and [server/README.md](server/README.md).
+- **accounts** with sync between devices, required once you run the accounts server: "Get Started" leads to *Continue with Google*, *Continue with Apple* or email sign-up (username with no spaces, a live password-strength bar and a simple rule: one lowercase letter, one uppercase letter, one number and one special character, email verification), then the setup questions. Password reset, data export and in-app account deletion included. Emails, usernames, password hashes and progress are encrypted on the server. See [SECURITY.md](SECURITY.md) and [server/README.md](server/README.md).
 
 ## Project layout
 

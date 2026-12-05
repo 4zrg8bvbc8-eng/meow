@@ -187,12 +187,14 @@ test('emails and password rules (without the dictionary checker)', () => {
   assert(RULES.checkEmail(' Yuki@Example.COM ').value === 'yuki@example.com');
   ['', 'yuki', 'yuki@', 'yuki@example', 'a b@example.com', '<x>@example.com'].forEach((e) => assert(!RULES.checkEmail(e).ok, e));
   const est = (score) => () => ({ score, feedback: { warning: null, suggestions: [] } });
-  assert(!RULES.passwordStrength('short', {}, est(4)).ok, 'under 10 characters fails');
-  assert(!RULES.passwordStrength('abcdefghijkl', {}, est(1)).ok, 'score 1 (Weak) fails');
-  const medium = RULES.passwordStrength('abcdefghijkl', {}, est(2));
-  assert(medium.ok && medium.label === 'Medium', 'score 2 (Medium) is the minimum');
-  assert(!RULES.passwordStrength('xx-kurofan-2026', { username: 'kurofan' }, est(4)).ok, 'may not contain the username');
-  assert(!RULES.passwordStrength('yukiyuki-2026!', { email: 'yukiyuki@example.com' }, est(4)).ok, 'may not contain the email name');
+  ['abcdefgh1!', 'ABCDEFGH1!', 'Abcdefgh!!', 'Abcdefgh12', ''].forEach((p) => assert(!RULES.passwordStrength(p, {}, est(4)).ok, p));
+  assert(RULES.passwordStrength('Aa1!', {}, est(0)).ok, 'the four rules are all that is needed');
+  assert(RULES.passwordStrength('Kuro fan 9', {}, est(0)).ok, 'a space counts as a special character');
+  assert(RULES.passwordStrength('Ünïcode-ok-1', {}, est(0)).ok, 'accented letters count');
+  const weak = RULES.passwordStrength('Password1!', {}, est(1));
+  assert(weak.ok && weak.label === 'Weak', 'the strength bar is a guide and never blocks');
+  assert.deepStrictEqual(RULES.passwordStrength('abc', {}, est(0)).checks.map((c) => c.met), [true, false, false, false]);
+  assert(!RULES.passwordStrength('Aa1!' + 'x'.repeat(130), {}, est(4)).ok, 'over 128 characters fails');
   assert.strictEqual(RULES.LEVELS.length, 5);
 });
 

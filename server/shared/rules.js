@@ -45,7 +45,9 @@
   }
 
   // ---------------------------------------------------------------- passwords
-  const PASSWORD = { min: 10, max: 128, minScore: 2 };
+  // The only requirements: one lower-case letter, one upper-case letter, one number and one special character.
+  // Anything beyond that is up to you. (128 characters is a technical ceiling, not a rule people will meet.)
+  const PASSWORD = { max: 128 };
   const LEVELS = [
     { label: 'Very Weak', color: '#d23b33' },
     { label: 'Weak', color: '#ef8a3c' },
@@ -53,34 +55,34 @@
     { label: 'Strong', color: '#4c9a2a' },
     { label: 'Very Strong', color: '#1f8a58' },
   ];
+  const REQUIREMENTS = [
+    { key: 'lower', label: 'Lowercase letter', missing: 'Add a lowercase letter.', test: (pw) => /\p{Ll}/u.test(pw) },
+    { key: 'upper', label: 'Uppercase letter', missing: 'Add an uppercase letter.', test: (pw) => /\p{Lu}/u.test(pw) },
+    { key: 'number', label: 'Number', missing: 'Add a number.', test: (pw) => /\p{Nd}/u.test(pw) },
+    { key: 'special', label: 'Special character', missing: 'Add a special character, like ! ? # or @.', test: (pw) => /[^\p{L}\p{N}]/u.test(pw) },
+  ];
 
   /** Passwords are compared exactly as typed, after the same Unicode normalisation on every device. */
   const normalizePassword = (pw) => String(pw == null ? '' : pw).normalize('NFKC');
 
   /**
-   * Rate a password. `estimate` is a zxcvbn-ts checker: (password, userInputs) => { score, feedback }.
-   * The minimum is "Medium": at least 10 characters and a zxcvbn score of 2 or more,
-   * and it may not contain the username or the first part of the email address.
+   * Check a password. `estimate` is an optional zxcvbn-ts checker, (password, userInputs) => { score, feedback },
+   * used only for the strength bar and tips: it never blocks a password.
+   * A password is accepted when it has a lower-case letter, an upper-case letter, a number and a special character.
    */
   function passwordStrength(raw, { username = '', email = '' } = {}, estimate) {
     const pw = normalizePassword(raw);
-    const inputs = [username, email, email.split('@')[0], 'ekigo', 'kuro', 'nihongo', 'japanese'].filter(Boolean);
-    const r = pw && estimate ? estimate(pw.slice(0, 128), inputs) : { score: 0, feedback: { warning: null, suggestions: [] } };
-    let score = pw ? r.score : 0;
-    const problems = [];
-    if (pw.length < PASSWORD.min) { problems.push(`Use at least ${PASSWORD.min} characters (${pw.length} so far).`); score = Math.min(score, 1); }
+    const checks = REQUIREMENTS.map((r) => ({ key: r.key, label: r.label, met: r.test(pw) }));
+    const problems = REQUIREMENTS.filter((r, i) => !checks[i].met).map((r) => r.missing);
     if (pw.length > PASSWORD.max) problems.push(`Use at most ${PASSWORD.max} characters.`);
-    const lower = pw.toLowerCase();
-    const local = String(email).toLowerCase().split('@')[0];
-    if (username && username.length >= 3 && lower.includes(String(username).toLowerCase())) { problems.push('Don\'t include your username.'); score = Math.min(score, 1); }
-    else if (local && local.length >= 4 && lower.includes(local)) { problems.push('Don\'t include your email address.'); score = Math.min(score, 1); }
-    if (pw.length >= PASSWORD.min && score < PASSWORD.minScore) problems.push('Too easy to guess. Add more words or mix in unusual ones.');
-    const ok = problems.length === 0 && score >= PASSWORD.minScore;
+    const inputs = [username, email, String(email).split('@')[0], 'ekigo', 'kuro', 'nihongo', 'japanese'].filter(Boolean);
+    const r = pw && estimate ? estimate(pw.slice(0, 128), inputs) : { score: 0, feedback: { warning: null, suggestions: [] } };
+    const score = pw ? Math.max(0, Math.min(4, r.score | 0)) : 0;
     const hints = [];
     if (r.feedback && r.feedback.warning) hints.push(r.feedback.warning);
-    ((r.feedback && r.feedback.suggestions) || []).forEach((s) => hints.push(s));
-    return { score, ok, label: pw ? LEVELS[score].label : '', color: LEVELS[score].color, problems, hints: hints.slice(0, 3) };
+    ((r.feedback && r.feedback.suggestions) || []).forEach((t) => hints.push(t));
+    return { score, ok: problems.length === 0, label: pw ? LEVELS[score].label : '', color: LEVELS[score].color, checks, problems, hints: hints.slice(0, 3) };
   }
 
-  NN.rules = { USERNAME, PASSWORD, LEVELS, checkUsername, normalizeEmail, checkEmail, normalizePassword, passwordStrength };
+  NN.rules = { USERNAME, PASSWORD, LEVELS, REQUIREMENTS, checkUsername, normalizeEmail, checkEmail, normalizePassword, passwordStrength };
 })(typeof window !== 'undefined' ? window : globalThis);

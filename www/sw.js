@@ -1,7 +1,7 @@
 /* Offline support for the web version: cache the app shell, serve it cache-first, refresh in the background.
    (The phone apps bundle everything, so this only runs on http(s).)
    Requests to the accounts server are cross-origin and never cached. */
-const CACHE = 'ekigo-v9';
+const CACHE = 'ekigo-v10';
 const FILES = [
   './', 'index.html', 'privacy.html', 'terms.html', 'css/style.css', 'manifest.webmanifest',
   'js/config.js', 'js/kana.js', 'js/course.js', 'js/srs.js', 'js/speech.js', 'js/platform.js', 'js/art.js',
