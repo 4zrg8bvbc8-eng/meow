@@ -6,6 +6,9 @@ The app works without it; accounts switch on when you set `apiBase` in `www/js/c
 
 How it protects emails and passwords is described in [SECURITY.md](../SECURITY.md).
 
+The account screens are hidden in the app until `apiBase` is set. [This screenshot](../docs/account-screens.png) shows them
+running against a local server.
+
 - **Runtime:** Node.js 24 or newer, using the built-in SQLite (`node:sqlite`). There is no separate database server.
 - **Dependencies:** `argon2` (password hashing), `nodemailer` (email), `@zxcvbn-ts/*` (password strength). That's all.
 - **Tests:** `npm test` runs 26 security tests: encryption at rest, no account enumeration, brute-force limits,
