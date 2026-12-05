@@ -1,5 +1,5 @@
 # Builds the Android app on every push.
-#  - Always: a debug APK you can install on your own phone (Actions run → Artifacts → neko-nihongo-debug-apk).
+#  - Always: a debug APK you can install on your own phone (Actions run → Artifacts → ekigo-debug-apk).
 #  - When signing secrets are set: a signed release AAB to upload to Google Play, plus a signed APK.
 #  - Pushing a tag like v2.0.0 also attaches the files to a GitHub Release.
 # Secrets (Settings → Secrets and variables → Actions):
@@ -20,7 +20,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      NEKO_VERSION_CODE: ${{ github.run_number }}
+      EKIGO_VERSION_CODE: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
 
@@ -54,7 +54,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: neko-nihongo-debug-apk
+          name: ekigo-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
 
       - name: Decode signing key
@@ -71,16 +71,16 @@ jobs:
         if: steps.key.outputs.file != ''
         working-directory: android
         env:
-          NEKO_KEYSTORE_FILE: ${{ steps.key.outputs.file }}
-          NEKO_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          NEKO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          NEKO_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          EKIGO_KEYSTORE_FILE: ${{ steps.key.outputs.file }}
+          EKIGO_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          EKIGO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          EKIGO_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew bundleRelease assembleRelease --no-daemon
 
       - uses: actions/upload-artifact@v4
         if: steps.key.outputs.file != ''
         with:
-          name: neko-nihongo-release
+          name: ekigo-release
           path: |
             android/app/build/outputs/bundle/release/*.aab
             android/app/build/outputs/apk/release/*.apk

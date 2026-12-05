@@ -13,16 +13,16 @@ def signingProps = new Properties()
 def signingFile = rootProject.file('keystore.properties')
 if (signingFile.exists()) signingFile.withInputStream { signingProps.load(it) }
 def signingValue = { String key -> System.getenv(key) ?: signingProps.getProperty(key) }
-def hasReleaseKey = signingValue('NEKO_KEYSTORE_FILE') != null
+def hasReleaseKey = signingValue('EKIGO_KEYSTORE_FILE') != null
 
 android {
-    namespace = "app.nekonihongo.learn"
+    namespace = "app.ekigo.learn"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.nekonihongo.learn"
+        applicationId "app.ekigo.learn"
         minSdkVersion rootProject.ext.minSdkVersion
         // Every upload to Google Play needs a higher versionCode: the workflow passes the run number.
-        versionCode((System.getenv('NEKO_VERSION_CODE') ?: '1') as Integer)
+        versionCode((System.getenv('EKIGO_VERSION_CODE') ?: '1') as Integer)
         versionName "2.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -34,10 +34,10 @@ android {
     signingConfigs {
         if (hasReleaseKey) {
             release {
-                storeFile file(signingValue('NEKO_KEYSTORE_FILE'))
-                storePassword signingValue('NEKO_KEYSTORE_PASSWORD')
-                keyAlias signingValue('NEKO_KEY_ALIAS')
-                keyPassword signingValue('NEKO_KEY_PASSWORD')
+                storeFile file(signingValue('EKIGO_KEYSTORE_FILE'))
+                storePassword signingValue('EKIGO_KEYSTORE_PASSWORD')
+                keyAlias signingValue('EKIGO_KEY_ALIAS')
+                keyPassword signingValue('EKIGO_KEY_PASSWORD')
             }
         }
     }

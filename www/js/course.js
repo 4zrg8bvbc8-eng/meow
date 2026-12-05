@@ -269,14 +269,14 @@
           私|わたし は ゆき です = I am Yuki.
           日本人|にほんじん です = I am Japanese.
           大学生|だいがくせい です = I am a university student.
-          友達|ともだち の マリア は アメリカ人|アメリカじん です = My friend Maria is American.
-          マリア は 先生|せんせい です = Maria is a teacher.
+          友達|ともだち の アマラ は ケニア人|ケニアじん です = My friend Amara is Kenyan.
+          アマラ は 先生|せんせい です = Amara is a teacher.
           よろしく おねがいします = Pleased to meet you.
         `, [
           ['Where is Yuki from?', ['Japan', 'America', 'Canada']],
           ['What does Yuki do?', ['She is a university student', 'She is a teacher', 'She is an office worker']],
-          ['Who is Maria?', ["Yuki's friend", "Yuki's teacher", "Yuki's sister"]],
-          ['What is Maria\'s job?', ['Teacher', 'Student', 'Doctor']],
+          ['Who is Amara?', ["Yuki's friend", "Yuki's teacher", "Yuki's sister"]],
+          ['What is Amara\'s job?', ['Teacher', 'Student', 'Doctor']],
         ]),
       ],
     },

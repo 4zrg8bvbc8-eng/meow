@@ -1,4 +1,4 @@
-/* Neko Nihongo — interface, progress and sessions. */
+/* Ekigo — interface, progress and sessions. */
 (function () {
   'use strict';
   const NN = window.NN;
@@ -7,16 +7,26 @@
   const { items } = course;
   const ICON = ART.ICON;
   const $app = document.getElementById('app');
-  const KEY = 'neko-nihongo:v2';
-  const OLD_KEY = 'neko-nihongo:v1';
+  const KEY = 'ekigo:v2';
+  // Progress saved before the app was renamed (and by version 1) is picked up automatically.
+  const OLD_KEYS = ['neko-nihongo:v2', 'neko-nihongo:v1'];
+  const oldRaw = () => OLD_KEYS.map((k) => localStorage.getItem(k)).find(Boolean);
 
   // ================================================================ state
+  // Daily goal tiers are named after Japanese train services; progress is counted in kilometres travelled.
+  const GOALS = [
+    { km: 15, glyph: '各', name: 'Local', ja: '各駅停車', time: 'About 5 minutes a day' },
+    { km: 30, glyph: '快', name: 'Rapid', ja: '快速', time: 'About 10 minutes a day' },
+    { km: 45, glyph: '急', name: 'Express', ja: '急行', time: 'About 15 minutes a day' },
+    { km: 75, glyph: '新', name: 'Shinkansen', ja: '新幹線', time: '25 minutes or more' },
+  ];
+  const nearestGoal = (n) => GOALS.reduce((a, b) => (Math.abs(b.km - n) < Math.abs(a.km - n) ? b : a)).km;
   const defaults = () => ({
     v: 2, xp: 0, xpByDay: {}, streak: 0, best: 0, lastDay: null,
     done: {}, srs: {}, writeStats: {}, testedOut: {}, stamps: {}, lastLine: null,
     onboarded: false, accepted: null, placementQueue: [],
     settings: {
-      goal: 20, furigana: true, romaji: true, audio: true, sfx: true, haptics: true,
+      goal: 30, furigana: true, romaji: true, audio: true, sfx: true, haptics: true,
       skills: { speak: true, write: true }, theme: '', unlockAll: false,
       reminder: { on: false, time: '19:00' },
     },
@@ -32,11 +42,12 @@
       Object.entries(s.done || {}).forEach(([id, r]) => { out.done[id] = { read: { times: r.times || 1, best: r.best || 0, at: r.at || Date.now() } }; });
       out.onboarded = true; out.v = 2;
     }
+    out.settings.goal = nearestGoal(Number(out.settings.goal) || 30);
     return out;
   }
   function load() {
     try {
-      const raw = localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY);
+      const raw = localStorage.getItem(KEY) || oldRaw();
       if (raw) return hydrate(raw);
     } catch (e) { storageOk = false; }
     return defaults();
@@ -95,8 +106,8 @@
 
   // ================================================================ stamps (rewards)
   const MILESTONES = [
-    { id: 'streak7', glyph: '連', sub: '7 DAY STREAK', color: '#e2553d', test: () => state.best >= 7, label: '7-day streak' },
-    { id: 'streak30', glyph: '続', sub: '30 DAY STREAK', color: '#c0392b', test: () => state.best >= 30, label: '30-day streak' },
+    { id: 'streak7', glyph: '連', sub: '7 DAYS IN A ROW', color: '#e2553d', test: () => state.best >= 7, label: '7 days in a row' },
+    { id: 'streak30', glyph: '続', sub: '30 DAYS IN A ROW', color: '#c0392b', test: () => state.best >= 30, label: '30 days in a row' },
     { id: 'words100', glyph: '百', sub: '100 WORDS', color: '#d8961c', test: () => learnedCount() >= 100, label: '100 items learned' },
     { id: 'words300', glyph: '達', sub: '300 WORDS', color: '#8a4fc0', test: () => learnedCount() >= 300, label: '300 items learned' },
     { id: 'voice', glyph: '声', sub: 'FIRST WORDS', color: '#0e7c6b', test: () => course.lessons.some((l) => skillDone(l, 'speak')), label: 'First speaking session' },
@@ -152,13 +163,19 @@
     try {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
       const now = audioCtx.currentTime;
-      (ok ? [784, 1175] : [247, 196]).forEach((f, i) => {
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = ok ? 'sine' : 'triangle'; o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, now + i * 0.09);
-        g.gain.exponentialRampToValueAtTime(0.14, now + i * 0.09 + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.09 + 0.2);
-        o.connect(g).connect(audioCtx.destination); o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.22);
+      // Our own cues: a small three-note glockenspiel run for a right answer, one soft wooden "tok" for a miss.
+      const notes = ok ? [[1047, 0], [1319, 0.07], [1568, 0.14]] : [[180, 0]];
+      notes.forEach(([f, at]) => {
+        [1, 2.76].forEach((mult, h) => { // fundamental plus a bell-like partial
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = ok ? 'sine' : 'square';
+          o.frequency.value = ok ? f * mult : f * (h ? 1.5 : 1);
+          const t = now + at, peak = ok ? (h ? 0.035 : 0.1) : (h ? 0.02 : 0.06), len = ok ? 0.45 : 0.12;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+          o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + len + 0.02);
+        });
       });
     } catch (e) { /* no audio */ }
   }
@@ -218,7 +235,7 @@
       ${views[r]()}
       <nav class="nav" aria-label="Main">${TABS.map((t) => `<a href="#${t.id}" ${t.id === r ? 'aria-current="page"' : ''}>${t.icon}<span>${t.label}</span>${t.id === 'practice' && badge ? `<span class="dot">${badge > 99 ? '99+' : badge}</span>` : ''}</a>`).join('')}</nav>
     </div>`;
-    document.title = 'Neko Nihongo';
+    document.title = 'Ekigo';
     if (r === 'chars') mountCharPads();
   }
 
@@ -274,19 +291,19 @@
         <summary><span class="emblem seigaiha"><span>${esc(line.motif)}</span></span>
           <div><h3>${esc(line.name)}<span>${esc(line.jp)}</span></h3><p>${esc(line.blurb)}</p></div>
           <span class="ring">${ringSvg(n / line.lessons.length, line.color)}<span>${n}/${line.lessons.length}</span></span></summary>
-        ${unlocked ? '' : `<div class="line-locked"><span>Opens after ${esc(reqNames)}</span><button class="btn small ghost" data-testout="${line.id}">Test out</button></div>`}
+        ${unlocked ? '' : `<div class="line-locked"><span>Opens after ${esc(reqNames)}</span><button class="btn small ghost" data-testout="${line.id}">Skip ahead</button></div>`}
         <ol class="stations">${stations}</ol>
-        ${unlocked && !lineComplete(line) && line.lessons.some((l) => !cleared(l)) ? `<div class="line-locked"><span>Already know this?</span><button class="btn small ghost" data-testout="${line.id}">Test out of this line</button></div>` : ''}
+        ${unlocked && !lineComplete(line) && line.lessons.some((l) => !cleared(l)) ? `<div class="line-locked"><span>Already know this?</span><button class="btn small ghost" data-testout="${line.id}">Take the skip-ahead test</button></div>` : ''}
       </details>`;
     }).join('');
 
     return `<header class="hero">${ART.hero(tod)}
         <div class="wrap hero-in">
-          <div class="brandline">${ART.cat('happy')} Neko Nihongo</div>
+          <div class="brandline">${ART.cat('happy')} Ekigo</div>
           <div class="greet"><span class="jp" lang="ja">${gj}</span><span class="en">${ge}</span></div>
           <div class="pills">
-            <span class="pill">${ICON.flame}<b>${streakNow()}</b> day streak</span>
-            <span class="pill"><b>${todayXP()}</b>/ ${goal} XP</span>
+            <span class="pill">${ICON.lantern}<b>${streakNow()}</b> ${streakNow() === 1 ? 'day' : 'days'} in a row</span>
+            <span class="pill"><b>${todayXP()}</b>/ ${goal} km</span>
             <a class="pill" href="#practice">${ICON.cards}<b>${due}</b> to review</a>
           </div>
         </div>
@@ -296,7 +313,7 @@
         ${ticket}
         ${laterHTML}
         <section class="section"><div class="cards2">
-          <div class="card feature">${ART.cat(todayXP() >= goal ? 'cheer' : 'curious')}<div style="flex:1"><b>Daily goal</b><div class="muted">${todayXP() >= goal ? 'Done for today. よくできました!' : `${goal - todayXP()} XP to go`}</div><div class="goalbar"><i style="width:${Math.min(100, (todayXP() / goal) * 100)}%"></i></div></div></div>
+          <div class="card feature">${ART.cat(todayXP() >= goal ? 'cheer' : 'curious')}<div style="flex:1"><b>Today's journey</b><div class="muted">${todayXP() >= goal ? 'Arrived for today. よくできました!' : `${goal - todayXP()} km to go`}</div><div class="goalbar"><i style="width:${Math.min(100, (todayXP() / goal) * 100)}%"></i></div></div></div>
           <button class="card feature" style="border:0;text-align:left" data-review="${due ? 'due' : 'weak'}" ${learnedCount() ? '' : 'disabled'}><span class="big">${due}</span><div><b>${due ? 'Ready to review' : 'All caught up'}</b><div class="muted">${learnedCount() ? (due ? 'Catch these before you forget.' : 'Tap to practise your weakest words.') : 'Finish a station to start reviewing.'}</div></div></button>
         </div></section>
         <section class="section"><h2 class="h2">Route map <small>${course.lessons.filter(cleared).length}/${course.lessons.length} stations</small></h2>${lines}</section>
@@ -304,7 +321,7 @@
         ${footer()}
       </div>`;
   }
-  const footer = () => `<footer class="about">Neko Nihongo ${esc(CFG.version)} · <a href="#legal-privacy">Privacy</a> · <a href="#legal-terms">Terms</a> · <a href="#legal-credits">Credits</a></footer>`;
+  const footer = () => `<footer class="about">Ekigo ${esc(CFG.version)} · <a href="#legal-privacy">Privacy</a> · <a href="#legal-terms">Terms</a> · <a href="#legal-credits">Credits</a></footer>`;
 
   // ---------------------------------------------------------------- station sheet
   function openStation(id) {
@@ -454,15 +471,15 @@
     return `<div class="wrap" style="padding-top:calc(18px + var(--safe-t))">
       <section class="section" style="padding-top:12px;display:flex;gap:14px;align-items:center">${ART.cat('happy').replace('class="cat ', 'style="width:72px" class="cat ')}<div><h1 style="font-size:32px">Your journey</h1><p class="muted">${course.lessons.filter(readDone).length} stations · ${learnedCount()} items · ${Object.keys(state.stamps).length} stamps</p></div></section>
       <section class="section"><div class="stats">
-        <div class="stat"><b>${streakNow()}</b><span>day streak · best ${state.best || 0}</span></div>
-        <div class="stat"><b>${state.xp}</b><span>total XP</span></div>
+        <div class="stat"><b>${streakNow()}</b><span>days in a row · best ${state.best || 0}</span></div>
+        <div class="stat"><b>${state.xp}</b><span>km travelled</span></div>
         <div class="stat"><b>${learnedCount()}</b><span>items learned</span></div>
         <div class="stat"><b>${course.lessons.filter((l) => skillDone(l, 'speak')).length + course.lessons.filter((l) => skillDone(l, 'write')).length}</b><span>speaking & writing sessions</span></div>
       </div></section>
       <section class="section"><h2 class="h2">This week</h2><div class="card"><div class="bars">${days.map((d, i) => `<div class="bar ${i === 6 ? 'today' : ''}"><em>${vals[i] || ''}</em><i style="height:${(vals[i] / max) * 100}%"></i><span>${wd(d)}</span></div>`).join('')}</div></div></section>
       <section class="section"><h2 class="h2">Stamp book <small>${Object.keys(state.stamps).length}/${stamps.length}</small></h2><p class="muted" style="margin:-4px 0 12px">Japanese stations keep a rubber stamp for travellers to collect. Complete lines and milestones to fill your book.</p>
         <div class="stamps">${stamps.map((s) => `<div class="stamp-cell">${ART.stamp(s.glyph, s.sub, s.color, !!state.stamps[s.id])}<div>${esc(s.label)}</div></div>`).join('')}</div></section>
-      <section class="section"><h2 class="h2">Daily goal</h2><div class="segs" role="group" aria-label="Daily goal">${[[10, 'Casual'], [20, 'Regular'], [30, 'Serious'], [50, 'Intense']].map(([g, n]) => `<button data-goal="${g}" aria-pressed="${state.settings.goal === g}">${n} · ${g} XP</button>`).join('')}</div></section>
+      <section class="section"><h2 class="h2">Daily journey</h2><div class="segs" role="group" aria-label="Daily goal">${GOALS.map((g) => `<button data-goal="${g.km}" aria-pressed="${state.settings.goal === g.km}">${g.name} · ${g.km} km</button>`).join('')}</div></section>
       <section class="section"><h2 class="h2">Skills</h2><div class="card">
         <div class="setting"><span>Reading & listening<small>Always on. Completing it opens the next station.</small></span><input type="checkbox" class="switch" checked disabled></div>
         ${sw('skills.speak', 'Speaking', 'Say words and sentences aloud. Turn off to hide speaking stops; you can switch back any time and they\'ll be waiting.')}
@@ -493,12 +510,12 @@
     const fn = LEGAL[doc];
     if (!fn) return go('home');
     $app.innerHTML = `<div class="legal"><button class="btn small ghost" data-act="back">← Back</button>${fn()}${LEGAL.missing().length ? '<p class="muted" style="margin-top:30px">Draft: the highlighted details still need filling in (see js/config.js).</p>' : ''}</div>`;
-    document.title = 'Legal · Neko Nihongo';
+    document.title = 'Legal · Ekigo';
     window.scrollTo(0, 0);
   }
 
   // ================================================================ onboarding
-  let onb = { step: 0, goal: 20, speak: true, write: true, level: 0, remind: false, time: '19:00' };
+  let onb = { step: 0, goal: 30, speak: true, write: true, level: 0, remind: false, time: '19:00' };
   function renderOnboarding() {
     const steps = PF.canRemind() ? 6 : 5;
     const s = onb.step;
@@ -509,8 +526,8 @@
       body = `<h1>Learn Japanese, one station at a time.</h1><p class="lead">Read it, say it, write it. Short daily lessons from your first あ to real conversations, with Kuro the station cat.</p>
         <div class="onb-foot"><button class="btn wide" data-onbnext>Get started</button></div>`;
     } else if (s === 1) {
-      body = `${dots}<h1>How much time a day?</h1><p class="lead">You can change this whenever you like.</p><div class="choices">
-        ${[[10, '少', 'Casual', 'About 5 minutes'], [20, '中', 'Regular', 'About 10 minutes'], [30, '多', 'Serious', 'About 15 minutes'], [50, '全', 'Intense', '25 minutes or more']].map(([g, gl, t, sub]) => choice('goal', g, onb.goal === g, gl, t + ' · ' + g + ' XP', sub)).join('')}
+      body = `${dots}<h1>Which train are you catching?</h1><p class="lead">Pick a daily pace. Every lesson moves Kuro's train down the line; you can change trains whenever you like.</p><div class="choices">
+        ${GOALS.map((g) => choice('goal', g.km, onb.goal === g.km, g.glyph, `${g.name} <span lang="ja" class="muted">${g.ja}</span> · ${g.km} km`, g.time)).join('')}
         </div><div class="onb-foot"><button class="btn wide" data-onbnext>Continue</button></div>`;
     } else if (s === 2) {
       body = `${dots}<h1>What do you want to practise?</h1><p class="lead">Reading is the core of every station. Speaking and writing are optional: skip them now and they'll wait for you in Practice.</p><div class="choices">
@@ -522,7 +539,7 @@
       body = `${dots}<h1>Where should we start?</h1><p class="lead">Already know some? Take a short test and skip ahead.</p><div class="choices">
         ${choice('level', 0, onb.level === 0, 'あ', 'I\'m brand new', 'Start from the very first character')}
         ${choice('level', 1, onb.level === 1, 'か', 'I can read hiragana', 'Take the hiragana test first')}
-        ${choice('level', 2, onb.level === 2, 'カ', 'I can read hiragana and katakana', 'Test out of both scripts')}
+        ${choice('level', 2, onb.level === 2, 'カ', 'I can read hiragana and katakana', 'Take a skip-ahead test for both scripts')}
         </div><div class="onb-foot"><button class="btn wide" data-onbnext>Continue</button></div>`;
     } else if (s === 4 && PF.canRemind()) {
       body = `${dots}<h1>Want a daily reminder?</h1><p class="lead">Little and often is how languages stick. We'll send one quiet notification a day.</p>
@@ -607,7 +624,7 @@
       <main class="stage" id="stage">${body(ex)}</main>
       <footer class="actionbar" id="bar">${foot(ex)}</footer>
     </div>`;
-    document.title = (session.lesson ? session.lesson.title : 'Practice') + ' · Neko Nihongo';
+    document.title = (session.lesson ? session.lesson.title : 'Practice') + ' · Ekigo';
     afterRender(ex);
   }
   function afterRender(ex) {
@@ -640,12 +657,12 @@
       case 'match': return matchBody(ex);
       case 'type': {
         const reading = ex.mode === 'reading';
-        return `<div class="prompt">${reading ? `How do you read this ${kindWord(it)}?` : `Write <q>${esc(it.en)}</q> in Japanese`}</div>
+        return `<div class="prompt">${reading ? `How do you read this ${kindWord(it)}?` : `Type <q>${esc(it.en)}</q> in Japanese`}</div>
           ${reading ? `<div class="focus ${it.type === 'kana' ? 'kana' : ''}">${jp(it, { romaji: false, furigana: false })}</div>` : ''}
           <div class="type-box"><input id="typed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Type in romaji or kana" aria-label="Your answer" value="${esc(session.sel)}" ${session.answered ? 'disabled' : ''}>
           <div class="preview" id="preview" lang="ja" aria-live="polite">${esc(K.typedToKana(session.sel))}</div></div>`;
       }
-      case 'compose': return `<div class="prompt">Write this sentence in Japanese</div><div class="focus"><div class="en">${esc(it.en)}</div>${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}</div>
+      case 'compose': return `<div class="prompt">Type this sentence in Japanese</div><div class="focus"><div class="en">${esc(it.en)}</div>${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}</div>
           <div class="type-box"><input id="typed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Type in romaji or kana, e.g. watashi wa…" aria-label="Your sentence" value="${esc(session.sel)}" ${session.answered ? 'disabled' : ''}>
           <div class="preview" id="preview" lang="ja" aria-live="polite">${esc(K.typedToKana(session.sel))}</div></div>`;
       case 'build': return buildBody(ex);
@@ -671,7 +688,7 @@
     } else if (ex.mode === 'recall') {
       prompt = `Which is <q>${esc(meaning(it))}</q>?`;
     } else {
-      prompt = 'What do you hear?';
+      prompt = 'Which one did you hear?';
       focus = `<div class="focus">${speakBtns(it, 'huge')}</div>`;
     }
     const kanaFace = it.type === 'kana' && ex.mode !== 'read';
@@ -691,13 +708,13 @@
       const face = side === 'left' ? jp(o, { romaji: false, furigana: !o.kanjiFocus && state.settings.furigana }) : `<span>${esc(meaning(o))}</span>`;
       return `<button class="opt ${o.type === 'kana' && side === 'left' ? 'kana' : ''} ${s.done.includes(id) ? 'gone' : ''}" data-match="${side}" data-id="${esc(id)}" aria-pressed="${s[side] === id}" ${s.done.includes(id) ? 'disabled' : ''}>${face}</button>`;
     };
-    return `<div class="prompt">Tap the matching pairs</div><div class="match"><div class="col">${ex.left.map((id) => btn('left', id)).join('')}</div><div class="col">${ex.right.map((id) => btn('right', id)).join('')}</div></div>`;
+    return `<div class="prompt">Connect each pair</div><div class="match"><div class="col">${ex.left.map((id) => btn('left', id)).join('')}</div><div class="col">${ex.right.map((id) => btn('right', id)).join('')}</div></div>`;
   }
 
   const tileFace = (ex, t) => (ex.mode === 'en' ? `<span>${esc(t.text)}</span>` : `<span class="jp" lang="ja">${ruby(t.jp, t.reading, state.settings.furigana)}</span>${state.settings.romaji ? `<span class="rom">${esc(t.romaji)}</span>` : ''}`);
   function buildBody(ex) {
     const it = ex.item;
-    const prompt = { en: 'Translate this sentence', jp: 'Say this in Japanese', listen: 'Tap what you hear' }[ex.mode];
+    const prompt = { en: 'What does this sentence mean?', jp: 'Build this in Japanese', listen: 'Build the sentence you hear' }[ex.mode];
     const focus = ex.mode === 'en' ? `<div class="focus">${jp(it, { punct: true })}${audioOn() ? speakBtns(it, 'small') : ''}</div>`
       : ex.mode === 'jp' ? `<div class="focus"><div class="en">${esc(it.en)}</div></div>` : `<div class="focus">${speakBtns(it, 'huge')}</div>`;
     const chosen = session.sel.map((ti) => `<button class="tok" data-unpick="${ti}" ${session.answered ? 'disabled' : ''}>${tileFace(ex, ex.tiles[ti])}</button>`).join('');
@@ -772,12 +789,12 @@
       if (ex.kind === 'intro' || ex.kind === 'grammar') return `<div class="inner"><button class="btn" data-act="next">${ex.kind === 'grammar' ? 'Got it' : 'Continue'}</button></div>`;
       if (ex.kind === 'story') return `<div class="inner"><button class="btn" data-act="next">I've read it</button></div>`;
       if (ex.kind === 'match') return `<div class="inner"><span class="muted" style="flex:1;font-weight:700">Pick one from each side.</span><button class="btn ghost small" data-act="skip-ex">Skip</button></div>`;
-      if (ex.kind === 'speak') return `<div class="inner">${session.sel.self ? '<button class="btn ghost" data-act="skip-ex">Skip</button><button class="btn" data-act="said">I said it</button>' : `<button class="btn ghost" data-act="skip-ex">Can't speak now</button>${session.sel.tries >= 2 ? '<button class="btn" data-act="said">Continue</button>' : ''}`}</div>`;
+      if (ex.kind === 'speak') return `<div class="inner">${session.sel.self ? '<button class="btn ghost" data-act="skip-ex">Skip</button><button class="btn" data-act="said">I said it</button>' : `<button class="btn ghost" data-act="skip-ex">Skip speaking for now</button>${session.sel.tries >= 2 ? '<button class="btn" data-act="said">Continue</button>' : ''}`}</div>`;
       if (ex.kind === 'write') return `<div class="inner"><button class="btn ghost" data-act="skip-ex">Skip this one</button></div>`;
       return `<div class="inner">${ex.kind === 'type' || ex.kind === 'compose' ? '<button class="btn ghost" data-act="dunno">I don\'t know</button>' : ''}<button class="btn" data-act="check" ${canCheck(ex) ? '' : 'disabled'}>Check</button></div>`;
     }
     const ok = session.result;
-    const praise = ['Nice!', 'Spot on!', 'Great work!', 'すごい！', 'Correct!', 'いいね！', 'Perfect!'];
+    const praise = ['Right on schedule!', 'Spot on!', 'すごい！', 'All aboard!', 'いいね！', 'Clean run!', 'よし！'];
     const it = ex.item;
     let ans = '';
     if (ex.kind === 'match') ans = ok ? 'All pairs matched.' : 'Matched with a few slips. They\'ll come back in reviews.';
@@ -996,10 +1013,10 @@
     $app.innerHTML = `<div class="done-screen"><canvas aria-hidden="true"></canvas>
       ${ART.cat(s.mistakes === 0 ? 'cheer' : 'happy')}
       <div><h1>${title}</h1><p style="margin-top:6px">${esc(sub || (s.mistakes === 0 ? 'A perfect run. Kuro the station cat approves.' : 'Anything you missed will come back in reviews until it sticks.'))}</p></div>
-      ${goalHit ? '<div class="goal-hit">Daily goal reached · 目標達成</div>' : ''}
+      ${goalHit ? '<div class="goal-hit">Today\'s journey complete · 到着</div>' : ''}
       ${stamps.map((st) => `<div class="new-stamp">${ART.stamp(st.glyph, st.sub, '#ffd166', true)}<span>New stamp: ${esc(st.label)}</span></div>`).join('')}
       <div class="kippu"><header>${headline}<span class="sub" lang="ja">${{ read: 'とうちゃく', review: 'ふくしゅう', speak: 'はなす', write: 'かく', testout: 'しけん' }[s.kind]}</span></header>
-        <div class="cells"><div><b>+${xp}</b><span>XP</span></div><div><b>${acc}%</b><span>${s.kind === 'speak' ? 'spoken' : 'accuracy'}</span></div><div><b>${Math.floor(secs / 60)}:${pad2(secs % 60)}</b><span>time</span></div></div>
+        <div class="cells"><div><b>+${xp}</b><span>km</span></div><div><b>${acc}%</b><span>${s.kind === 'speak' ? 'spoken' : 'accuracy'}</span></div><div><b>${Math.floor(secs / 60)}:${pad2(secs % 60)}</b><span>time</span></div></div>
         <span class="punch">${dayKey().slice(5).replace('-', '/')}</span></div>
       <div class="row" style="justify-content:center">${nextBtn}<button class="btn ${nextBtn ? 'ghost' : ''}" data-act="home">Back to the map</button></div>
     </div>`;
@@ -1094,7 +1111,7 @@
       case 'import': return importProgress();
       case 'reset': return confirmBox({
         title: 'Delete all your data?', body: 'This permanently erases your progress, streak, review schedule and settings from this device.', ok: 'Delete everything', danger: true,
-        run: () => { try { localStorage.removeItem(KEY); localStorage.removeItem(OLD_KEY); } catch (e) { /* ignore */ } PF.forget(KEY); PF.setReminder(false); state = defaults(); onb = { step: 0, goal: 20, speak: true, write: true, level: 0, remind: false, time: '19:00' }; go('home'); toast('All data deleted'); },
+        run: () => { try { localStorage.removeItem(KEY); OLD_KEYS.forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignore */ } PF.forget(KEY); OLD_KEYS.forEach((k) => PF.forget(k)); PF.setReminder(false); state = defaults(); onb = { step: 0, goal: 20, speak: true, write: true, level: 0, remind: false, time: '19:00' }; go('home'); toast('All data deleted'); },
       });
     }
   });
@@ -1183,13 +1200,13 @@
       state = s; state.onboarded = true;
       save(); applyTheme(); render();
       toast('Progress restored');
-    } catch (e) { toast('That doesn\'t look like a Neko Nihongo backup'); }
+    } catch (e) { toast('That doesn\'t look like a Ekigo backup'); }
   }
 
   // ================================================================ boot
   async function boot() {
     if (!localStorage.getItem?.(KEY) && PF.isNative()) {
-      const raw = await PF.restore(KEY);
+      const raw = (await PF.restore(KEY)) || (await PF.restore(OLD_KEYS[0]));
       if (raw) try { state = hydrate(raw); } catch (e) { /* ignore */ }
     }
     applyTheme();
@@ -1202,5 +1219,5 @@
   boot();
 
   // Test hook (read-only snapshot) used by the automated UI tests.
-  window.__neko = { state: () => state, session: () => session, run: (spec) => runSpec(spec), testOut: (id) => startTestOut(id) };
+  window.__ekigo = { state: () => state, session: () => session, run: (spec) => runSpec(spec), testOut: (id) => startTestOut(id) };
 })();

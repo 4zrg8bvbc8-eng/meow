@@ -10,7 +10,7 @@
   const v = (key, label) => (c()[key] ? esc(c()[key]) : `<mark class="todo">[${label}]</mark>`);
   const owner = () => v('owner', 'publisher name');
   const email = () => (c().contactEmail ? `<a href="mailto:${esc(c().contactEmail)}">${esc(c().contactEmail)}</a>` : v('contactEmail', 'contact email'));
-  const app = () => esc(c().appName || 'Neko Nihongo');
+  const app = () => esc(c().appName || 'Ekigo');
 
   const privacy = () => `
     <h1>Privacy Policy</h1>
@@ -25,7 +25,7 @@
     <h2>2. Information stored on your device</h2>
     <p>To work, the app saves the following <strong>on your device only</strong>, using the app's local storage:</p>
     <ul>
-      <li>your learning progress (completed lessons, review schedule, streak and XP);</li>
+      <li>your learning progress (completed lessons, review schedule, days in a row and distance travelled);</li>
       <li>your settings (daily goal, skills you've switched on or off, reminder time, display options);</li>
       <li>the date you accepted these terms.</li>
     </ul>
@@ -89,7 +89,7 @@
     <p class="meta">Effective ${esc(c().effectiveDate || '')}</p>
     <p>${app()} uses <strong>no cookies</strong> and no tracking technologies. It stores a small amount of data on your device using local storage:</p>
     <table class="legal-table"><thead><tr><th>Name</th><th>Purpose</th><th>Kept for</th></tr></thead><tbody>
-      <tr><td><code>neko-nihongo:v2</code></td><td>Your progress, review schedule and settings. Strictly necessary for the app to remember where you are.</td><td>Until you reset progress, clear site data or uninstall</td></tr>
+      <tr><td><code>ekigo:v2</code></td><td>Your progress, review schedule and settings. Strictly necessary for the app to remember where you are.</td><td>Until you reset progress, clear site data or uninstall</td></tr>
     </tbody></table>
     <p>Nothing in this storage is shared with us or anyone else, and it isn't used for advertising or analytics. You can clear it at any time from <em>Me → Reset everything</em>.</p>`;
 
@@ -99,7 +99,7 @@
     <h2>Stroke-order data</h2>
     <p>Writing practice uses data adapted from <a href="https://kanjivg.tagaini.net">KanjiVG</a>, © Ulrich Apel, licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/">Creative Commons Attribution-Share Alike 3.0</a>. The adapted file (<code>data/strokes.js</code>) is distributed under the same licence.</p>
     <h2>Fonts</h2>
-    <p><strong>Zen Maru Gothic</strong>, © The Zen Project Authors, and <strong>Klee One</strong>, © Fontworks Inc., both licensed under the <a href="licenses/OFL.txt">SIL Open Font License 1.1</a>. The fonts were subset to the characters this app uses.</p>
+    <p><strong>Zen Maru Gothic</strong>, © 2021 The Zen Maru Gothic Project Authors, and <strong>Klee One</strong>, © 2020 The Klee Project Authors (Fontworks Inc.), both licensed under the <a href="licenses/OFL.txt">SIL Open Font License 1.1</a>. The fonts were subset to the characters this app uses.</p>
     <h2>Software</h2>
     <p>The phone app is built with <a href="https://capacitorjs.com">Capacitor</a> and its official and community plugins (text-to-speech, speech recognition, haptics, local notifications, preferences, status bar, splash screen), © Ionic and contributors, MIT Licence.</p>
     <h2>Teaching method</h2>

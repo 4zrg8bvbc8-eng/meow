@@ -1,4 +1,4 @@
-# Neko Nihongo ねこにほんご
+# Ekigo えきご
 
 An original Japanese course that teaches you to **read, speak and write**. It runs as a phone app on Android and iPhone, and on the web. Units are drawn as **train lines** and lessons as **stations**. Kuro, the station-master cat, rides along with you.
 
@@ -31,7 +31,7 @@ Each station has three skills:
 
 **Also included:**
 
-- day streak, daily goal and weekly chart
+- days-in-a-row count, a daily train goal (Local → Shinkansen, measured in km travelled) and a weekly chart
 - a stamp book of station stamps
 - a grammar handbook and a stories library
 - kana and kanji charts with tap-to-trace
@@ -100,7 +100,7 @@ Romaji, furigana, distractors and all exercises are generated from that.
 
 ## Originality
 
-This is an independent project, not affiliated with or modelled on the assets of any commercial app. Its name, mascot, railway theme, artwork, colours and course text are original. It uses only long-established, generic teaching techniques: flashcards, multiple choice, matching, tracing, word-tile translation and Leitner-box spaced repetition (1972).
+Ekigo is an independent project. Its name, Kuro the mascot, the railway theme, artwork, sounds, colours, wording and course text are original. It uses only long-established, general teaching techniques: flashcards, multiple choice, matching, tracing, word-tile translation and Leitner-box spaced repetition (1972). **[ORIGINALITY.md](ORIGINALITY.md)** compares it, area by area, with Duolingo and other apps. It records what was changed to keep clear of them, and what you should still check before publishing.
 
 Third-party material is credited in the app under **Me → Credits**:
 
@@ -108,4 +108,4 @@ Third-party material is credited in the app under **Me → Credits**:
 - the fonts (SIL OFL 1.1)
 - Capacitor (MIT)
 
-This note isn't legal advice.
+None of this is legal advice.

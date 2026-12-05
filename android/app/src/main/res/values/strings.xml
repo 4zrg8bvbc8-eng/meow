@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Neko Nihongo</string>
-    <string name="title_activity_main">Neko Nihongo</string>
-    <string name="package_name">app.nekonihongo.learn</string>
-    <string name="custom_url_scheme">app.nekonihongo.learn</string>
+    <string name="app_name">Ekigo</string>
+    <string name="title_activity_main">Ekigo</string>
+    <string name="package_name">app.ekigo.learn</string>
+    <string name="custom_url_scheme">app.ekigo.learn</string>
 </resources>

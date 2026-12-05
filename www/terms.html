@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Terms of Use · Neko Nihongo</title>
+<title>Terms of Use · Ekigo</title>
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
@@ -18,7 +18,7 @@
   const html = NN.legal.terms() + '<hr id="credits" style="margin:40px 0;border:0;border-top:1px solid var(--line)">' + NN.legal.credits()
     + '<p class="meta" style="margin-top:40px"><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a> · <a href="index.html">Open the app</a></p>';
   document.getElementById('doc').innerHTML = html.replace(/href="(#legal-[a-z]+)"/g, (m, h) => 'href="' + (links[h] || h) + '"');
-  document.title = 'Terms of Use · ' + (NN.config.appName || 'Neko Nihongo');
+  document.title = 'Terms of Use · ' + (NN.config.appName || 'Ekigo');
 </script>
 </body>
 </html>

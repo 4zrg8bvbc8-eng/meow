@@ -5,9 +5,9 @@
  */
 (function (root) {
   (root.NN = root.NN || {}).config = {
-    appName: 'Neko Nihongo',
+    appName: 'Ekigo',
     version: '2.0.0',
-    owner: '',          // Your name or company, e.g. "Jane Smith" or "Neko Labs Ltd"
+    owner: '',          // Your name or company, e.g. "Jane Smith" or "Example Studio Ltd"
     ownerAddress: '',   // Postal address (required for EU/UK traders and for Apple/Google "trader" status)
     contactEmail: '',   // An email address users can write to about privacy or support
     jurisdiction: '',   // Governing law, e.g. "England and Wales", "the State of California, USA"

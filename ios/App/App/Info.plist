@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>Neko Nihongo</string>
+        <string>Ekigo</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -49,9 +49,9 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Neko Nihongo listens only while you tap the microphone in a speaking exercise, to check your pronunciation.</string>
+	<string>Ekigo listens only while you tap the microphone in a speaking exercise, to check your pronunciation.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Your speech is turned into text by Apple's speech recognition so Neko Nihongo can check your Japanese pronunciation. Nothing is stored.</string>
+	<string>Your speech is turned into text by Apple's speech recognition so Ekigo can check your Japanese pronunciation. Nothing is stored.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>

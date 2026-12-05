@@ -1,6 +1,6 @@
 {
-  "appId": "app.nekonihongo.learn",
-  "appName": "Neko Nihongo",
+  "appId": "app.ekigo.learn",
+  "appName": "Ekigo",
   "webDir": "www",
   "backgroundColor": "#141c3f",
   "android": {
@@ -22,7 +22,7 @@
       "splashImmersive": false
     },
     "LocalNotifications": {
-      "smallIcon": "ic_stat_neko",
+      "smallIcon": "ic_stat_ekigo",
       "iconColor": "#e0563b"
     }
   }

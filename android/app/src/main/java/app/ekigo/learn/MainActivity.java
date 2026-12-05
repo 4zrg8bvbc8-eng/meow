@@ -1,4 +1,4 @@
-package app.nekonihongo.learn;
+package app.ekigo.learn;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

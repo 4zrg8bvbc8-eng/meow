@@ -1,4 +1,4 @@
-# Publishing Neko Nihongo
+# Publishing Ekigo
 
 This is a checklist for getting the app onto your own phone, then into Google Play and the Apple App Store. Store rules change often, so check each store's current help pages as you go. **This is not legal advice.** Have the legal pages reviewed by a lawyer in your country before you publish.
 
@@ -13,19 +13,23 @@ This is a checklist for getting the app onto your own phone, then into Google Pl
    - `ownerAddress`: needed if you're a trader in the EU or UK, or if the stores ask for it
 
    Until these are filled in, the Privacy Policy and Terms show highlighted gaps. Every test checks the legal texts render.
-2. **Choose your app ID.** It's the permanent reverse-domain ID, which can never change after the first upload. The placeholder is `app.nekonihongo.learn`. If you own a domain, use it reversed, e.g. `com.yourname.nekonihongo`. Change it in three places:
+2. **Choose your app ID.** It's the permanent reverse-domain ID, which can never change after the first upload. The placeholder is `app.ekigo.learn`. If you own a domain, use it reversed, e.g. `com.yourname.ekigo`. Change it in these places:
    - `capacitor.config.json` (`appId`)
    - `android/app/build.gradle` (`namespace` and `applicationId`)
-   - the Java package folder `android/app/src/main/java/app/nekonihongo/learn/`, including the `package` line in `MainActivity.java`
+   - the Java package folder `android/app/src/main/java/app/ekigo/learn/`, including the `package` line in `MainActivity.java`
    - on iOS, the bundle identifier in Xcode
-3. **Check the name.** Search the stores and your country's trademark register for "Neko Nihongo" before you commit to it. If it clashes, change `appName` in `capacitor.config.json` and `config.js`, and the `<title>` tags.
+3. **Check the name.** The app was renamed from "Neko Nihongo" to **Ekigo** because a Japanese-learning app called "Neko" already exists. A web search found no app or trademark called "Ekigo"; the nearest is JR East's "Ekitag" station-stamp app, a different word for different goods. Web searches are not a trademark clearance. Before you spend money on the brand, search:
+   - the USPTO, the UK IPO and EUIPO, and Japan's J-PlatPat (classes 9 and 41)
+   - Google Play and the App Store
+
+   To rename it again, change `appName` in `capacitor.config.json` and `www/js/config.js`, the app name in `android/app/src/main/res/values/strings.xml` and in `ios/App/App/Info.plist`, and the `<title>` tags. Then run `npm run build:assets` to redraw the splash.
 4. **Host the legal pages.** Both stores need a public Privacy Policy URL. The simplest option is to turn on GitHub Pages for this repository and use `…/www/privacy.html` and `…/www/terms.html`. Any static host works. Put that URL in `config.js` → `website`.
 
 ## 2. Try it on your own Android phone
 
 Every push to GitHub runs **Actions → Android build**. When it finishes:
 
-1. Open the run and download **neko-nihongo-debug-apk** from *Artifacts*. You get a zip with the APK inside.
+1. Open the run and download **ekigo-debug-apk** from *Artifacts*. You get a zip with the APK inside.
 2. Copy the APK to your phone and open it. Allow "install unknown apps" for your file manager when asked.
 3. For speaking exercises, the phone needs Google's speech services, which most Android phones have. For audio, it needs a Japanese text-to-speech voice: *Settings → System → Languages → Text-to-speech → Google → install Japanese*.
 
@@ -47,7 +51,7 @@ You can also build it locally with Android Studio: run `npm install`, then `npm 
    - `ANDROID_KEY_ALIAS` (`upload`)
    - `ANDROID_KEY_PASSWORD`
 
-   The next push produces **neko-nihongo-release** with a signed `.aab`. Leave Play App Signing switched on, which is the default.
+   The next push produces **ekigo-release** with a signed `.aab`. Leave Play App Signing switched on, which is the default.
 3. **Store listing:**
    - name, short and full description
    - the 512×512 icon: `www/icons/icon-512.png`

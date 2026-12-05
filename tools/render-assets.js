@@ -59,7 +59,7 @@ const splash = (dark) => `
     h1 { margin: 0; font: 900 150px/1 Zen, sans-serif; color: #fff; letter-spacing: 2px; }
     p { margin: 0; font: 600 74px/1 Klee, serif; color: #ffcf9e; letter-spacing: 18px; }
   </style>
-  <div class="s"><div class="c">${svg(mark(), 620)}<h1>Neko Nihongo</h1><p>ねこにほんご</p></div></div>`;
+  <div class="s"><div class="c">${svg(mark(), 620)}<h1>Ekigo</h1><p>えきご</p></div></div>`;
 jobs.push({ out: 'assets/splash.png', size: 2732, html: splash(false) });
 jobs.push({ out: 'assets/splash-dark.png', size: 2732, html: splash(true) });
 
