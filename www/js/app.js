@@ -247,6 +247,14 @@
       document.title = 'Account · Ekigo';
       return NN.account.mounted();
     }
+    // An account is required: until someone signs in, the app shows the welcome screen, then the sign-in screen.
+    if (NN.account.gated() && !(r.startsWith('legal-') && state.onboarded)) {
+      if (!state.onboarded && onb.step === 0) return renderOnboarding();
+      $app.innerHTML = NN.account.gateView();
+      document.title = 'Sign In · Ekigo';
+      window.scrollTo(0, 0);
+      return NN.account.mounted();
+    }
     if (!state.onboarded) return renderOnboarding();
     if (r.startsWith('legal-')) return renderLegal(r.slice(6));
     const views = { home: viewHome, practice: viewPractice, chars: viewChars, me: viewMe };
@@ -547,6 +555,9 @@
     if (s === 0) {
       body = `<h1>Learn Japanese, one station at a time.</h1><p class="lead">Read it, say it, write it. Short daily lessons from your first あ to real conversations, with Kuro the station cat.</p>
         <div class="onb-foot"><button class="btn wide" data-onbnext>Get Started</button>${NN.account.available() ? '<button class="btn ghost wide" data-acct="go" data-to="login">I Already Have an Account</button>' : ''}</div>`;
+    } else if (NN.account.required() && s === steps - 1) {
+      body = `${dots}<h1>You're all set.</h1><p class="lead">No ads and no tracking. Your progress is saved on this device and backed up, encrypted, to your account. The microphone is only used when you tap it in a speaking exercise.</p>
+        <div class="onb-foot"><button class="btn wide" data-onbdone>Start Learning</button></div>`;
     } else if (s === 1) {
       body = `${dots}<h1>Which train are you catching?</h1><p class="lead">Pick a daily pace. Every lesson moves Kuro's train down the line; you can change trains whenever you like.</p><div class="choices">
         ${GOALS.map((g) => choice('goal', g.km, onb.goal === g.km, g.glyph, `${g.name} <span lang="ja" class="muted">${g.ja}</span> · ${g.km} km`, g.time)).join('')}
@@ -1054,7 +1065,11 @@
     const d = t.dataset;
 
     // onboarding
-    if (d.onbnext !== undefined) { onb.step += 1; return renderOnboarding(); }
+    if (d.onbnext !== undefined) {
+      if (onb.step === 0 && NN.account.gated()) return NN.account.open('gate', { returnTo: 'home' }); // sign in first
+      onb.step += 1;
+      return renderOnboarding();
+    }
     if (d.onb) {
       if (d.onb === 'goal') onb.goal = Number(d.val);
       if (d.onb === 'level') onb.level = Number(d.val);
@@ -1245,11 +1260,9 @@
       setState: (s) => { state = hydrate(JSON.stringify(s)); applyTheme(); },
       saveLocal, wipeLocal, render, toast, overlay, confirmBox, go, route,
       refresh: () => { if (!session && route() !== 'account') render(); },
-      finishWithAccount: () => {
-        state.accepted = { at: new Date().toISOString(), terms: CFG.effectiveDate };
-        state.onboarded = true;
-        saveLocal();
-      },
+      // After signing in for the first time: carry on with the setup questions.
+      continueOnboarding: () => { onb.step = Math.max(1, onb.step); if (route() !== 'home') go('home'); else render(); },
+      backToWelcome: () => { onb.step = 0; if (route() !== 'home') go('home'); else render(); },
       icon: ICON.me, chev: ICON.chev,
     });
     speech.onChange(() => { if (!session && route() === 'me') render(); });

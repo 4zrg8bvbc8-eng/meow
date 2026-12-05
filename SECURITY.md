@@ -1,7 +1,8 @@
 # Security
 
-Ekigo accounts are optional. Without an account, nothing leaves the device. With one, the app talks only to
-your own accounts server (`server/`). This document describes how that server and the app protect accounts,
+When an accounts server is configured, Ekigo asks everyone to sign in or create an account (with email and a
+password, or with Google or Apple). Without a server, nothing leaves the device. The app talks only to your own
+accounts server (`server/`), plus Google or Apple during their sign-in. This document describes how that server and the app protect accounts,
 and what they don't protect against.
 
 **Reporting a vulnerability:** email the contact address in the app's Privacy Policy. Please don't open a public issue.
@@ -26,6 +27,18 @@ and what they don't protect against.
 - Encryption keys live in environment secrets, never in the database or the repository, and can be rotated.
 - Usernames: 3–20 characters, letters, numbers, `_` and `.` only, **no spaces**, no look-alike Unicode, reserved names
   (admin, support…) blocked, unique regardless of case.
+
+### Sign in with Google and Apple
+- The app only receives a signed **ID token** from Google or Apple; their passwords never pass through Ekigo.
+- The server verifies every token itself: RS256 signature against the provider's published keys, issuer, audience
+  (only your own client IDs), expiry, a maximum age of 10 minutes, a verified email address, and a **single-use nonce**
+  issued by the server, so a token can't be replayed or taken from another site's sign-in.
+- The provider's account ID is stored only as an HMAC blind index; the email is encrypted like any other.
+- **No silent linking:** if the email already belongs to an Ekigo account, the sign-in is refused and the person is
+  asked to log in the way they did before. This prevents takeover through a provider account that uses someone
+  else's email address.
+- Accounts without a password must sign in with their provider again before changing their email, adding a password
+  or deleting the account. On deletion, Apple tokens are revoked as Apple requires.
 
 ### Signing in
 - **No account enumeration:** sign-up and password-reset always give the same response; login errors don't say whether

@@ -1,6 +1,10 @@
 /*
- * Optional Ekigo account: sign up, verify email, log in, reset password, manage and delete the account,
- * and sync progress between devices. Everything works without an account.
+ * Ekigo accounts: sign up with email, Google or Apple, verify email, log in, reset password, manage and
+ * delete the account, and sync progress between devices.
+ *
+ * When an accounts server is configured (config.apiBase) an account is required: "Get Started" leads to
+ * the sign-in screen before the setup questions, and signing out returns there. Without a server (or with
+ * config.requireAccount set to false) the app works on its own and accounts are optional.
  *
  * Security notes for the app side:
  *  - Passwords are never stored, logged or put back into the page; they live only in the input fields.
@@ -48,6 +52,15 @@
   let returnTo = 'me';
   let resendAt = 0;
   let resendTimer = null;
+  let pendingOAuth = null; // Google / Apple sign-in waiting for a username and consent (memory only)
+
+  const required = () => API.configured() && CFG.requireAccount !== false;
+  const gated = () => required() && !API.signedIn();
+  const AUTH_SCREENS = ['gate', 'signup', 'verify', 'login', 'forgot', 'reset', 'oauth-details'];
+  const ACCOUNT_SCREENS = ['manage', 'username', 'password', 'email', 'email-verify', 'delete'];
+  const me = () => (API.session() && API.session().user) || {};
+  const hasPassword = () => me().hasPassword !== false;
+  const providerName = () => NN.social.NAMES[(me().signInWith || [])[0]] || 'Google';
 
   function open(name, opts = {}) {
     screen = name;
@@ -98,6 +111,26 @@
 
   // ================================================================ screens
   const SCREENS = {
+    gate: () => {
+      const st = H.getState();
+      const av = NN.social.available();
+      const social = av.google || av.apple;
+      return page(st.onboarded ? 'Sign In to Continue' : 'Join Ekigo', st.onboarded
+        ? 'Sign in or create an account to keep learning. Progress on this device is saved to your account.'
+        : 'Your account keeps your progress safe and lets you carry on from any phone or computer.', `
+        ${social ? `<div class="sso-list">${NN.social.buttons()}</div><p class="form-err social-err" role="alert" aria-live="assertive"></p>
+        <div class="or" role="separator"><span>or</span></div>` : ''}
+        <div class="acct-actions"><button class="btn wide" data-acct="go" data-to="signup">${social ? 'Create an Account with Email' : 'Create an Account'}</button></div>
+        <p class="acct-alt">Already have an account? <button class="link" data-acct="go" data-to="login">Log In</button>.</p>
+        ${social ? '<p class="consent">With Google or Apple we only receive your name and email address, never your password.</p>' : ''}`, { back: !st.onboarded });
+    },
+
+    'oauth-details': () => page('Finish Creating Your Account', `Signed in with ${esc(NN.social.NAMES[pendingOAuth?.provider] || '')} as <b>${esc(form.oauthEmail || '')}</b>. Choose a username to finish.`, formTag('oauth-details', `
+      ${field({ name: 'username', label: 'Username', value: form.username, auto: 'username', attrs: usernameAttrs, hint: `${R.USERNAME.min}–${R.USERNAME.max} characters: letters, numbers, underscores and full stops. No spaces. Other learners may see it later.` })}
+      ${check('ageConfirmed', `I'm ${CFG.minimumAge} or older.`)}
+      ${check('acceptTerms', `I agree to the <a href="#legal-terms" data-peek="terms">Terms of Use</a> and have read the <a href="#legal-privacy" data-peek="privacy">Privacy Policy</a>.`)}
+    `, 'Create Account')),
+
     start: () => page('Your Ekigo Account', 'Optional. Back up your progress and carry on from any phone or computer.', `
       <ul class="acct-points">
         <li><b>Sync</b> stations, reviews, streak and stamps between devices.</li>
@@ -124,7 +157,8 @@
       ${field({ name: 'login', label: 'Email or Username', value: form.login || form.email, auto: 'username', attrs: 'autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254"' })}
       ${field({ name: 'password', label: 'Password', type: 'password', auto: 'current-password', attrs: pwAttrs })}
       <p class="consent">By logging in you agree to the <a href="#legal-terms" data-peek="terms">Terms of Use</a> and confirm you've read the <a href="#legal-privacy" data-peek="privacy">Privacy Policy</a>.</p>
-    `, 'Log in') + `<p class="acct-alt"><button class="link" data-acct="go" data-to="forgot">Forgot your password?</button> · <button class="link" data-acct="go" data-to="signup">Create an Account</button></p>`),
+    `, 'Log In') + `<p class="acct-alt"><button class="link" data-acct="go" data-to="forgot">Forgot your password?</button> · <button class="link" data-acct="go" data-to="signup">Create an Account</button></p>`
+      + (NN.social.available().google || NN.social.available().apple ? `<div class="or" role="separator"><span>or</span></div><div class="sso-list">${NN.social.buttons()}</div><p class="form-err social-err" role="alert" aria-live="assertive"></p>` : '')),
 
     forgot: () => page('Reset Your Password', 'Enter your account\'s email. If it has an account, we\'ll send a 6-digit code.', formTag('forgot', `
       ${field({ name: 'email', label: 'Email', type: 'email', value: form.email, auto: 'email', attrs: emailAttrs })}
@@ -148,8 +182,9 @@
         <div class="list-links">
           <button data-acct="go" data-to="username">Change Username<span class="muted">${esc(u.username || '')}</span>${H.chev}</button>
           <button data-acct="go" data-to="email">Change Email${H.chev}</button>
-          <button data-acct="go" data-to="password">Change Password${H.chev}</button>
+          <button data-acct="go" data-to="password">${hasPassword() ? 'Change Password' : 'Set a Password'}${H.chev}</button>
         </div>
+        ${(u.signInWith || []).length ? `<p class="muted acct-linked">You sign in with ${(u.signInWith || []).map((p) => esc(NN.social.NAMES[p] || p)).join(' and ')}${hasPassword() ? ' or your password' : ''}.</p>` : ''}
         <h2 class="h2">Your Data</h2>
         <div class="list-links">
           <button data-acct="export">Download a Copy of My Data${H.chev}</button>
@@ -163,17 +198,19 @@
       ${field({ name: 'username', label: 'New Username', value: (API.session()?.user || {}).username, auto: 'username', attrs: usernameAttrs, hint: `${R.USERNAME.min}–${R.USERNAME.max} characters.` })}
     `, 'Save Username')),
 
-    password: () => page('Change Password', 'You\'ll stay signed in here and be signed out everywhere else.', formTag('password', `
+    password: () => page(hasPassword() ? 'Change Password' : 'Set a Password', hasPassword()
+      ? 'You\'ll stay signed in here and be signed out everywhere else.'
+      : `Add a password so you can also log in with your email or username. You'll confirm it's you with ${providerName()} first.`, formTag('password', `
       <input type="text" name="user-hint" autocomplete="username" value="${esc((API.session()?.user || {}).username)}" hidden>
-      ${field({ name: 'currentPassword', label: 'Current Password', type: 'password', auto: 'current-password', attrs: pwAttrs })}
+      ${hasPassword() ? field({ name: 'currentPassword', label: 'Current Password', type: 'password', auto: 'current-password', attrs: pwAttrs }) : ''}
       ${field({ name: 'password', label: 'New Password', type: 'password', auto: 'new-password', attrs: pwAttrs })}
       ${meter('password')}
       ${field({ name: 'confirm', label: 'Confirm New Password', type: 'password', auto: 'new-password', attrs: pwAttrs })}
-    `, 'Change Password') + `<p class="acct-alt"><button class="link" data-acct="go" data-to="forgot">Forgot your current password?</button></p>`),
+    `, hasPassword() ? 'Change Password' : 'Set Password') + (hasPassword() ? `<p class="acct-alt"><button class="link" data-acct="go" data-to="forgot">Forgot your current password?</button></p>` : '')),
 
     email: () => page('Change Email', 'We\'ll send a code to the new address, and let your current address know.', formTag('email', `
       ${field({ name: 'email', label: 'New Email', type: 'email', value: '', auto: 'email', attrs: emailAttrs })}
-      ${field({ name: 'password', label: 'Your Password', type: 'password', auto: 'current-password', attrs: pwAttrs })}
+      ${hasPassword() ? field({ name: 'password', label: 'Your Password', type: 'password', auto: 'current-password', attrs: pwAttrs }) : `<p class="fh">You'll be asked to sign in with ${providerName()} to confirm it's you.</p>`}
     `, 'Send Code')),
 
     'email-verify': () => page('Confirm Your New Email', `Enter the 6-digit code we sent to <b>${esc(form.newEmail)}</b>.`, formTag('email-verify', `
@@ -184,7 +221,7 @@
       <div class="card acct-warn"><p><b>This can't be undone.</b> Your account, username, email address, password hash, sign-ins and the synced copy of your progress are permanently erased from our server straight away.</p>
       <p class="muted">Progress saved on this device stays here. To remove it too, use Me → Delete All My Data afterwards.</p></div>` + formTag('delete', `
       <input type="text" name="user-hint" autocomplete="username" value="${esc((API.session()?.user || {}).username)}" hidden>
-      ${field({ name: 'password', label: 'Enter Your Password to Confirm', type: 'password', auto: 'current-password', attrs: pwAttrs })}
+      ${hasPassword() ? field({ name: 'password', label: 'Enter Your Password to Confirm', type: 'password', auto: 'current-password', attrs: pwAttrs }) : `<p class="fh">You'll be asked to sign in with ${providerName()} to confirm it's you.</p>`}
       ${check('understand', 'I understand my account will be permanently deleted.')}
     `, 'Delete My Account Permanently')),
   };
@@ -193,8 +230,10 @@
     if (!API.configured()) {
       return page('Accounts', '', `<div class="card"><p>Accounts and sync aren't switched on in this version of Ekigo. Your progress is saved on this device; you can copy it to another device from <b>Me → Backup</b>.</p></div>`);
     }
-    if (API.signedIn() && ['start', 'signup', 'verify', 'login', 'forgot'].includes(screen)) screen = 'manage';
-    if (!API.signedIn() && ['manage', 'username', 'password', 'email', 'email-verify', 'delete'].includes(screen)) screen = 'start';
+    if (API.signedIn() && ['start', ...AUTH_SCREENS].includes(screen) && screen !== 'reset') screen = 'manage';
+    if (!API.signedIn() && ACCOUNT_SCREENS.includes(screen)) screen = required() ? 'gate' : 'start';
+    if (screen === 'start' && required()) screen = 'gate';
+    if (screen === 'oauth-details' && !pendingOAuth) screen = 'gate';
     return (SCREENS[screen] || SCREENS.start)();
   }
 
@@ -343,12 +382,17 @@
       open('manage', { notice: `Your username is now ${r.data.user.username}.` });
     },
     async password(f) {
-      await API.call('POST', '/v1/me/password', { currentPassword: val(f, 'currentPassword'), newPassword: val(f, 'password') });
-      open('manage', { notice: 'Password changed. Other devices have been signed out.' });
+      const had = hasPassword();
+      const proof = had ? { currentPassword: val(f, 'currentPassword') } : await providerProof();
+      const r = await API.call('POST', '/v1/me/password', { ...proof, newPassword: val(f, 'password') });
+      if (!had) API.update({ user: { ...me(), hasPassword: true } });
+      open('manage', { notice: had ? 'Password changed. Other devices have been signed out.' : 'Password added. You can now also log in with your email or username.' });
+      return r;
     },
     async email(f) {
       const email = R.checkEmail(val(f, 'email')).value;
-      await API.call('POST', '/v1/me/email', { email, password: val(f, 'password') });
+      const proof = hasPassword() ? { password: val(f, 'password') } : await providerProof();
+      await API.call('POST', '/v1/me/email', { email, ...proof });
       form.newEmail = email;
       open('email-verify', { notice: 'If that address can receive email, a code is on its way.' });
     },
@@ -358,24 +402,96 @@
       open('manage', { notice: 'Email address updated.' });
     },
     async delete(f) {
-      await API.call('POST', '/v1/me/delete', { password: val(f, 'password') });
+      const proof = hasPassword() ? { password: val(f, 'password') } : await providerProof();
+      await API.call('POST', '/v1/me/delete', proof);
       API.store(null);
       sync.status = 'off';
-      screen = 'start';
+      screen = required() ? 'gate' : 'start';
+      notice = '';
       H.toast('Your account has been deleted.');
       H.go(returnTo === 'home' ? 'home' : 'me');
     },
   };
 
+  const handlers2 = {
+    async 'oauth-details'(f) {
+      if (!pendingOAuth) return open('gate', { notice: 'Please sign in again.' });
+      try {
+        await finishOAuth(pendingOAuth, { username: val(f, 'username'), acceptTerms: true, ageConfirmed: true });
+      } catch (err) {
+        if (err.code === 'provider_failed') { pendingOAuth = null; return open('gate', { notice: err.message }); }
+        throw err;
+      }
+    },
+  };
+  Object.assign(handlers, handlers2);
+
+  // ================================================================ Google / Apple
+  const getNonce = async () => (await API.call('POST', '/v1/auth/oauth/nonce', {}, { auth: false })).data.nonce;
+
+  /** For accounts without a password: a fresh Google / Apple sign-in proves it's really them. */
+  async function providerProof() {
+    const provider = (me().signInWith || [])[0];
+    if (!provider) throw new API.ApiError(403, 'reauth_required', 'Please log out and sign in again first.');
+    const nonce = await getNonce();
+    const t = await NN.social.signIn(provider, nonce);
+    return { provider, idToken: t.idToken, nonce };
+  }
+
+  async function finishOAuth(p, extra = {}) {
+    try {
+      const r = await API.call('POST', '/v1/auth/oauth', {
+        provider: p.provider, idToken: p.idToken, nonce: p.nonce, authorizationCode: p.authorizationCode || undefined, device: API.deviceLabel(), ...extra,
+      }, { auth: false });
+      pendingOAuth = null;
+      await signedIn(r.data, r.status === 201 ? `Welcome to Ekigo, ${r.data.user.username}!` : `Welcome back, ${r.data.user.username}.`);
+    } catch (err) {
+      if (err.code === 'details_required') {
+        pendingOAuth = p;
+        form = { ...form, username: (err.data && err.data.suggestedUsername) || '', oauthEmail: err.data && err.data.email };
+        return open('oauth-details');
+      }
+      if (err.code === 'email_in_use' && err.data && err.data.hasPassword) {
+        pendingOAuth = null;
+        return open('login', { notice: err.message, form: { login: err.data.email || '' } });
+      }
+      throw err;
+    }
+  }
+
+  let socialBusy = false;
+  async function socialSignIn(provider, btn) {
+    if (socialBusy) return;
+    socialBusy = true;
+    const errEl = document.querySelector('.social-err');
+    if (errEl) errEl.textContent = '';
+    document.querySelectorAll('[data-acct="social"]').forEach((b) => { b.disabled = true; });
+    btn.setAttribute('aria-busy', 'true');
+    try {
+      const nonce = await getNonce();
+      const t = await NN.social.signIn(provider, nonce);
+      await finishOAuth({ provider, idToken: t.idToken, authorizationCode: t.authorizationCode, nonce });
+    } catch (err) {
+      if (!err.cancelled) {
+        const el = document.querySelector('.social-err');
+        const msg = err.message || 'Sign-in didn\'t work. Please try again.';
+        if (el) el.textContent = msg; else H.toast(msg);
+      }
+    } finally {
+      socialBusy = false;
+      document.querySelectorAll('[data-acct="social"]').forEach((b) => { b.disabled = false; b.removeAttribute('aria-busy'); });
+    }
+  }
+
   async function signedIn(data, message) {
     API.store({ token: data.token, expiresAt: data.expiresAt, user: data.user, rev: null, syncedAt: null });
     form = {};
-    const st = H.getState();
-    if (!st.onboarded) H.finishWithAccount();
-    await syncNow({ pull: true });
+    pendingOAuth = null;
+    await syncNow({ pull: true }); // progress already on this device is combined with the account's
     screen = 'manage';
     H.toast(message);
-    H.go(returnTo);
+    if (!H.getState().onboarded) return H.continueOnboarding(); // new learners answer the setup questions next
+    H.go(['account', 'me'].includes(returnTo) || !returnTo ? 'home' : returnTo);
     H.render();
   }
 
@@ -397,6 +513,7 @@
   async function submit(f, name) {
     setBusy(f, true);
     try { await handlers[name](f); } catch (err) {
+      if (err instanceof NN.social.SocialError) { setBusy(f, false); if (!err.cancelled) showError(f, err); return; }
       if (!(err instanceof API.ApiError)) { console.error(err); err = { message: 'Something went wrong. Please try again.' }; }
       setBusy(f, false);
       if (err.status === 401 && !API.signedIn() && !['login', 'signup', 'verify', 'forgot', 'reset'].includes(name)) { open('login', { notice: 'Please log in again.' }); return; }
@@ -445,7 +562,8 @@
       try { await API.call('POST', all ? '/v1/auth/logout-all' : '/v1/auth/logout', {}); } catch (err) { /* the token is dropped locally either way */ }
       API.store(null);
       sync.status = 'off';
-      screen = 'start';
+      screen = required() ? 'gate' : 'start';
+      notice = '';
       if (b.dataset.x === 'wipe') H.wipeLocal();
       H.toast(b.dataset.x === 'wipe' ? 'Logged out and removed progress from this device.' : 'Logged out.');
       H.go(b.dataset.x === 'wipe' ? 'home' : 'me');
@@ -587,10 +705,17 @@
     if (!b) return;
     const a = b.dataset.acct;
     if (a === 'go') { e.preventDefault(); return open(b.dataset.to, { returnTo: H.route() === 'account' ? returnTo : H.route() }); }
+    if (a === 'social') return socialSignIn(b.dataset.provider, b);
     if (a === 'back') {
       if (['verify'].includes(screen)) return open('signup');
       if (['reset'].includes(screen)) return open('forgot');
-      if (['username', 'password', 'email', 'email-verify', 'delete'].includes(screen) && API.signedIn()) return open('manage');
+      if (ACCOUNT_SCREENS.includes(screen) && API.signedIn()) return open('manage');
+      if (gated()) {
+        notice = '';
+        if (screen === 'gate') return H.backToWelcome();
+        if (screen === 'oauth-details') pendingOAuth = null;
+        return open('gate');
+      }
       notice = '';
       return H.go(returnTo === 'account' ? 'me' : returnTo);
     }
@@ -681,5 +806,14 @@
     })();
   }
 
-  NN.account = { init, boot, view, mounted, meSection, open, schedule, flush, syncNow, loadEstimator, signedIn: () => API.signedIn(), available: () => API.configured() };
+  /** Shows the sign-in screen in place of the app (used while an account is required and nobody is signed in). */
+  function gateView() {
+    if (!AUTH_SCREENS.includes(screen)) screen = 'gate';
+    return view();
+  }
+
+  NN.account = {
+    init, boot, view, gateView, mounted, meSection, open, schedule, flush, syncNow, loadEstimator,
+    signedIn: () => API.signedIn(), available: () => API.configured(), required, gated,
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

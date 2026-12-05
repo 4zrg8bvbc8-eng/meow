@@ -52,6 +52,22 @@ CREATE TABLE IF NOT EXISTS progress (
   data_enc TEXT NOT NULL,
   updated_at INTEGER NOT NULL
 );
+-- Google / Apple sign-ins linked to an account. The provider's user ID is stored only as a keyed hash.
+CREATE TABLE IF NOT EXISTS identities (
+  provider TEXT NOT NULL,
+  subject_index TEXT NOT NULL,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  client_id TEXT NOT NULL,
+  refresh_enc TEXT,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (provider, subject_index)
+);
+CREATE INDEX IF NOT EXISTS identities_user ON identities(user_id);
+-- Single-use nonces for Google / Apple sign-in, stored as hashes.
+CREATE TABLE IF NOT EXISTS oauth_nonces (
+  nonce_hash TEXT PRIMARY KEY,
+  expires_at INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS rate_limits (
   key TEXT PRIMARY KEY,
   count INTEGER NOT NULL,

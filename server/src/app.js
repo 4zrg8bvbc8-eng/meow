@@ -8,9 +8,12 @@
  *  - No account enumeration: sign-up, login and password reset give the same answer whether or not an email exists.
  *  - Brute force: per-IP, per-account and per-IP+account limits; 6-digit codes allow 5 tries and expire in 15 minutes.
  *  - New passwords must be at least "Medium" (shared rules in www/js/rules.js) and not in known data breaches.
+ *  - Sign in with Google / Apple: ID tokens are verified here (signature, issuer, audience, age, single-use nonce);
+ *    the provider's user ID is stored only as a keyed hash. See oauth.js.
  */
 'use strict';
 const path = require('node:path');
+const crypto = require('node:crypto');
 const argon2 = require('argon2');
 const { ZxcvbnFactory } = require('@zxcvbn-ts/core');
 const zxCommon = require('@zxcvbn-ts/language-common');
@@ -22,6 +25,7 @@ const { createMailer, templates } = require('./mailer');
 const { createPwnedCheck } = require('./pwned');
 const { createLimiter } = require('./ratelimit');
 const { HttpError, createRouter, createHandler } = require('./http');
+const { createOAuth, OAuthError } = require('./oauth');
 
 require(path.join(__dirname, '..', 'shared', 'rules.js'));
 const rules = globalThis.NN.rules;
@@ -34,6 +38,8 @@ const CODE_TRIES = 5;
 const SESSION_IDLE = 30 * DAY;
 const SESSION_MAX = 180 * DAY;
 const PROGRESS_LIMIT = 512 * 1024;
+const NONCE_TTL = 10 * MIN;
+const PROVIDER_NAMES = { google: 'Google', apple: 'Apple' };
 
 const GENERIC_LOGIN_ERROR = 'That email/username and password don\'t match an account.';
 
@@ -47,6 +53,7 @@ function createApp(config, deps = {}) {
   const mail = templates(config.appName);
   const breached = deps.pwned || createPwnedCheck({ enabled: config.pwnedCheck });
   const log = deps.log || console;
+  const oauth = createOAuth(config, { fetch: deps.fetch, now });
   const zx = new ZxcvbnFactory({
     translations: zxEn.translations,
     graphs: zxCommon.adjacencyGraphs,
@@ -91,11 +98,21 @@ function createApp(config, deps = {}) {
       id: row.id,
       email: box.open(row.email_enc, aad('users', 'email', row.id)),
       username: box.open(row.username_enc, aad('users', 'username', row.id)),
-      passwordHash: box.open(row.password_enc, aad('users', 'password', row.id)),
+      // Empty for accounts that only sign in with Google or Apple.
+      passwordHash: box.open(row.password_enc, aad('users', 'password', row.id)) || '',
       createdAt: row.created_at,
     };
   }
-  const publicUser = (u) => ({ username: u.username, email: u.email, createdAt: new Date(u.createdAt).toISOString() });
+  const providersOf = (userId) => q('SELECT provider FROM identities WHERE user_id = ? ORDER BY created_at').all(userId).map((r) => r.provider);
+  const publicUser = (u) => ({
+    username: u.username,
+    email: u.email,
+    createdAt: new Date(u.createdAt).toISOString(),
+    hasPassword: !!u.passwordHash,
+    signInWith: providersOf(u.id),
+  });
+  const subjectIdx = (provider, sub) => box.index('oauth:' + provider, sub);
+  const nonceHash = (nonce) => box.index('oauth-nonce', nonce);
 
   function checkNewPassword(password, { username, email }) {
     const pw = rules.normalizePassword(password);
@@ -133,11 +150,49 @@ function createApp(config, deps = {}) {
     return { user: readUser(row), session: s };
   }
 
-  /** Re-check the password before sensitive changes. 403, not 401: the session itself is still valid. */
-  async function requirePassword(ctx, password, field = 'password') {
+  /** Verifies a Google / Apple ID token and consumes the nonce we issued for it. */
+  async function verifyProvider(body, { consume = true } = {}) {
+    const provider = str(body.provider, 16);
+    const nonce = str(body.nonce, 128);
+    let claims;
+    try { claims = await oauth.verify(provider, str(body.idToken, 8192)); } catch (e) {
+      if (e instanceof OAuthError) fail(401, 'provider_failed', e.message);
+      throw e;
+    }
+    const row = nonce && q('SELECT * FROM oauth_nonces WHERE nonce_hash = ?').get(nonceHash(nonce));
+    if (!row || row.expires_at < now() || !oauth.nonceMatches(claims.nonce, nonce)) fail(401, 'provider_failed', 'This sign-in has expired. Please try again.');
+    if (consume) q('DELETE FROM oauth_nonces WHERE nonce_hash = ?').run(row.nonce_hash);
+    return { provider, claims, subject: subjectIdx(provider, claims.sub) };
+  }
+
+  /**
+   * Re-check who you are before sensitive changes: your password, or a fresh Google / Apple sign-in
+   * linked to this account. 403, not 401: the session itself is still valid.
+   */
+  async function requireReauth(ctx, body, field = 'password') {
     limit('reauth:' + ctx.user.id, 10, 15 * MIN);
-    const ok = await verifyHash(ctx.user.passwordHash, rules.normalizePassword(str(password, 1024)));
+    if (body.idToken) {
+      const v = await verifyProvider(body);
+      const linked = q('SELECT 1 FROM identities WHERE provider = ? AND subject_index = ? AND user_id = ?').get(v.provider, v.subject, ctx.user.id);
+      if (!linked) fail(403, 'wrong_account', `That ${PROVIDER_NAMES[v.provider]} account isn't linked to this Ekigo account.`);
+      return;
+    }
+    if (!ctx.user.passwordHash) fail(403, 'reauth_required', 'Please confirm it\'s you by signing in again.', { signInWith: providersOf(ctx.user.id) });
+    const ok = await verifyHash(ctx.user.passwordHash, rules.normalizePassword(str(body[field], 1024)));
     if (!ok) fail(403, 'wrong_password', 'That password isn\'t right.', { field });
+  }
+
+  /** A free username based on the person's name or email, e.g. "yuki_tanaka" or "yuki_tanaka2". */
+  function suggestUsername(email, name) {
+    const base = (String(name || '').normalize('NFKD').replace(/[^A-Za-z0-9 ._-]/g, '').trim().replace(/[\s.-]+/g, '_')
+      || email.split('@')[0].replace(/[^A-Za-z0-9_]/g, '_')).replace(/_+/g, '_').replace(/^_+|_+$/g, '').slice(0, 16) || 'learner';
+    const padded = base.length < 3 ? base + '_jp' : base;
+    for (let i = 0; i < 50; i++) {
+      const candidate = i === 0 ? padded : padded + (i < 10 ? i + 1 : crypto.randomInt(100, 9999));
+      const c = rules.checkUsername(candidate);
+      if (c.ok && !getUserByName.get(userIdx(c.canonical))) return c.display;
+    }
+    return '';
   }
 
   // ---------------------------------------------------------------- routes
@@ -224,7 +279,7 @@ function createApp(config, deps = {}) {
       q('DELETE FROM pending_signups WHERE email_index = ?').run(eIdx);
       return createSession(id, str(ctx.body.device, 80));
     });
-    return { status: 201, body: { ...session, user: publicUser({ username: display, email: email.value, createdAt: t }) } };
+    return { status: 201, body: { ...session, user: publicUser({ id, username: display, email: email.value, createdAt: t, passwordHash: hash }) } };
   });
 
   route('POST', '/v1/auth/login', async (ctx) => {
@@ -240,8 +295,8 @@ function createApp(config, deps = {}) {
 
     const row = login.includes('@') ? getUserByEmail.get(emailIdx(rules.normalizeEmail(login))) : getUserByName.get(userIdx(login.toLowerCase()));
     const user = row ? readUser(row) : null;
-    const ok = await verifyHash(user ? user.passwordHash : await dummyHash, password);
-    if (!user || !ok) {
+    const ok = await verifyHash(user && user.passwordHash ? user.passwordHash : await dummyHash, password);
+    if (!user || !user.passwordHash || !ok) {
       limiter.hit('loginfail:' + key + ':' + ctx.ip, 5, 15 * MIN);
       limiter.hit('loginfail:' + key, 30, HOUR);
       fail(401, 'invalid_login', GENERIC_LOGIN_ERROR);
@@ -256,6 +311,79 @@ function createApp(config, deps = {}) {
 
   route('POST', '/v1/auth/logout', (ctx) => { q('DELETE FROM sessions WHERE id = ?').run(ctx.session.id); return { ok: true }; }, { auth: true });
   route('POST', '/v1/auth/logout-all', (ctx) => { q('DELETE FROM sessions WHERE user_id = ?').run(ctx.user.id); return { ok: true }; }, { auth: true });
+
+  /** Which "Sign in with…" options this server accepts. */
+  route('GET', '/v1/auth/providers', () => ({ google: oauth.enabled('google'), apple: oauth.enabled('apple') }));
+
+  /** A single-use value the app passes to Google / Apple; it comes back inside the signed ID token. */
+  route('POST', '/v1/auth/oauth/nonce', (ctx) => {
+    limit('nonce:ip:' + ctx.ip, 60, HOUR);
+    const nonce = newToken().slice(4);
+    q('INSERT INTO oauth_nonces (nonce_hash, expires_at) VALUES (?, ?)').run(nonceHash(nonce), now() + NONCE_TTL);
+    return { nonce, expiresIn: NONCE_TTL / 1000 };
+  });
+
+  /**
+   * Sign in (or sign up) with Google or Apple.
+   * Existing link → logs in. New person → needs a username and the Terms/age confirmation first:
+   * the first call answers 400 "details_required" with a suggested username, and the app calls again
+   * with the same token and nonce plus { username, acceptTerms, ageConfirmed }.
+   * An email that already belongs to an account is never linked automatically.
+   */
+  route('POST', '/v1/auth/oauth', async (ctx) => {
+    limit('oauth:ip:' + ctx.ip, 30, 15 * MIN);
+    const b = ctx.body;
+    const v = await verifyProvider(b, { consume: false });
+    const consume = () => q('DELETE FROM oauth_nonces WHERE nonce_hash = ?').run(nonceHash(str(b.nonce, 128)));
+    const device = str(b.device, 80);
+
+    const link = q('SELECT * FROM identities WHERE provider = ? AND subject_index = ?').get(v.provider, v.subject);
+    if (link) {
+      consume();
+      const row = getUserById.get(link.user_id);
+      return { ...createSession(row.id, device), user: publicUser(readUser(row)) };
+    }
+
+    const email = rules.checkEmail(String(v.claims.email));
+    if (!email.ok) fail(400, 'invalid', `Your ${PROVIDER_NAMES[v.provider]} account's email address can't be used.`);
+    const eIdx = emailIdx(email.value);
+    const existing = getUserByEmail.get(eIdx);
+    if (existing) {
+      const ways = [readUser(existing).passwordHash ? 'your email and password' : null, ...providersOf(existing.id).map((p) => PROVIDER_NAMES[p])].filter(Boolean);
+      fail(409, 'email_in_use', `${email.value} already has an Ekigo account. Log in with ${ways.join(' or ')} instead.`, { email: email.value, signInWith: providersOf(existing.id), hasPassword: ways.includes('your email and password') });
+    }
+
+    const wantsAccount = b.username !== undefined || b.acceptTerms !== undefined || b.ageConfirmed !== undefined;
+    if (!wantsAccount) {
+      return { status: 400, body: { error: 'details_required', message: 'Choose a username to finish creating your account.', email: email.value, suggestedUsername: suggestUsername(email.value, v.claims.name) } };
+    }
+    const name = rules.checkUsername(str(b.username, 64));
+    if (!name.ok) fail(400, 'invalid', name.error, { field: 'username' });
+    if (b.acceptTerms !== true) fail(400, 'invalid', 'Please accept the Terms of Use and Privacy Policy.', { field: 'acceptTerms' });
+    if (b.ageConfirmed !== true) fail(400, 'invalid', 'You must be at least 13 to create an account.', { field: 'ageConfirmed' });
+    const uIdx = userIdx(name.canonical);
+    if (getUserByName.get(uIdx) || q('SELECT 1 FROM pending_signups WHERE username_index = ? AND expires_at > ?').get(uIdx, now())) {
+      fail(409, 'username_taken', 'That username is taken. Please choose another.', { field: 'username' });
+    }
+    limit('oauth:signup:ip:' + ctx.ip, 10, HOUR);
+
+    const refresh = v.provider === 'apple' ? await oauth.appleExchange(v.claims.audience, str(b.authorizationCode, 2048)).catch(() => null) : null;
+    const id = randomId();
+    const t = now();
+    const session = tx(() => {
+      if (getUserByEmail.get(eIdx) || q('SELECT 1 FROM identities WHERE provider = ? AND subject_index = ?').get(v.provider, v.subject)) {
+        fail(409, 'conflict', 'This account was created a moment ago. Please sign in again.');
+      }
+      q(`INSERT INTO users (id, email_index, email_enc, username_index, username_enc, password_enc, created_at, password_changed_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(id, eIdx, box.seal(email.value, aad('users', 'email', id)), uIdx,
+        box.seal(name.display, aad('users', 'username', id)), box.seal('', aad('users', 'password', id)), t, t);
+      q('INSERT INTO identities (provider, subject_index, user_id, client_id, refresh_enc, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+        .run(v.provider, v.subject, id, v.claims.audience, refresh ? box.seal(refresh, aad('identities', 'refresh', v.subject)) : null, t);
+      consume();
+      return createSession(id, device);
+    });
+    return { status: 201, body: { ...session, user: publicUser({ id, username: name.display, email: email.value, createdAt: t, passwordHash: '' }) } };
+  });
 
   /** Always answers the same way, so it can't be used to find out who has an account. */
   route('POST', '/v1/auth/password/forgot', async (ctx) => {
@@ -302,9 +430,10 @@ function createApp(config, deps = {}) {
   route('GET', '/v1/me', (ctx) => ({ user: publicUser(ctx.user) }), { auth: true });
 
   route('POST', '/v1/me/password', async (ctx) => {
-    await requirePassword(ctx, ctx.body.currentPassword, 'currentPassword');
+    // Accounts without a password (Google / Apple only) can add one after signing in with their provider again.
+    await requireReauth(ctx, ctx.body, 'currentPassword');
     const pw = checkNewPassword(str(ctx.body.newPassword, 1024), { username: ctx.user.username, email: ctx.user.email });
-    if (await verifyHash(ctx.user.passwordHash, pw)) fail(400, 'invalid', 'Choose a password you haven\'t used here before.', { field: 'newPassword' });
+    if (ctx.user.passwordHash && await verifyHash(ctx.user.passwordHash, pw)) fail(400, 'invalid', 'Choose a password you haven\'t used here before.', { field: 'newPassword' });
     await notBreached(pw);
     const hash = await hashPassword(pw);
     tx(() => {
@@ -329,7 +458,7 @@ function createApp(config, deps = {}) {
 
   /** Changing email: confirm the password, then a code sent to the new address. The old address is told. */
   route('POST', '/v1/me/email', async (ctx) => {
-    await requirePassword(ctx, ctx.body.password);
+    await requireReauth(ctx, ctx.body);
     limit('emailchange:' + ctx.user.id, 5, DAY);
     const email = rules.checkEmail(str(ctx.body.email, 320));
     if (!email.ok) fail(400, 'invalid', email.error, { field: 'email' });
@@ -376,9 +505,12 @@ function createApp(config, deps = {}) {
       createdAt: new Date(s.created_at).toISOString(),
       lastUsedAt: new Date(s.last_used_at).toISOString(),
     }));
+    const linked = q('SELECT provider, created_at FROM identities WHERE user_id = ?').all(ctx.user.id)
+      .map((r) => ({ provider: PROVIDER_NAMES[r.provider], linkedAt: new Date(r.created_at).toISOString() }));
     return {
       exportedAt: new Date(now()).toISOString(),
       account: publicUser(ctx.user),
+      linkedSignIns: linked,
       signedInDevices: sessions,
       progress: p ? JSON.parse(box.open(p.data_enc, aad('progress', 'data', ctx.user.id))) : null,
     };
@@ -386,8 +518,17 @@ function createApp(config, deps = {}) {
 
   /** Permanently deletes the account, its sessions and its saved progress. */
   route('POST', '/v1/me/delete', async (ctx) => {
-    await requirePassword(ctx, ctx.body.password);
-    q('DELETE FROM users WHERE id = ?').run(ctx.user.id); // sessions and progress are removed by ON DELETE CASCADE
+    await requireReauth(ctx, ctx.body);
+    // Apple requires its tokens to be revoked when an account is deleted. A failure doesn't stop the deletion.
+    const apple = q('SELECT subject_index, client_id, refresh_enc FROM identities WHERE user_id = ? AND provider = ?').all(ctx.user.id, 'apple');
+    for (const a of apple) {
+      if (!a.refresh_enc) continue;
+      try {
+        const ok = await oauth.appleRevoke(a.client_id, box.open(a.refresh_enc, aad('identities', 'refresh', a.subject_index)));
+        if (!ok) log.error('[apple] token revocation failed');
+      } catch (e) { log.error('[apple] token revocation failed: ' + (e && e.message)); }
+    }
+    q('DELETE FROM users WHERE id = ?').run(ctx.user.id); // sessions, progress and linked sign-ins are removed by ON DELETE CASCADE
     limiter.reset('loginfail:e:' + ctx.user.email);
     sendMail(ctx.user.email, mail.accountDeleted());
     return { deleted: true };
@@ -426,6 +567,7 @@ function createApp(config, deps = {}) {
     q('DELETE FROM sessions WHERE expires_at < ? OR absolute_expires_at < ?').run(t, t);
     q('UPDATE users SET reset_code = NULL, reset_expires = NULL WHERE reset_expires < ?').run(t);
     q('UPDATE users SET pending_email_index = NULL, pending_email_enc = NULL, pending_email_code = NULL, pending_email_expires = NULL WHERE pending_email_expires < ?').run(t);
+    q('DELETE FROM oauth_nonces WHERE expires_at < ?').run(t);
     limiter.sweep();
   }
 

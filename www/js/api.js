@@ -47,7 +47,7 @@
 
   // ---------------------------------------------------------------- requests
   async function call(method, path, body, { auth = true, timeoutMs = 20000 } = {}) {
-    const url = base();
+    const url = NN.demo ? 'demo:' : base(); // NN.demo exists only in the web preview, never in app builds
     if (!url) throw new ApiError(0, 'not_configured', 'Accounts aren\'t available in this version of the app.');
     const headers = { Accept: 'application/json' };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -56,7 +56,7 @@
     const timer = setTimeout(() => ctl.abort(), timeoutMs);
     let res;
     try {
-      res = await fetch(url + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: ctl.signal, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' });
+      res = await (NN.demo ? NN.demo.fetch : fetch)(url + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: ctl.signal, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' });
     } catch (e) {
       throw new ApiError(0, 'offline', 'Can\'t reach the Ekigo server. Check your internet connection and try again.');
     } finally { clearTimeout(timer); }
@@ -69,7 +69,7 @@
     }
     if (!res.ok && res.status !== 409) {
       const d = data || {};
-      throw new ApiError(res.status, d.error || 'error', d.message || 'Something went wrong. Please try again.', { field: d.field, retryAfter: d.retryAfter });
+      throw new ApiError(res.status, d.error || 'error', d.message || 'Something went wrong. Please try again.', { field: d.field, retryAfter: d.retryAfter, data: d });
     }
     return { status: res.status, data };
   }
@@ -86,7 +86,7 @@
 
   NN.api = {
     ApiError, call, restore, store, update, deviceLabel,
-    configured: () => !!base(),
+    configured: () => !!(NN.demo || base()),
     session: () => session,
     signedIn: () => !!(session && session.token),
     onSignedOut: null,

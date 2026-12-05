@@ -25,6 +25,15 @@
     "LocalNotifications": {
       "smallIcon": "ic_stat_ekigo",
       "iconColor": "#e0563b"
+    },
+    "SocialLogin": {
+      "providers": {
+        "google": true,
+        "apple": true,
+        "facebook": false,
+        "twitter": false
+      },
+      "logLevel": 1
     }
   }
 }

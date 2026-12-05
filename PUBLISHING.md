@@ -24,9 +24,11 @@ This is a checklist for getting the app onto your own phone, then into Google Pl
 
    To rename it again, change `appName` in `capacitor.config.json` and `www/js/config.js`, the app name in `android/app/src/main/res/values/strings.xml` and in `ios/App/App/Info.plist`, and the `<title>` tags. Then run `npm run build:assets` to redraw the splash.
 4. **Host the legal pages.** Both stores need a public Privacy Policy URL. The simplest option is to turn on GitHub Pages for this repository and use `…/www/privacy.html` and `…/www/terms.html`. Any static host works. Put that URL in `config.js` → `website`.
-5. **Decide about accounts.** Accounts (sign-up, login, sync between devices) are optional and off until you run the accounts server:
-   - **Ship without accounts:** leave `apiBase` empty. The app collects no personal data and the store answers below marked *without accounts* apply.
-   - **Ship with accounts:** deploy `server/` by following [server/README.md](server/README.md), then set `apiBase`, `hostingProvider` and `emailProvider` in `config.js`. The Privacy Policy, Terms and storage notice switch to their account wording automatically. Use the answers marked *with accounts*. Read [SECURITY.md](SECURITY.md) for what is and isn't protected.
+5. **Set up accounts.** With an accounts server, "Get Started" leads to a sign-in screen (Continue with Google, Continue with Apple, or create an account with email) before the setup questions, and the app can't be used signed out. Until you run the server, the app works on its own:
+   - **Ship with accounts (required):** deploy `server/` by following [server/README.md](server/README.md), then set `apiBase`, `hostingProvider` and `emailProvider` in `config.js`. For the Google and Apple buttons, follow *Sign in with Google and Apple* in the same README and fill in `google` and `apple` in `config.js`. The Privacy Policy, Terms and storage notice switch to their account wording automatically. Use the store answers marked *with accounts*. Read [SECURITY.md](SECURITY.md) for what is and isn't protected.
+   - **If you offer Google sign-in on iPhone, also offer Sign in with Apple.** App Store rules require an equally private option, and Sign in with Apple meets it.
+   - **Ship without accounts:** leave `apiBase` empty. The app collects no personal data and the answers marked *without accounts* apply. (`requireAccount: false` keeps accounts optional when a server is set.)
+   - **App Review:** because sign-in is required, give the reviewers a working demo login (email and password) in the review notes for both stores.
 
 ## 2. Try it on your own Android phone
 
@@ -70,7 +72,7 @@ You can also build it locally with Android Studio: run `npm install`, then `npm 
      - The app itself collects and shares **no data**. Progress stays on the device, and Android backup is switched off (`allowBackup="false"`).
    - **Data safety**, *with accounts*:
      - *Does your app collect or share user data?* Yes, collected. None is shared (your host and email provider are service providers, which Google doesn't count as sharing).
-     - *Data types:* **Personal info → Email address** and **User IDs** (the username), both for *Account management* and *App functionality*. **App activity → Other user-generated content / App interactions** (learning progress), for *App functionality*. All are *optional* (users can use the app without an account) and *not processed ephemerally*.
+     - *Data types:* **Personal info → Email address** and **User IDs** (the username), both for *Account management* and *App functionality*. **App activity → Other user-generated content / App interactions** (learning progress), for *App functionality*. All are *required* (an account is needed to use the app; *optional* only if you set `requireAccount: false`) and *not processed ephemerally*. If you offer Google or Apple sign-in, the provider's account ID also counts as a **User ID**.
      - *Is data encrypted in transit?* Yes (HTTPS only).
      - *Can users request deletion?* Yes. Give the in-app path and your hosted `delete-account.html` URL, which Google requires as a web link for account deletion.
    - **Speech** (both cases): speech recognition is done by the system's speech service (Google), not by the app. Answer the questions about microphone use truthfully: audio is used only on-device by the OS service for app functionality, and is not collected by you. Read Google's current guidance on whether OS-provided recognition counts as collection, and explain it in the policy, which `legal.js` already does.

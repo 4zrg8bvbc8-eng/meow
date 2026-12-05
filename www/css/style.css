@@ -512,8 +512,25 @@ textarea { width: 100%; min-height: 100px; font: 14px/1.4 ui-monospace, monospac
 .acct-points li { padding: 14px 16px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
 .acct-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
 .acct-alt { text-align: center; color: var(--muted); font-size: 15px; }
-.acct-alt .link { padding: 6px; min-height: 40px; color: var(--accent); }
+.acct-alt .link { padding: 6px 1px; min-height: 40px; color: var(--accent); }
 .acct-alt .link:disabled { color: var(--muted); text-decoration: none; }
+.sso-list { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+/* Sign-in buttons follow Google's and Apple's button guidelines: logo on the left, "Continue with …", fixed colours. */
+.sso { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 50px; padding: 0 18px;
+  border-radius: 999px; font: 600 17px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease; }
+.sso:active { transform: scale(.98); }
+.sso:disabled { opacity: .6; cursor: progress; }
+.sso svg { flex: none; }
+.sso-google { background: #fff; color: #1f1f1f; border: 1px solid #747775; }
+.sso-apple { background: #000; color: #fff; border: 1px solid #000; }
+:root[data-theme="dark"] .sso-apple { background: #fff; color: #000; border-color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sso-apple { background: #fff; color: #000; border-color: #fff; } }
+.sso[aria-busy="true"] span::after { content: "…"; }
+.or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; margin: 14px 0 8px; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.social-err:empty { display: none; }
+.acct-linked { font-size: 14px; margin: 8px 4px 0; }
 .acct-form { display: flex; flex-direction: column; gap: 14px; background: var(--card); border-radius: 24px; padding: 20px 18px; box-shadow: var(--shadow), 0 0 0 1px var(--line); }
 .fld { display: flex; flex-direction: column; gap: 6px; }
 .fld > label { font-weight: 800; font-size: 15px; }

@@ -40,7 +40,7 @@ Each station has three skills:
 - dark mode
 - backup and restore
 - full offline use
-- **optional accounts** with sync between devices: sign up with email and a username (no spaces), a live password-strength bar with a "Medium" minimum, email verification, password reset, data export and in-app account deletion. Emails, usernames, password hashes and progress are encrypted on the server. See [SECURITY.md](SECURITY.md) and [server/README.md](server/README.md).
+- **accounts** with sync between devices, required once you run the accounts server: "Get Started" leads to *Continue with Google*, *Continue with Apple* or email sign-up (username with no spaces, a live password-strength bar with a "Medium" minimum, email verification), then the setup questions. Password reset, data export and in-app account deletion included. Emails, usernames, password hashes and progress are encrypted on the server. See [SECURITY.md](SECURITY.md) and [server/README.md](server/README.md).
 
 ## Project layout
 
@@ -53,7 +53,8 @@ www/                  The app itself (plain HTML/CSS/JS, no build step)
   js/speech.js        Text-to-speech and speech recognition (native plugins or Web Speech)
   js/platform.js      Phone features: storage, haptics, notifications, status bar
   js/legal.js         Privacy Policy, Terms, storage notice, credits
-  js/account.js       Account screens, password-strength bar, progress sync
+  js/account.js       Account screens, sign-in gate, password-strength bar, progress sync
+  js/social.js        Continue with Google / Apple (native plugin on phones, popup on the web)
   js/rules.js         Username, email and password rules (shared with the server)
   js/api.js, sync.js  Accounts-server client and the progress merge
   js/config.js        ← your publisher details and accounts-server address (fill in before publishing)
@@ -62,6 +63,8 @@ www/                  The app itself (plain HTML/CSS/JS, no build step)
   fonts/              Subset Zen Maru Gothic and Klee One (bundled, so no font requests)
   privacy.html, terms.html   Standalone legal pages for store listings
   delete-account.html Web page for deleting an account (Google Play asks for one)
+  oauth-callback.html Return page for Google sign-in on the web
+preview/demo.js       Pretend accounts server for the web preview only (never in app builds; see tools/build-preview.js)
 server/               Optional accounts server (Node.js 24 + SQLite, Docker-ready)
 android/, ios/        Native projects (Capacitor)
 assets/               Icon and splash sources

@@ -45,6 +45,21 @@ function load(env = process.env) {
   if (production && mail.mode === 'missing') throw new Error('SMTP_URL must be set in production so verification and reset codes can be emailed.');
   if (production && !env.MAIL_FROM) throw new Error('MAIL_FROM must be set in production, e.g. "Ekigo <no-reply@yourdomain.com>".');
 
+  // Sign in with Google / Apple: the OAuth client IDs whose ID tokens we accept (comma-separated).
+  const list = (v) => String(v || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const google = { clientIds: list(env.GOOGLE_CLIENT_IDS) };
+  const apple = {
+    clientIds: list(env.APPLE_CLIENT_IDS),
+    teamId: env.APPLE_TEAM_ID || '',
+    keyId: env.APPLE_KEY_ID || '',
+    privateKey: String(env.APPLE_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
+  };
+  if (apple.clientIds.length && !(apple.teamId && apple.keyId && apple.privateKey)) {
+    const msg = 'APPLE_TEAM_ID, APPLE_KEY_ID and APPLE_PRIVATE_KEY must be set with APPLE_CLIENT_IDS: Apple requires sign-in tokens to be revoked when an account is deleted.';
+    if (production) throw new Error(msg);
+    warnings.push(msg);
+  }
+
   const origins = (env.CORS_ORIGINS || 'capacitor://localhost,https://localhost,http://localhost,http://localhost:8080,http://127.0.0.1:8080')
     .split(',').map((s) => s.trim()).filter(Boolean);
 
@@ -66,6 +81,8 @@ function load(env = process.env) {
       timeCost: Number(env.ARGON2_ITERATIONS || 2),
       parallelism: 1,
     },
+    google,
+    apple,
     appName: env.APP_NAME || 'Ekigo',
     supportEmail: env.SUPPORT_EMAIL || '',
   };

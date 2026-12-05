@@ -17,7 +17,8 @@ async function start(opts = {}) {
     mailer: { send: async (m) => { outbox.push(m); } },
     pwned: opts.pwned || (async () => 0),
     now: () => clock,
-    log: { error: () => {} },
+    log: opts.log || { error: () => {} },
+    fetch: opts.fetch,
   });
   const server = http.createServer(app.handler);
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
