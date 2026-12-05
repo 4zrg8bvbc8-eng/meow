@@ -202,6 +202,23 @@ function createApp(config, deps = {}) {
 
   route('GET', '/health', () => ({ ok: true }));
 
+  /**
+   * Is a username free? Used for the live "available" message while someone types one.
+   * Usernames aren't secret (other learners may see them), but this is rate-limited so it can't be used to list them.
+   * Emails are never revealed: `email` only lets a pending sign-up from that same address keep its own name.
+   */
+  route('POST', '/v1/auth/username/check', (ctx) => {
+    limit('namecheck:ip:' + ctx.ip, 120, 15 * MIN);
+    const name = rules.checkUsername(str(ctx.body.username, 64));
+    if (!name.ok) return { available: false, reason: 'invalid', message: name.error };
+    const uIdx = userIdx(name.canonical);
+    const email = rules.checkEmail(str(ctx.body.email, 320));
+    const pending = q('SELECT email_index FROM pending_signups WHERE username_index = ? AND expires_at > ?').get(uIdx, now());
+    const taken = !!getUserByName.get(uIdx) || !!(pending && !(email.ok && pending.email_index === emailIdx(email.value)));
+    if (!taken) return { available: true, username: name.display };
+    return { available: false, reason: 'taken', message: 'That username is taken.', suggestion: suggestUsername('', name.display) };
+  });
+
   /** Step 1 of sign-up: always answers "check your email", whether or not the address already has an account. */
   route('POST', '/v1/auth/signup', async (ctx) => {
     limit('signup:ip:' + ctx.ip, 10, HOUR);

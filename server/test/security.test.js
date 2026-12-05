@@ -103,6 +103,27 @@ test('passwords found in data breaches are refused', async () => {
   } finally { await p.stop(); }
 });
 
+test('username check: says if a name is free, suggests another if not, and never reveals emails', async () => {
+  const check = (body) => t.call('POST', '/v1/auth/username/check', { body });
+  assert.deepEqual((await check({ username: 'Free_Name' })).body, { available: true, username: 'Free_Name' });
+  const bad = (await check({ username: 'has space' })).body;
+  assert.equal(bad.available, false); assert.equal(bad.reason, 'invalid');
+  await t.signup('yuki@example.com', 'Yuki_92');
+  const taken = (await check({ username: 'YUKI_92' })).body;
+  assert.equal(taken.available, false); assert.equal(taken.reason, 'taken');
+  assert.ok(taken.suggestion && taken.suggestion.toLowerCase() !== 'yuki_92');
+  assert.equal((await check({ username: taken.suggestion })).body.available, true);
+  assert.ok(!JSON.stringify(taken).includes('@'), 'no email in the answer');
+  // A pending sign-up holds its name for everyone except the same email address.
+  await t.call('POST', '/v1/auth/signup', { body: { email: 'kai@example.com', username: 'Kai_jp', password: STRONG, acceptTerms: true, ageConfirmed: true } });
+  assert.equal((await check({ username: 'kai_jp' })).body.available, false);
+  assert.equal((await check({ username: 'kai_jp', email: 'KAI@example.com' })).body.available, true);
+  // Rate-limited, so it can't be used to list every username.
+  let last;
+  for (let i = 0; i < 125; i++) last = await check({ username: 'probe' + i });
+  assert.equal(last.status, 429);
+});
+
 test('terms and minimum age must be confirmed; email must be valid', async () => {
   const base = { email: 'c@example.com', username: 'cee_cee', password: STRONG, acceptTerms: true, ageConfirmed: true };
   assert.equal((await t.call('POST', '/v1/auth/signup', { body: { ...base, acceptTerms: false } })).body.field, 'acceptTerms');

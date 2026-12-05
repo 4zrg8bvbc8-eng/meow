@@ -45,6 +45,9 @@ and what they don't protect against.
 ### Signing in
 - **No account enumeration:** sign-up and password-reset always give the same response; login errors don't say whether
   the email or the password was wrong, and a dummy hash check keeps response times the same.
+- **Username availability:** while someone types a username, the app asks the server whether it's free and shows
+  "available" or "taken" with a suggestion. Usernames aren't secret, but the check is limited to 120 per IP per 15 minutes
+  so it can't be used to list them, and it never reveals anything about email addresses.
 - **Brute-force limits:** per IP, per account and per IP+account. After 5 wrong passwords an account is locked for
   that IP for 15 minutes; after 30 in an hour it is locked for everyone. Rate-limit records are stored only as keyed hashes
   and deleted within 24 hours.

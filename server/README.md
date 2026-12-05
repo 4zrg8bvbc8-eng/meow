@@ -12,7 +12,7 @@ running against a local server.
 
 - **Runtime:** Node.js 24 or newer, using the built-in SQLite (`node:sqlite`). There is no separate database server.
 - **Dependencies:** `argon2` (password hashing), `nodemailer` (email), `@zxcvbn-ts/*` (password strength). That's all.
-- **Tests:** `npm test` runs 37 security tests: encryption at rest, no account enumeration, brute-force limits,
+- **Tests:** `npm test` runs 38 security tests: encryption at rest, no account enumeration, brute-force limits,
   code expiry, session revocation, CORS, HTTPS, and Google / Apple token checks (forged, expired, wrong app,
   replayed, unverified email), no silent account linking, and Apple token revocation on deletion.
 
@@ -105,6 +105,7 @@ All requests and responses are JSON. Authenticated requests send `Authorization:
 | Method | Path | Body | Notes |
 |---|---|---|---|
 | POST | `/v1/auth/signup` | `email, username, password, acceptTerms, ageConfirmed` | 202 always (no enumeration); emails a code |
+| POST | `/v1/auth/username/check` | `username, email?` | `{ available, reason?, message?, suggestion? }` for the live "available" message; 120 per IP per 15 minutes; never reveals emails |
 | POST | `/v1/auth/signup/resend` | `email` | |
 | POST | `/v1/auth/signup/verify` | `email, code, device?` | 201 `{ token, expiresAt, user }` |
 | POST | `/v1/auth/login` | `login` (email or username), `password`, `device?` | `{ token, expiresAt, user }` |

@@ -21,6 +21,9 @@
   const R = () => NN.rules;
   const byEmail = (e) => db.users.find((u) => u.email === e);
   const byName = (n) => db.users.find((u) => u.username.toLowerCase() === String(n).toLowerCase());
+  // Pretend other learners, so the "username taken" message can be tried in the preview.
+  const OTHERS = ['kuro_fan', 'sakura', 'yuki_92', 'hana', 'tanuki', 'ekiben', 'neko'];
+  const nameTaken = (n) => !!byName(n) || OTHERS.includes(String(n).toLowerCase());
   const pub = (u) => ({ username: u.username, email: u.email, createdAt: u.createdAt, hasPassword: !!u.pw, signInWith: Object.keys(u.links || {}) });
   const session = (u, device) => { const token = 'ekg_' + rnd(32).slice(0, 43); db.sessions[token] = { id: u.id, device }; save(); return { token, expiresAt: new Date(Date.now() + 30 * 864e5).toISOString(), user: pub(u) }; };
 
@@ -65,7 +68,7 @@
         const e = R().checkEmail(body.email); if (!e.ok) return fail(400, 'invalid', e.error, { field: 'email' });
         const n = R().checkUsername(body.username); if (!n.ok) return fail(400, 'invalid', n.error, { field: 'username' });
         if (!await strong(body.password, { username: n.display, email: e.value })) return fail(400, 'weak_password', 'Choose a stronger password.', { field: 'password' });
-        if (byName(n.display)) return fail(409, 'username_taken', 'That username is taken. Please choose another.', { field: 'username' });
+        if (nameTaken(n.display)) return fail(409, 'username_taken', 'That username is taken. Please choose another.', { field: 'username' });
         const c = code6();
         db.pending[e.value] = { username: n.display, pw: await hash(body.password), code: c };
         save();
@@ -113,11 +116,11 @@
         if (existing) return fail(409, 'email_in_use', `${t.email} already has an Ekigo account. Log in with your email and password instead.`, { email: t.email, hasPassword: !!existing.pw });
         if (body.username === undefined) {
           let base = (t.name || t.email.split('@')[0]).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 16) || 'learner';
-          let cand = base; for (let i = 2; byName(cand); i++) cand = base + i;
+          let cand = base; for (let i = 2; nameTaken(cand); i++) cand = base + i;
           return fail(400, 'details_required', 'Choose a username to finish creating your account.', { email: t.email, suggestedUsername: cand });
         }
         const n = R().checkUsername(body.username); if (!n.ok) return fail(400, 'invalid', n.error, { field: 'username' });
-        if (byName(n.display)) return fail(409, 'username_taken', 'That username is taken. Please choose another.', { field: 'username' });
+        if (nameTaken(n.display)) return fail(409, 'username_taken', 'That username is taken. Please choose another.', { field: 'username' });
         if (body.acceptTerms !== true || body.ageConfirmed !== true) return fail(400, 'invalid', 'Please accept the Terms.', { field: 'acceptTerms' });
         delete db.nonces[body.nonce];
         const u = { id: rnd(), email: t.email, username: n.display, pw: '', createdAt: new Date().toISOString(), links: { [t.provider]: t.sub } };
@@ -125,10 +128,17 @@
         return reply(201, session(u, body.device));
       }
       case 'GET /v1/me': return needAuth() || reply(200, { user: pub(me) });
+      case 'POST /v1/auth/username/check': {
+        const n = R().checkUsername(body.username); if (!n.ok) return reply(200, { available: false, reason: 'invalid', message: n.error });
+        const pendingOther = Object.entries(db.pending).some(([em, p]) => p.username.toLowerCase() === n.canonical && em !== String(body.email || '').trim().toLowerCase());
+        if (!nameTaken(n.display) && !pendingOther) return reply(200, { available: true, username: n.display });
+        let i = 2; while (nameTaken(n.display.slice(0, 18) + i)) i++;
+        return reply(200, { available: false, reason: 'taken', message: 'That username is taken.', suggestion: (n.display.slice(0, 18) + i) });
+      }
       case 'POST /v1/me/username': {
         if (!me) return needAuth();
         const n = R().checkUsername(body.username); if (!n.ok) return fail(400, 'invalid', n.error, { field: 'username' });
-        const o = byName(n.display); if (o && o !== me) return fail(409, 'username_taken', 'That username is taken. Please choose another.', { field: 'username' });
+        const o = byName(n.display); if ((o && o !== me) || (!o && nameTaken(n.display))) return fail(409, 'username_taken', 'That username is taken. Please choose another.', { field: 'username' });
         me.username = n.display; save(); return reply(200, { user: pub(me) });
       }
       case 'POST /v1/me/password': {

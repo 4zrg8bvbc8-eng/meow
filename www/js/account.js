@@ -82,6 +82,7 @@
       <label for="${id}">${label}</label>
       ${isPw ? `<div class="pw">${input}<button type="button" class="pw-eye" data-acct="eye" aria-controls="${id}" aria-pressed="false">Show</button></div>` : input}
       <small class="fe" id="${id}-err" aria-live="polite"></small>
+      ${name === 'username' ? `<small class="fa" id="${id}-avail" aria-live="polite"></small>` : ''}
       ${hint ? `<small class="fh" id="${id}-hint">${hint}</small>` : ''}
     </div>`;
   }
@@ -247,7 +248,48 @@
     const first = [...f.querySelectorAll('input:not([hidden])')].find((i) => !i.value && i.type !== 'checkbox');
     if (first && matchMedia('(pointer: fine)').matches) first.focus({ preventScroll: true });
     validate(f);
+    if (f.elements.username && f.elements.username.value) checkName(f, 0);
     if (screen === 'verify' || screen === 'reset') tickResend();
+  }
+
+  // ================================================================ "is this username free?"
+  // Asked of the server shortly after typing stops. Only the server's answer counts in the end:
+  // someone could take the name between this check and pressing the button.
+  function setAvail(wrap, state, html = '') {
+    wrap.dataset.avail = state;
+    const out = wrap.querySelector('.fa');
+    out.className = 'fa' + (state ? ' ' + state : '');
+    out.innerHTML = html;
+  }
+  function checkName(f, delay = 450) {
+    const el = f.elements.username;
+    const wrap = el && el.closest('[data-fld]');
+    if (!wrap || !wrap.querySelector('.fa')) return;
+    clearTimeout(wrap._avail);
+    const value = el.value;
+    const local = R.checkUsername(value);
+    if (!local.ok || !API.configured()) return setAvail(wrap, '');
+    if (f.dataset.form === 'username' && local.canonical === String(me().username || '').toLowerCase()) {
+      return setAvail(wrap, 'same', 'This is your current username.');
+    }
+    if (wrap.dataset.availFor === local.canonical && ['yes', 'no'].includes(wrap.dataset.avail)) return; // already answered
+    setAvail(wrap, 'checking', 'Checking if it\'s available…');
+    wrap._avail = setTimeout(async () => {
+      try {
+        const email = val(f, 'email') || form.oauthEmail || '';
+        const r = await API.call('POST', '/v1/auth/username/check', { username: value, email }, { auth: false, timeoutMs: 8000 });
+        if (el.value !== value) return; // they've kept typing
+        const d = r.data || {};
+        wrap.dataset.availFor = local.canonical;
+        if (d.available) setAvail(wrap, 'yes', `<b>${esc(local.display)}</b> is available.`);
+        else if (d.reason === 'taken') {
+          setAvail(wrap, 'no', `<b>${esc(local.display)}</b> is taken.${d.suggestion ? ` Try <button type="button" class="link" data-acct="use-name" data-name="${esc(d.suggestion)}">${esc(d.suggestion)}</button>.` : ''}`);
+        } else setAvail(wrap, '');
+      } catch (e) {
+        if (el.value === value) setAvail(wrap, ''); // offline or busy: the server still checks on submit
+      }
+      validate(f);
+    }, delay);
   }
 
   // ================================================================ validation
@@ -318,6 +360,7 @@
       const name = wrap.dataset.fld;
       const msg = rulesFor(name, f);
       if (msg) ok = false;
+      if (name === 'username' && !msg && wrap.dataset.avail === 'no') ok = false; // shown in the "available" line
       const el = f.elements[name];
       const show = msg && (showAll || touched.has(el) || (name === 'username' && /\s/.test(val(f, name) || '')));
       const err = wrap.querySelector('.fe');
@@ -714,6 +757,13 @@
     const a = b.dataset.acct;
     if (a === 'go') { e.preventDefault(); return open(b.dataset.to, { returnTo: H.route() === 'account' ? returnTo : H.route() }); }
     if (a === 'social') return socialSignIn(b.dataset.provider, b);
+    if (a === 'use-name') {
+      const f = b.closest('form');
+      f.elements.username.value = b.dataset.name;
+      f.elements.username.focus({ preventScroll: true });
+      validate(f);
+      return checkName(f, 0);
+    }
     if (a === 'back') {
       if (['verify'].includes(screen)) return open('signup');
       if (['reset'].includes(screen)) return open('forgot');
@@ -758,9 +808,11 @@
       clearTimeout(wrap._t);
       wrap._t = setTimeout(() => { delete wrap.dataset.spaceNote; validate(f); }, 2500);
       validate(f);
+      checkName(f);
       return;
     }
     if (el.name === 'code') el.value = el.value.replace(/\D/g, '').slice(0, 6);
+    if (el.name === 'username') checkName(f);
     if (el.name === 'confirm' || (el.name === 'password' && f.elements.confirm && f.elements.confirm.value)) touched.add(f.elements.confirm);
     validate(f);
   }
