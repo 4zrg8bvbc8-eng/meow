@@ -36,6 +36,9 @@ jobs:
           cache: gradle
 
       - uses: android-actions/setup-android@v3
+        with:
+          # Gradle downloads the SDK platform and build tools the project asks for.
+          packages: platform-tools
 
       - name: Install and test
         run: |
