@@ -18,9 +18,9 @@
   };
 
   const GREETING = {
-    morning: ['おはよう', 'Good morning'],
-    day: ['こんにちは', 'Good afternoon'],
-    evening: ['こんばんは', 'Good evening'],
+    morning: ['おはよう', 'Good Morning'],
+    day: ['こんにちは', 'Good Afternoon'],
+    evening: ['こんばんは', 'Good Evening'],
     night: ['こんばんは', 'Studying late?'],
   };
 
@@ -158,9 +158,9 @@
   };
 
   const SKILL = {
-    read: { glyph: '読', label: 'Read', icon: ICON.book, verb: 'Learn & read' },
-    speak: { glyph: '話', label: 'Speak', icon: ICON.chat, verb: 'Speak aloud' },
-    write: { glyph: '書', label: 'Write', icon: ICON.brush, verb: 'Write it' },
+    read: { glyph: '読', label: 'Read', icon: ICON.book, verb: 'Learn & Read' },
+    speak: { glyph: '話', label: 'Speak', icon: ICON.chat, verb: 'Speak Aloud' },
+    write: { glyph: '書', label: 'Write', icon: ICON.brush, verb: 'Write It' },
   };
 
   /** Petal confetti on a canvas, for celebrations. */

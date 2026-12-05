@@ -118,13 +118,13 @@
 
   // ================================================================ stamps (rewards)
   const MILESTONES = [
-    { id: 'streak7', glyph: '連', sub: '7 DAYS IN A ROW', color: '#e2553d', test: () => state.best >= 7, label: '7 days in a row' },
-    { id: 'streak30', glyph: '続', sub: '30 DAYS IN A ROW', color: '#c0392b', test: () => state.best >= 30, label: '30 days in a row' },
-    { id: 'words100', glyph: '百', sub: '100 WORDS', color: '#d8961c', test: () => learnedCount() >= 100, label: '100 items learned' },
-    { id: 'words300', glyph: '達', sub: '300 WORDS', color: '#8a4fc0', test: () => learnedCount() >= 300, label: '300 items learned' },
-    { id: 'voice', glyph: '声', sub: 'FIRST WORDS', color: '#0e7c6b', test: () => course.lessons.some((l) => skillDone(l, 'speak')), label: 'First speaking session' },
-    { id: 'brush', glyph: '筆', sub: 'FIRST BRUSH', color: '#2a2f45', test: () => course.lessons.some((l) => skillDone(l, 'write')), label: 'First writing session' },
-    { id: 'reader', glyph: '読', sub: 'FIRST STORY', color: '#2f7fd6', test: () => course.lessons.some((l) => l.story && readDone(l)), label: 'First story read' },
+    { id: 'streak7', glyph: '連', sub: '7 DAYS IN A ROW', color: '#e2553d', test: () => state.best >= 7, label: '7 Days in a Row' },
+    { id: 'streak30', glyph: '続', sub: '30 DAYS IN A ROW', color: '#c0392b', test: () => state.best >= 30, label: '30 Days in a Row' },
+    { id: 'words100', glyph: '百', sub: '100 WORDS', color: '#d8961c', test: () => learnedCount() >= 100, label: '100 Items Learned' },
+    { id: 'words300', glyph: '達', sub: '300 WORDS', color: '#8a4fc0', test: () => learnedCount() >= 300, label: '300 Items Learned' },
+    { id: 'voice', glyph: '声', sub: 'FIRST WORDS', color: '#0e7c6b', test: () => course.lessons.some((l) => skillDone(l, 'speak')), label: 'First Speaking Session' },
+    { id: 'brush', glyph: '筆', sub: 'FIRST BRUSH', color: '#2a2f45', test: () => course.lessons.some((l) => skillDone(l, 'write')), label: 'First Writing Session' },
+    { id: 'reader', glyph: '読', sub: 'FIRST STORY', color: '#2f7fd6', test: () => course.lessons.some((l) => l.story && readDone(l)), label: 'First Story Read' },
   ];
   function allStamps() {
     return [
@@ -275,25 +275,25 @@
       const line = lineById(pq[0]);
       ticket = `<div class="ticket-card" style="--c:${line.color}"><div class="tc-main"><div class="tc-kicker"><span class="chip">Placement</span>${esc(line.name)}</div>
         <span class="emblem seigaiha" style="--c:${line.color}"><span>${esc(line.motif)}</span></span>
-        <div><h2>Prove it: ${esc(line.name.replace(' Line', ''))} test</h2><p>Twelve quick questions. Pass and the whole line is marked as done.</p></div></div>
-        <div class="tc-go"><button class="btn" data-testout="${line.id}">Take the test</button><button class="btn ghost" data-act="drop-placement">Start from the beginning</button></div></div>`;
+        <div><h2>Prove It: ${esc(line.name.replace(' Line', ''))} Test</h2><p>Twelve quick questions. Pass and the whole line is marked as done.</p></div></div>
+        <div class="tc-go"><button class="btn" data-testout="${line.id}">Take the Test</button><button class="btn ghost" data-act="drop-placement">Start from the Beginning</button></div></div>`;
     } else if (next) {
       ticket = `<div class="ticket-card" style="--c:${next.line.color}">
-        <div class="tc-main"><div class="tc-kicker"><span class="chip">Next stop</span>${esc(next.line.name)} <span lang="ja">${esc(next.line.jp)}</span></div>
+        <div class="tc-main"><div class="tc-kicker"><span class="chip">Next Stop</span>${esc(next.line.name)} <span lang="ja">${esc(next.line.jp)}</span></div>
           ${roundel(next, 'big here')}
           <div><h2>${esc(next.title)}</h2><p>${esc(next.tip || (next.grammar ? 'Grammar: ' + next.grammar.title : next.line.blurb))}</p></div></div>
         <div class="tc-skills">${['read', 'speak', 'write'].map((s) => {
           const has = next.skills.includes(s);
           return `<button class="tc-skill ${skillDone(next, s) ? 'done' : ''} ${has && skillOn(s) ? '' : 'off'}" ${has ? `data-run="${s}:${next.id}"` : 'disabled'} aria-label="${ART.SKILL[s].verb}"><span class="g" lang="ja">${ART.SKILL[s].glyph}</span>${has ? ART.SKILL[s].label : '—'}</button>`;
         }).join('')}</div>
-        <div class="tc-go"><button class="btn" data-run="read:${next.id}">${next.story ? 'Read the story' : 'Board this lesson'}</button><button class="btn ghost" data-station="${next.id}">Options</button></div>
+        <div class="tc-go"><button class="btn" data-run="read:${next.id}">${next.story ? 'Read the Story' : 'Board This Lesson'}</button><button class="btn ghost" data-station="${next.id}">Options</button></div>
       </div>`;
     } else {
-      ticket = `<div class="ticket-card"><div class="tc-main"><div class="tc-kicker"><span class="chip">Terminal</span></div>${ART.cat('cheer')}<div><h2>You've ridden every line!</h2><p>Keep your memory sharp with reviews and finish any speaking or writing stops you saved for later.</p></div></div><div class="tc-go"><a class="btn" href="#practice">Go to practice</a></div></div>`;
+      ticket = `<div class="ticket-card"><div class="tc-main"><div class="tc-kicker"><span class="chip">Terminal</span></div>${ART.cat('cheer')}<div><h2>You've ridden every line!</h2><p>Keep your memory sharp with reviews and finish any speaking or writing stops you saved for later.</p></div></div><div class="tc-go"><a class="btn" href="#practice">Go to Practice</a></div></div>`;
     }
 
-    const laterHTML = later.length ? `<section class="section"><h2 class="h2">Saved for later <small>${later.length}</small></h2><div class="shelf">${later.slice(0, 12).map(({ lesson: l, skill, kind }) => `
-      <button class="mini" style="--c:${l.line.color}" data-g="${ART.SKILL[skill].glyph}" data-run="${skill}:${l.id}"><span class="k">${kind === 'skipped' ? 'Skipped station' : ART.SKILL[skill].verb}</span><b>${esc(l.title)}</b><span>${esc(l.line.name)} · ${l.id}</span></button>`).join('')}</div></section>` : '';
+    const laterHTML = later.length ? `<section class="section"><h2 class="h2">Saved for Later <small>${later.length}</small></h2><div class="shelf">${later.slice(0, 12).map(({ lesson: l, skill, kind }) => `
+      <button class="mini" style="--c:${l.line.color}" data-g="${ART.SKILL[skill].glyph}" data-run="${skill}:${l.id}"><span class="k">${kind === 'skipped' ? 'Skipped Station' : ART.SKILL[skill].verb}</span><b>${esc(l.title)}</b><span>${esc(l.line.name)} · ${l.id}</span></button>`).join('')}</div></section>` : '';
 
     const lines = course.lines.map((line) => {
       const unlocked = lineUnlocked(line);
@@ -303,7 +303,7 @@
       const stations = line.lessons.map((l) => {
         const ok = stationUnlocked(l);
         const isNext = next && next.id === l.id;
-        const sub = readDone(l) ? `<span class="pips">${pips(l)}</span>` : rec(l).skipped ? 'Skipped. Come back any time.' : isNext ? 'Next stop' : ok ? (l.story ? 'Story' : 'Open') : 'Locked';
+        const sub = readDone(l) ? `<span class="pips">${pips(l)}</span>` : rec(l).skipped ? 'Skipped. Come back any time.' : isNext ? 'Next Stop' : ok ? (l.story ? 'Story' : 'Open') : 'Locked';
         return `<li class="station ${ok ? '' : 'locked'} ${isNext ? 'next' : ''}">${roundel(l, isNext ? 'here' : '')}
           <div><div class="t">${esc(l.title)}</div><div class="s">${sub}</div></div>
           ${ok ? `<button class="go" data-station="${l.id}" aria-label="Open ${esc(l.title)}">${ICON.chev.replace('class="chev"', 'style="transform:rotate(-90deg)"')}</button>` : `<span class="lock" aria-label="Locked">${ICON.lock}</span>`}</li>`;
@@ -312,9 +312,9 @@
         <summary><span class="emblem seigaiha"><span>${esc(line.motif)}</span></span>
           <div><h3>${esc(line.name)}<span>${esc(line.jp)}</span></h3><p>${esc(line.blurb)}</p></div>
           <span class="ring">${ringSvg(n / line.lessons.length, line.color)}<span>${n}/${line.lessons.length}</span></span></summary>
-        ${unlocked ? '' : `<div class="line-locked"><span>Opens after ${esc(reqNames)}.</span><button class="btn small ghost" data-testout="${line.id}">Skip ahead</button></div>`}
+        ${unlocked ? '' : `<div class="line-locked"><span>Opens after ${esc(reqNames)}.</span><button class="btn small ghost" data-testout="${line.id}">Skip Ahead</button></div>`}
         <ol class="stations">${stations}</ol>
-        ${unlocked && !lineComplete(line) && line.lessons.some((l) => !cleared(l)) ? `<div class="line-locked"><span>Already know this?</span><button class="btn small ghost" data-testout="${line.id}">Take the skip-ahead test</button></div>` : ''}
+        ${unlocked && !lineComplete(line) && line.lessons.some((l) => !cleared(l)) ? `<div class="line-locked"><span>Already know this?</span><button class="btn small ghost" data-testout="${line.id}">Take the Skip-Ahead Test</button></div>` : ''}
       </details>`;
     }).join('');
 
@@ -323,9 +323,9 @@
           <div class="brandline">${ART.cat('happy')} Ekigo</div>
           <div class="greet"><span class="jp" lang="ja">${gj}</span><span class="en">${ge}</span></div>
           <div class="pills">
-            <span class="pill">${ICON.lantern}<b>${streakNow()}</b> ${streakNow() === 1 ? 'day' : 'days'} in a row</span>
+            <span class="pill">${ICON.lantern}<b>${streakNow()}</b> ${streakNow() === 1 ? 'Day' : 'Days'} in a Row</span>
             <span class="pill"><b>${todayXP()}</b>/ ${goal} km</span>
-            <a class="pill" href="#practice">${ICON.cards}<b>${due}</b> to review</a>
+            <a class="pill" href="#practice">${ICON.cards}<b>${due}</b> to Review</a>
           </div>
         </div>
         ${ART.cat(tod === 'night' ? 'sleepy' : 'happy')}
@@ -334,10 +334,10 @@
         ${ticket}
         ${laterHTML}
         <section class="section"><div class="cards2">
-          <div class="card feature">${ART.cat(todayXP() >= goal ? 'cheer' : 'curious')}<div style="flex:1"><b>Today's journey</b><div class="muted">${todayXP() >= goal ? 'Arrived for today. よくできました!' : `${goal - todayXP()} km to go.`}</div><div class="goalbar"><i style="width:${Math.min(100, (todayXP() / goal) * 100)}%"></i></div></div></div>
-          <button class="card feature" style="border:0;text-align:left" data-review="${due ? 'due' : 'weak'}" ${learnedCount() ? '' : 'disabled'}><span class="big">${due}</span><div><b>${due ? 'Ready to review' : 'All caught up'}</b><div class="muted">${learnedCount() ? (due ? 'Catch these before you forget.' : 'Tap to practise your weakest words.') : 'Finish a station to start reviewing.'}</div></div></button>
+          <div class="card feature">${ART.cat(todayXP() >= goal ? 'cheer' : 'curious')}<div style="flex:1"><b>Today's Journey</b><div class="muted">${todayXP() >= goal ? 'Arrived for today. よくできました!' : `${goal - todayXP()} km to go.`}</div><div class="goalbar"><i style="width:${Math.min(100, (todayXP() / goal) * 100)}%"></i></div></div></div>
+          <button class="card feature" style="border:0;text-align:left" data-review="${due ? 'due' : 'weak'}" ${learnedCount() ? '' : 'disabled'}><span class="big">${due}</span><div><b>${due ? 'Ready to Review' : 'All Caught Up'}</b><div class="muted">${learnedCount() ? (due ? 'Catch these before you forget.' : 'Tap to practise your weakest words.') : 'Finish a station to start reviewing.'}</div></div></button>
         </div></section>
-        <section class="section"><h2 class="h2">Route map <small>${course.lessons.filter(cleared).length}/${course.lessons.length} stations</small></h2>${lines}</section>
+        <section class="section"><h2 class="h2">Route Map <small>${course.lessons.filter(cleared).length}/${course.lessons.length} Stations</small></h2>${lines}</section>
         ${storageOk ? '' : '<p class="muted">Storage is blocked here, so progress won\'t be kept after you close this page.</p>'}
         ${footer()}
       </div>`;
@@ -357,7 +357,7 @@
     const rows = l.skills.map((s) => {
       const r = rec(l)[s];
       return `<div class="skill-row ${r ? 'done' : ''}"><span class="g" lang="ja">${ART.SKILL[s].glyph}</span>
-        <div><b>${ART.SKILL[s].label}${skillOn(s) ? '' : ' <small>(switched off)</small>'}</b><small>${r ? `Done${r.times > 1 ? ` ×${r.times}` : ''}${r.best != null ? ` · best ${r.best}%` : ''}` : desc[s]}</small></div>
+        <div><b>${ART.SKILL[s].label}${skillOn(s) ? '' : ' <small>(Switched Off)</small>'}</b><small>${r ? `Done${r.times > 1 ? ` ×${r.times}` : ''}${r.best != null ? ` · best ${r.best}%` : ''}` : desc[s]}</small></div>
         <button class="btn small ${r ? 'ghost' : ''}" data-run="${s}:${l.id}">${r ? 'Again' : 'Start'}</button></div>`;
     }).join('');
     const g = l.grammar ? `<p class="lead"><b>Grammar:</b> ${esc(l.grammar.title)}</p>` : '';
@@ -365,7 +365,7 @@
       <div class="sheet-head">${roundel(l, 'big')}<div><h2>${esc(l.title)}</h2><p class="muted">${esc(l.line.name)} · <span lang="ja">${esc(l.line.jp)}</span></p></div></div>
       ${l.tip ? `<p class="lead">${esc(l.tip)}</p>` : ''}${g}
       <div class="skill-rows">${rows}</div>
-      <div class="sheet-foot">${cleared(l) ? (rec(l).skipped && !readDone(l) ? '<span class="muted">Skipped — finish it whenever you like.</span>' : '<span class="muted">Speaking and writing can be done any time.</span>') : `<button class="link" data-skip="${l.id}">${ICON.skip.replace('<svg', '<svg width="16" height="16"')} Skip this station for now</button>`}<button class="btn small ghost" data-x="close">Close</button></div>
+      <div class="sheet-foot">${cleared(l) ? (rec(l).skipped && !readDone(l) ? '<span class="muted">Skipped — finish it whenever you like.</span>' : '<span class="muted">Speaking and writing can be done any time.</span>') : `<button class="link" data-skip="${l.id}">${ICON.skip.replace('<svg', '<svg width="16" height="16"')} Skip This Station for Now</button>`}<button class="btn small ghost" data-x="close">Close</button></div>
     </div>`);
     el.addEventListener('click', (e) => {
       const t = e.target.closest('button'); if (!t) return;
@@ -378,7 +378,7 @@
     setRec(l, { skipped: true });
     state.lastLine = l.line.id;
     save(); render();
-    toast(`Skipped ${l.title}. It's waiting under "Saved for later".`);
+    toast(`Skipped ${l.title}. It's waiting under "Saved for Later".`);
   }
 
   // ================================================================ practice
@@ -389,24 +389,24 @@
     const skipped = skippedList();
     const counts = [1, 2, 3, 4, 5, 6].map((b) => Object.entries(state.srs).filter(([id, r]) => items[id] && r.box === b).length);
     const max = Math.max(1, ...counts);
-    const labels = ['New', '1 day', '3 days', '1 week', '2 weeks', 'Long-term'];
+    const labels = ['New', '1 Day', '3 Days', '1 Week', '2 Weeks', 'Long-Term'];
     const grammars = course.lessons.filter((l) => l.grammar);
     const stories = course.lessons.filter((l) => l.story);
     const skillsOff = ['speak', 'write'].filter((s) => !skillOn(s));
     return `<div class="wrap" style="padding-top:calc(18px + var(--safe-t))">
       <section class="section" style="padding-top:12px"><h1 style="font-size:32px">Practice</h1><p class="muted" style="margin-top:6px">Reviews keep words fresh; saved skills wait here until you're ready.</p></section>
       <section class="section"><div class="card feature" style="--c:var(--accent)">${ART.cat(due ? 'curious' : 'happy')}<div style="flex:1">
-        <h2 style="font-size:24px">${!learned ? 'Nothing to review yet' : due ? `${due} item${due > 1 ? 's' : ''} ready` : 'All caught up'}</h2>
+        <h2 style="font-size:24px">${!learned ? 'Nothing to Review Yet' : due ? `${due} Item${due > 1 ? 's' : ''} Ready` : 'All Caught Up'}</h2>
         <p class="muted" style="margin:4px 0 12px">${!learned ? 'Finish your first station and its words will appear here, timed to come back just before you\'d forget them.' : due ? 'Spaced review is the fastest way to make words stick.' : 'Nothing is due. Extra practice on weak items still helps.'}</p>
-        ${learned ? `<button class="btn" data-review="${due ? 'due' : 'weak'}">${due ? 'Start review' : 'Practise weakest'}</button>` : ''}</div></div></section>
-      <section class="section"><h2 class="h2">Speaking & writing queue <small>${pend.length}</small></h2>
+        ${learned ? `<button class="btn" data-review="${due ? 'due' : 'weak'}">${due ? 'Start Review' : 'Practise Weakest'}</button>` : ''}</div></div></section>
+      <section class="section"><h2 class="h2">Speaking & Writing Queue <small>${pend.length}</small></h2>
         ${pend.length ? `<div class="shelf">${pend.map(({ lesson: l, skill }) => `<button class="mini" style="--c:${l.line.color}" data-g="${ART.SKILL[skill].glyph}" data-run="${skill}:${l.id}"><span class="k">${ART.SKILL[skill].verb}</span><b>${esc(l.title)}</b><span>${esc(l.line.name)} · ${l.id}</span></button>`).join('')}</div>` : `<p class="muted">Nothing waiting. Finish a station and its speaking and writing practice will queue up here.</p>`}
         ${skillsOff.length ? `<p class="muted" style="margin-top:8px">${skillsOff.map((s) => ART.SKILL[s].label).join(' and ')} ${skillsOff.length > 1 ? 'are' : 'is'} switched off. <a href="#me">Turn on in Me → Skills</a>.</p>` : ''}
       </section>
-      ${skipped.length ? `<section class="section"><h2 class="h2">Skipped stations <small>${skipped.length}</small></h2><div class="shelf">${skipped.map((l) => `<button class="mini" style="--c:${l.line.color}" data-g="${esc(l.line.motif)}" data-run="read:${l.id}"><span class="k">Skipped</span><b>${esc(l.title)}</b><span>${esc(l.line.name)} · ${l.id}</span></button>`).join('')}</div></section>` : ''}
-      ${learned ? `<section class="section"><h2 class="h2">Memory boxes</h2><div class="card"><div class="boxes">${counts.map((c, i) => `<div class="bar"><em>${c}</em><i style="height:${(c / max) * 100}%;${i === 5 ? 'background:var(--ok)' : ''}"></i><span>${labels[i]}</span></div>`).join('')}</div><p class="muted" style="margin-top:10px;font-size:14px">A right answer moves an item to the next box and a longer gap; a miss sends it back to the start.</p></div></section>` : ''}
-      <section class="section"><h2 class="h2">Stories <small>${stories.filter(readDone).length}/${stories.length}</small></h2><div class="shelf">${stories.map((l) => { const ok = stationUnlocked(l); return `<button class="mini" style="--c:${l.line.color}" data-g="読" ${ok ? `data-run="read:${l.id}"` : 'disabled'}><span class="k">${readDone(l) ? 'Read again' : ok ? 'New story' : 'Locked'}</span><b>${esc(l.title)}</b><span>${esc(l.line.name)}</span></button>`; }).join('')}</div></section>
-      <section class="section"><h2 class="h2">Grammar handbook</h2>${grammars.map((l) => `<details class="note-card"><summary><span class="pip" style="background:${l.line.color};color:#fff">${esc(l.line.motif)}</span>${esc(l.grammar.title)}</summary><div class="body"><p>${esc(l.grammar.body)}</p>${l.grammar.examples.map(([j, e]) => `<div class="ex"><span lang="ja">${esc(j)}</span><span class="muted">${esc(e)}</span></div>`).join('')}<p class="muted" style="margin-top:10px;font-size:13px">From ${esc(l.line.name)} · ${esc(l.title)}</p></div></details>`).join('')}</section>
+      ${skipped.length ? `<section class="section"><h2 class="h2">Skipped Stations <small>${skipped.length}</small></h2><div class="shelf">${skipped.map((l) => `<button class="mini" style="--c:${l.line.color}" data-g="${esc(l.line.motif)}" data-run="read:${l.id}"><span class="k">Skipped</span><b>${esc(l.title)}</b><span>${esc(l.line.name)} · ${l.id}</span></button>`).join('')}</div></section>` : ''}
+      ${learned ? `<section class="section"><h2 class="h2">Memory Boxes</h2><div class="card"><div class="boxes">${counts.map((c, i) => `<div class="bar"><em>${c}</em><i style="height:${(c / max) * 100}%;${i === 5 ? 'background:var(--ok)' : ''}"></i><span>${labels[i]}</span></div>`).join('')}</div><p class="muted" style="margin-top:10px;font-size:14px">A right answer moves an item to the next box and a longer gap; a miss sends it back to the start.</p></div></section>` : ''}
+      <section class="section"><h2 class="h2">Stories <small>${stories.filter(readDone).length}/${stories.length}</small></h2><div class="shelf">${stories.map((l) => { const ok = stationUnlocked(l); return `<button class="mini" style="--c:${l.line.color}" data-g="読" ${ok ? `data-run="read:${l.id}"` : 'disabled'}><span class="k">${readDone(l) ? 'Read Again' : ok ? 'New Story' : 'Locked'}</span><b>${esc(l.title)}</b><span>${esc(l.line.name)}</span></button>`; }).join('')}</div></section>
+      <section class="section"><h2 class="h2">Grammar Handbook</h2>${grammars.map((l) => `<details class="note-card"><summary><span class="pip" style="background:${l.line.color};color:#fff">${esc(l.line.motif)}</span>${esc(l.grammar.title)}</summary><div class="body"><p>${esc(l.grammar.body)}</p>${l.grammar.examples.map(([j, e]) => `<div class="ex"><span lang="ja">${esc(j)}</span><span class="muted">${esc(e)}</span></div>`).join('')}<p class="muted" style="margin-top:10px;font-size:13px">From ${esc(l.line.name)} · ${esc(l.title)}</p></div></details>`).join('')}</section>
       ${footer()}
     </div>`;
   }
@@ -433,7 +433,7 @@
       const kj = Object.values(items).filter((i) => i.type === 'kanji');
       body = `<div class="kgrid wide">${kj.map((i) => { const r = state.srs[i.id]; return `<button class="kcell" ${r ? `data-box="${r.box}"` : ''} data-char="${esc(i.kanji)}" data-item="${esc(i.id)}">${state.writeStats[i.kanji]?.ok ? '<i class="wdot"></i>' : ''}<b lang="ja">${esc(i.kanji)}</b><small>${esc(i.en.split(' / ')[0])}</small></button>`; }).join('')}</div>`;
     } else {
-      body = `${grid(H)}<h2 class="h2" style="margin-top:22px">Voiced sounds <small lang="ja">${kata ? 'ダクオン' : 'だくおん'}</small></h2>${grid(D)}<h2 class="h2" style="margin-top:22px">Combinations <small lang="ja">${kata ? 'ヨウオン' : 'ようおん'}</small></h2>${grid(C, 'combo')}`;
+      body = `${grid(H)}<h2 class="h2" style="margin-top:22px">Voiced Sounds <small lang="ja">${kata ? 'ダクオン' : 'だくおん'}</small></h2>${grid(D)}<h2 class="h2" style="margin-top:22px">Combinations <small lang="ja">${kata ? 'ヨウオン' : 'ようおん'}</small></h2>${grid(C, 'combo')}`;
     }
     return `<div class="wrap" style="padding-top:calc(18px + var(--safe-t))">
       <section class="section" style="padding-top:12px"><h1 style="font-size:32px">Characters</h1><p class="muted" style="margin-top:6px">Tap any character to hear it, watch its stroke order and practise writing it.</p></section>
@@ -452,7 +452,7 @@
     const el = overlay(`<div style="--c:var(--accent)">
       <div class="sheet-head"><div style="font:600 64px/1 var(--jp)" lang="ja">${esc(ch)}</div><div><h2>${esc(label)}</h2><p class="muted">${strokes ? `${strokes.length} stroke${strokes.length > 1 ? 's' : ''}. Trace the grey guide in order.` : 'A combination of two characters.'}</p>${item?.note ? `<p class="muted" style="font-size:14px">${esc(item.note)}</p>` : ''}</div></div>
       <div class="write-wrap" style="margin:14px 0"><div id="charpad"></div>
-        <div class="pad-tools"><button class="btn small ghost" data-say-text="${esc(item ? spoken(item) : ch)}">${ICON.speaker} Listen</button><button class="btn small ghost" data-pad="demo">${ICON.replay} Stroke order</button><button class="btn small ghost" data-pad="restart">Clear</button></div></div>
+        <div class="pad-tools"><button class="btn small ghost" data-say-text="${esc(item ? spoken(item) : ch)}">${ICON.speaker} Listen</button><button class="btn small ghost" data-pad="demo">${ICON.replay} Stroke Order</button><button class="btn small ghost" data-pad="restart">Clear</button></div></div>
       <div class="sheet-foot"><span class="muted" id="padmsg"></span><button class="btn small ghost" data-x="close">Close</button></div></div>`);
     const padHost = el.querySelector('#charpad');
     const pad = WR.mount(padHost, {
@@ -487,43 +487,43 @@
       return `<label class="setting"><span>${title}<small>${sub}</small></span><input type="checkbox" class="switch" data-setting="${path}" ${val ? 'checked' : ''}></label>`;
     };
     const stamps = allStamps();
-    const voice = audioOn() ? `Using ${esc(speech.voiceName())}.` : speech.available() ? 'Audio is off.' : 'No Japanese voice found on this device. iPhone/Mac: Settings → Accessibility → Spoken Content → Voices → Japanese. Android: install Japanese in Google Text-to-speech. Windows: Settings → Time & language → Speech.';
+    const voice = audioOn() ? `Using ${esc(speech.voiceName())}.` : speech.available() ? 'Audio is off.' : 'No Japanese voice found on this device. iPhone/Mac: Settings → Accessibility → Spoken Content → Voices → Japanese. Android: install Japanese in Google Text-to-speech. Windows: Settings → Time & Language → Speech.';
     const missing = LEGAL.missing();
     return `<div class="wrap" style="padding-top:calc(18px + var(--safe-t))">
-      <section class="section" style="padding-top:12px;display:flex;gap:14px;align-items:center">${ART.cat('happy').replace('class="cat ', 'style="width:72px" class="cat ')}<div><h1 style="font-size:32px">Your journey</h1><p class="muted">${course.lessons.filter(readDone).length} stations · ${learnedCount()} items · ${Object.keys(state.stamps).length} stamps</p></div></section>
+      <section class="section" style="padding-top:12px;display:flex;gap:14px;align-items:center">${ART.cat('happy').replace('class="cat ', 'style="width:72px" class="cat ')}<div><h1 style="font-size:32px">Your Journey</h1><p class="muted">${course.lessons.filter(readDone).length} Stations · ${learnedCount()} Items · ${Object.keys(state.stamps).length} Stamps</p></div></section>
       <section class="section"><div class="stats">
-        <div class="stat"><b>${streakNow()}</b><span>days in a row · best ${state.best || 0}</span></div>
-        <div class="stat"><b>${state.xp}</b><span>km travelled</span></div>
-        <div class="stat"><b>${learnedCount()}</b><span>items learned</span></div>
-        <div class="stat"><b>${course.lessons.filter((l) => skillDone(l, 'speak')).length + course.lessons.filter((l) => skillDone(l, 'write')).length}</b><span>speaking & writing sessions</span></div>
+        <div class="stat"><b>${streakNow()}</b><span>Days in a Row · Best ${state.best || 0}</span></div>
+        <div class="stat"><b>${state.xp}</b><span>km Travelled</span></div>
+        <div class="stat"><b>${learnedCount()}</b><span>Items Learned</span></div>
+        <div class="stat"><b>${course.lessons.filter((l) => skillDone(l, 'speak')).length + course.lessons.filter((l) => skillDone(l, 'write')).length}</b><span>Speaking & Writing Sessions</span></div>
       </div></section>
       ${NN.account.meSection()}
-      <section class="section"><h2 class="h2">This week</h2><div class="card"><div class="bars">${days.map((d, i) => `<div class="bar ${i === 6 ? 'today' : ''}"><em>${vals[i] || ''}</em><i style="height:${(vals[i] / max) * 100}%"></i><span>${wd(d)}</span></div>`).join('')}</div></div></section>
-      <section class="section"><h2 class="h2">Stamp book <small>${Object.keys(state.stamps).length}/${stamps.length}</small></h2><p class="muted" style="margin:-4px 0 12px">Japanese stations keep a rubber stamp for travellers to collect. Complete lines and milestones to fill your book.</p>
+      <section class="section"><h2 class="h2">This Week</h2><div class="card"><div class="bars">${days.map((d, i) => `<div class="bar ${i === 6 ? 'today' : ''}"><em>${vals[i] || ''}</em><i style="height:${(vals[i] / max) * 100}%"></i><span>${wd(d)}</span></div>`).join('')}</div></div></section>
+      <section class="section"><h2 class="h2">Stamp Book <small>${Object.keys(state.stamps).length}/${stamps.length}</small></h2><p class="muted" style="margin:-4px 0 12px">Japanese stations keep a rubber stamp for travellers to collect. Complete lines and milestones to fill your book.</p>
         <div class="stamps">${stamps.map((s) => `<div class="stamp-cell">${ART.stamp(s.glyph, s.sub, s.color, !!state.stamps[s.id])}<div>${esc(s.label)}</div></div>`).join('')}</div></section>
-      <section class="section"><h2 class="h2">Daily journey</h2><div class="segs" role="group" aria-label="Daily goal">${GOALS.map((g) => `<button data-goal="${g.km}" aria-pressed="${state.settings.goal === g.km}">${g.name} · ${g.km} km</button>`).join('')}</div></section>
+      <section class="section"><h2 class="h2">Daily Journey</h2><div class="segs" role="group" aria-label="Daily Goal">${GOALS.map((g) => `<button data-goal="${g.km}" aria-pressed="${state.settings.goal === g.km}">${g.name} · ${g.km} km</button>`).join('')}</div></section>
       <section class="section"><h2 class="h2">Skills</h2><div class="card">
-        <div class="setting"><span>Reading & listening<small>Always on. Completing it opens the next station.</small></span><input type="checkbox" class="switch" checked disabled></div>
+        <div class="setting"><span>Reading & Listening<small>Always on. Completing it opens the next station.</small></span><input type="checkbox" class="switch" checked disabled></div>
         ${sw('skills.speak', 'Speaking', 'Say words and sentences aloud. Turn off to hide speaking stops; you can switch back any time and they\'ll be waiting.')}
         ${sw('skills.write', 'Writing', 'Trace and write kana and kanji, and compose sentences.')}
       </div></section>
-      <section class="section"><h2 class="h2">Display & sound</h2><div class="card">
+      <section class="section"><h2 class="h2">Display & Sound</h2><div class="card">
         ${sw('furigana', 'Furigana', 'Small readings above kanji.')}
         ${sw('romaji', 'Romaji', 'Latin-letter readings. Turn off once kana feels comfortable.')}
         <div class="setting"><span>Appearance<small>Follow your device, or pick one.</small></span><div class="segs">${[['', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([v, n]) => `<button data-theme="${v}" aria-pressed="${state.settings.theme === v}">${n}</button>`).join('')}</div></div>
-        ${sw('audio', 'Japanese audio', voice)}
-        ${sw('sfx', 'Sound effects', 'Chimes for right and wrong answers.')}
+        ${sw('audio', 'Japanese Audio', voice)}
+        ${sw('sfx', 'Sound Effects', 'Chimes for right and wrong answers.')}
         ${sw('haptics', 'Vibration', 'A light tap on answers (phone app).')}
-        ${PF.canRemind() ? `<div class="setting"><span>Daily reminder<small>A gentle nudge at the same time each day.</small></span><span class="row"><input type="time" value="${esc(state.settings.reminder.time)}" data-remindtime aria-label="Reminder time"><input type="checkbox" class="switch" data-setting="reminder.on" ${state.settings.reminder.on ? 'checked' : ''}></span></div>` : ''}
-        ${sw('unlockAll', 'Unlock everything', 'Open every line and station now.')}
+        ${PF.canRemind() ? `<div class="setting"><span>Daily Reminder<small>A gentle nudge at the same time each day.</small></span><span class="row"><input type="time" value="${esc(state.settings.reminder.time)}" data-remindtime aria-label="Reminder Time"><input type="checkbox" class="switch" data-setting="reminder.on" ${state.settings.reminder.on ? 'checked' : ''}></span></div>` : ''}
+        ${sw('unlockAll', 'Unlock Everything', 'Open every line and station now.')}
       </div></section>
       <section class="section"><h2 class="h2">Backup</h2><p class="muted" style="margin-bottom:10px">${NN.account.signedIn() ? 'Your progress syncs to your account automatically. You can also copy a backup by hand.' : 'Progress lives on this device. Copy it to move to another device, then paste it there.'}</p>
-        <textarea id="backup" aria-label="Progress backup" placeholder="Paste a backup here to restore it."></textarea>
-        <div class="row" style="margin-top:10px"><button class="btn dark small" data-act="export">Copy my progress</button><button class="btn ghost small" data-act="import">Restore</button></div></section>
-      <section class="section"><h2 class="h2">About & legal</h2>
-        ${missing.length ? `<p class="muted" style="margin-bottom:10px"><mark class="todo">Publisher details missing</mark> Fill in js/config.js before publishing.</p>` : ''}
-        <div class="list-links">${[['privacy', 'Privacy Policy'], ['terms', 'Terms of Use'], ['storage', 'Cookies & storage'], ['credits', 'Credits & licences']].map(([k, n]) => `<button data-legal="${k}">${n}${ICON.chev}</button>`).join('')}</div>
-        <div class="row" style="margin-top:16px"><button class="btn ghost small" data-act="reset">Delete all my data</button></div></section>
+        <textarea id="backup" aria-label="Progress Backup" placeholder="Paste a backup here to restore it."></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn dark small" data-act="export">Copy My Progress</button><button class="btn ghost small" data-act="import">Restore</button></div></section>
+      <section class="section"><h2 class="h2">About & Legal</h2>
+        ${missing.length ? `<p class="muted" style="margin-bottom:10px"><mark class="todo">Publisher Details Missing</mark> Fill in js/config.js before publishing.</p>` : ''}
+        <div class="list-links">${[['privacy', 'Privacy Policy'], ['terms', 'Terms of Use'], ['storage', 'Cookies & Storage'], ['credits', 'Credits & Licences']].map(([k, n]) => `<button data-legal="${k}">${n}${ICON.chev}</button>`).join('')}</div>
+        <div class="row" style="margin-top:16px"><button class="btn ghost small" data-act="reset">Delete All My Data</button></div></section>
       ${footer()}
     </div>`;
   }
@@ -546,14 +546,14 @@
     let body;
     if (s === 0) {
       body = `<h1>Learn Japanese, one station at a time.</h1><p class="lead">Read it, say it, write it. Short daily lessons from your first あ to real conversations, with Kuro the station cat.</p>
-        <div class="onb-foot"><button class="btn wide" data-onbnext>Get started</button>${NN.account.available() ? '<button class="btn ghost wide" data-acct="go" data-to="login">I already have an account</button>' : ''}</div>`;
+        <div class="onb-foot"><button class="btn wide" data-onbnext>Get Started</button>${NN.account.available() ? '<button class="btn ghost wide" data-acct="go" data-to="login">I Already Have an Account</button>' : ''}</div>`;
     } else if (s === 1) {
       body = `${dots}<h1>Which train are you catching?</h1><p class="lead">Pick a daily pace. Every lesson moves Kuro's train down the line; you can change trains whenever you like.</p><div class="choices">
         ${GOALS.map((g) => choice('goal', g.km, onb.goal === g.km, g.glyph, `${g.name} <span lang="ja" class="muted">${g.ja}</span> · ${g.km} km`, g.time)).join('')}
         </div><div class="onb-foot"><button class="btn wide" data-onbnext>Continue</button></div>`;
     } else if (s === 2) {
       body = `${dots}<h1>What do you want to practise?</h1><p class="lead">Reading is the core of every station. Speaking and writing are optional: skip them now and they'll wait for you in Practice.</p><div class="choices">
-        <button class="choice" aria-pressed="true" disabled><span class="g" lang="ja">読</span><span>Reading & listening<small>Always included.</small></span><span class="tick">${ICON.check}</span></button>
+        <button class="choice" aria-pressed="true" disabled><span class="g" lang="ja">読</span><span>Reading & Listening<small>Always included.</small></span><span class="tick">${ICON.check}</span></button>
         ${choice('speak', '', onb.speak, '話', 'Speaking', 'Say phrases aloud and get feedback.')}
         ${choice('write', '', onb.write, '書', 'Writing', 'Trace kana and kanji with your finger.')}
         </div><div class="onb-foot"><button class="btn wide" data-onbnext>Continue</button></div>`;
@@ -565,11 +565,11 @@
         </div><div class="onb-foot"><button class="btn wide" data-onbnext>Continue</button></div>`;
     } else if (s === 4 && PF.canRemind()) {
       body = `${dots}<h1>Want a daily reminder?</h1><p class="lead">Little and often is how languages stick. We'll send one quiet notification a day.</p>
-        <div class="card"><div class="setting"><span>Remind me at<small>You can change or turn this off in Me.</small></span><input type="time" value="${esc(onb.time)}" data-onbtime aria-label="Reminder time"></div></div>
-        <div class="onb-foot"><button class="btn wide" data-onbremind="yes">${ICON.bell} Turn on reminders</button><button class="btn ghost wide" data-onbremind="no">Not now</button></div>`;
+        <div class="card"><div class="setting"><span>Remind Me at<small>You can change or turn this off in Me.</small></span><input type="time" value="${esc(onb.time)}" data-onbtime aria-label="Reminder Time"></div></div>
+        <div class="onb-foot"><button class="btn wide" data-onbremind="yes">${ICON.bell} Turn On Reminders</button><button class="btn ghost wide" data-onbremind="no">Not Now</button></div>`;
     } else {
       body = `${dots}<h1>Your privacy, simply.</h1><p class="lead">No ads and no tracking. Your progress stays on this device unless you choose to create an account to sync it. The microphone is only used when you tap it in a speaking exercise.</p>
-        <div class="onb-foot"><button class="btn wide" data-onbdone>Agree & start learning</button>
+        <div class="onb-foot"><button class="btn wide" data-onbdone>Agree & Start Learning</button>
         <p class="consent">By continuing you agree to the <a href="#legal-terms" data-peek="terms">Terms of Use</a> and confirm you've read the <a href="#legal-privacy" data-peek="privacy">Privacy Policy</a>.</p></div>`;
     }
     $app.innerHTML = `<div class="onb"><div class="onb-art">${ART.hero(ART.timeOfDay())}${ART.cat(s === 0 ? 'happy' : s === steps - 1 ? 'cheer' : 'curious')}</div><div class="onb-body">${body}</div></div>`;
@@ -632,7 +632,7 @@
     session.sel = { build: [], type: '', compose: '', match: { left: null, right: null, done: [], wrong: [] }, speak: { status: 'idle', heard: [], score: 0, tries: 0, self: !speech.canListen() } }[ex.kind] ?? null;
   }
   function quit() {
-    confirmBox({ title: 'Leave this session?', body: 'Your answers so far in this session won\'t be saved.', ok: 'Leave', cancel: 'Keep going', danger: true, run: () => { speech.stop(); session = null; render(); } });
+    confirmBox({ title: 'Leave this session?', body: 'Your answers so far in this session won\'t be saved.', ok: 'Leave', cancel: 'Keep Going', danger: true, run: () => { speech.stop(); session = null; render(); } });
   }
 
   // ---------------------------------------------------------------- exercise rendering
@@ -659,14 +659,14 @@
   function rerenderStage() { $app.querySelector('#stage').innerHTML = body(cur()); }
   function rerenderBar(cls = '') { const bar = $app.querySelector('#bar'); bar.className = 'actionbar ' + cls; bar.innerHTML = foot(cur()); }
 
-  const speakBtns = (item, size = '') => `<div class="speak-row"><button class="speak ${size}" data-say="${esc(item.id)}" aria-label="Play audio">${ICON.speaker}</button>${size === 'huge' || size === 'big' ? `<button class="speak small" data-say-slow="${esc(item.id)}" aria-label="Play slowly">${ICON.slow}</button>` : ''}</div>`;
+  const speakBtns = (item, size = '') => `<div class="speak-row"><button class="speak ${size}" data-say="${esc(item.id)}" aria-label="Play Audio">${ICON.speaker}</button>${size === 'huge' || size === 'big' ? `<button class="speak small" data-say-slow="${esc(item.id)}" aria-label="Play Slowly">${ICON.slow}</button>` : ''}</div>`;
 
   function body(ex) {
     const it = ex.item;
     switch (ex.kind) {
       case 'grammar': {
         const g = ex.grammar;
-        return `<div class="grammar-card"><header class="seigaiha" style="--c:${session.color}"><small>Grammar note</small><h2>${esc(g.title)}</h2></header><div class="body"><p>${esc(g.body)}</p>${g.examples.map(([j, e]) => `<div class="ex"><button class="speak small" data-say-text="${esc(j)}" aria-label="Play">${ICON.speaker}</button><div><span lang="ja">${esc(j)}</span><div class="muted">${esc(e)}</div></div></div>`).join('')}</div></div>`;
+        return `<div class="grammar-card"><header class="seigaiha" style="--c:${session.color}"><small>Grammar Note</small><h2>${esc(g.title)}</h2></header><div class="body"><p>${esc(g.body)}</p>${g.examples.map(([j, e]) => `<div class="ex"><button class="speak small" data-say-text="${esc(j)}" aria-label="Play">${ICON.speaker}</button><div><span lang="ja">${esc(j)}</span><div class="muted">${esc(e)}</div></div></div>`).join('')}</div></div>`;
       }
       case 'intro': {
         const note = it.note || (it.type === 'kana' ? `Sounds like “${it.romaji}”.` : '');
@@ -683,11 +683,11 @@
         const reading = ex.mode === 'reading';
         return `<div class="prompt">${reading ? `How do you read this ${kindWord(it)}?` : `Type <q>${esc(stop(it.en, ''))}</q> in Japanese.`}</div>
           ${reading ? `<div class="focus ${it.type === 'kana' ? 'kana' : ''}">${jp(it, { romaji: false, furigana: false })}</div>` : ''}
-          <div class="type-box"><input id="typed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Type in romaji or kana." aria-label="Your answer" value="${esc(session.sel)}" ${session.answered ? 'disabled' : ''}>
+          <div class="type-box"><input id="typed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Type in romaji or kana." aria-label="Your Answer" value="${esc(session.sel)}" ${session.answered ? 'disabled' : ''}>
           <div class="preview" id="preview" lang="ja" aria-live="polite">${esc(K.typedToKana(session.sel))}</div></div>`;
       }
       case 'compose': return `<div class="prompt">Type this sentence in Japanese.</div><div class="focus"><div class="en">${esc(it.en)}</div>${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}</div>
-          <div class="type-box"><input id="typed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Type in romaji or kana, e.g. watashi wa…" aria-label="Your sentence" value="${esc(session.sel)}" ${session.answered ? 'disabled' : ''}>
+          <div class="type-box"><input id="typed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Type in romaji or kana, e.g. watashi wa…" aria-label="Your Sentence" value="${esc(session.sel)}" ${session.answered ? 'disabled' : ''}>
           <div class="preview" id="preview" lang="ja" aria-live="polite">${esc(K.typedToKana(session.sel))}</div></div>`;
       case 'build': return buildBody(ex);
       case 'story': return storyBody(ex);
@@ -743,7 +743,7 @@
       : ex.mode === 'jp' ? `<div class="focus"><div class="en">${esc(it.en)}</div></div>` : `<div class="focus">${speakBtns(it, 'huge')}</div>`;
     const chosen = session.sel.map((ti) => `<button class="tok" data-unpick="${ti}" ${session.answered ? 'disabled' : ''}>${tileFace(ex, ex.tiles[ti])}</button>`).join('');
     const bank = ex.tiles.map((t, ti) => `<button class="tok ${session.sel.includes(ti) ? 'used' : ''}" data-pick="${ti}" ${session.answered ? 'disabled' : ''}>${tileFace(ex, t)}</button>`).join('');
-    return `<div class="prompt">${prompt}</div>${focus}<div class="answer-area" aria-label="Your answer">${chosen}</div><div class="bank">${bank}</div>`;
+    return `<div class="prompt">${prompt}</div>${focus}<div class="answer-area" aria-label="Your Answer">${chosen}</div><div class="bank">${bank}</div>`;
   }
 
   let showTr = false;
@@ -752,7 +752,7 @@
     const lines = l.lines.map((id) => items[id]);
     const dialogue = lines.some((s) => s.speaker);
     return `<div class="story ${showTr ? 'show-tr' : ''}" style="--c:${session.color}"><div class="row" style="justify-content:space-between"><h2>${esc(l.title)}</h2>
-        <div class="row">${audioOn() ? `<button class="btn small" data-act="playall">${ICON.speaker} Play all</button>` : ''}<button class="btn small ghost" data-act="tr">${showTr ? 'Hide' : 'Show'} English</button></div></div>
+        <div class="row">${audioOn() ? `<button class="btn small" data-act="playall">${ICON.speaker} Play All</button>` : ''}<button class="btn small ghost" data-act="tr">${showTr ? 'Hide' : 'Show'} English</button></div></div>
       <p class="muted" style="font-size:14px">Tap a line to hear it. Read it through, then answer the questions.</p>
       ${lines.map((s) => `<div class="sline ${s.speaker || 'A'}">${dialogue ? `<span class="who">${esc(s.speaker || '')}</span>` : ''}<button class="bubble" data-say="${esc(s.id)}">${jp(s, { punct: true })}<span class="tr">${esc(s.en)}</span></button></div>`).join('')}
     </div>`;
@@ -764,10 +764,10 @@
     let zone;
     if (sp.self) {
       zone = `<div class="mic-zone"><p class="muted" style="text-align:center">Listen, then say it aloud${typeof MediaRecorder !== 'undefined' ? '. Record yourself to compare' : ''}.</p>
-        <div class="row" style="justify-content:center">${audioOn() ? `<button class="btn ghost small" data-say="${esc(it.id)}">${ICON.speaker} Listen</button>` : ''}${typeof MediaRecorder !== 'undefined' && navigator.mediaDevices ? `<button class="btn ghost small" data-act="record">${session.extra?.rec ? '■ Stop' : ICON.mic + ' Record me'}</button>${session.extra?.url ? '<button class="btn ghost small" data-act="playme">▶ Play me</button>' : ''}` : ''}</div></div>`;
+        <div class="row" style="justify-content:center">${audioOn() ? `<button class="btn ghost small" data-say="${esc(it.id)}">${ICON.speaker} Listen</button>` : ''}${typeof MediaRecorder !== 'undefined' && navigator.mediaDevices ? `<button class="btn ghost small" data-act="record">${session.extra?.rec ? '■ Stop' : ICON.mic + ' Record me'}</button>${session.extra?.url ? '<button class="btn ghost small" data-act="playme">▶ Play Me</button>' : ''}` : ''}</div></div>`;
     } else {
       const meter = sp.status === 'done' ? `<div class="meter"><i style="width:${Math.round(sp.score * 100)}%"></i></div><div class="heard">${sp.heard.length ? `We heard: <span lang="ja">${esc(sp.heard[0])}</span>` : 'We didn\'t catch that.'}</div>` : '';
-      zone = `<div class="mic-zone"><button class="mic ${sp.status === 'listening' ? 'listening' : ''}" data-act="mic" aria-label="${sp.status === 'listening' ? 'Listening' : 'Tap and speak'}" ${session.answered ? 'disabled' : ''}>${ICON.mic}</button>
+      zone = `<div class="mic-zone"><button class="mic ${sp.status === 'listening' ? 'listening' : ''}" data-act="mic" aria-label="${sp.status === 'listening' ? 'Listening' : 'Tap and Speak'}" ${session.answered ? 'disabled' : ''}>${ICON.mic}</button>
         <div class="muted" style="font-weight:800">${sp.status === 'listening' ? 'Listening… speak now.' : sp.status === 'done' && !session.answered ? 'Close! Tap to try again.' : session.answered ? '' : 'Tap the microphone and speak.'}</div>${meter}</div>`;
     }
     return `<div class="prompt">Say this aloud.</div><div class="focus">${jp(it)}<div class="en">${esc(it.en)}</div>${audioOn() ? speakBtns(it, 'big') : ''}</div>${zone}`;
@@ -779,7 +779,7 @@
       ? (it.type === 'kana' ? `Trace <q>${esc(it.jp)}</q> (${esc(it.romaji)}).` : `Trace <q>${esc(ex.text)}</q> (${esc(stop(it.en, ''))}).`)
       : (it.type === 'kana' ? `Write the ${it.script} for <q>${esc(it.romaji)}</q>.` : it.type === 'kanji' ? `Write the kanji for <q>${esc(it.en)}</q> <span lang="ja">(${esc(it.reading)})</span>.` : `Write <q>${esc(stop(it.en, ''))}</q> <span lang="ja">(${esc(it.reading)})</span>.`);
     return `<div class="prompt">${prompt}</div><div class="write-wrap"><div id="padhost"></div>
-      <div class="pad-tools"><button class="btn small ghost" data-pad="demo">${ICON.replay} Stroke order</button><button class="btn small ghost" data-pad="hint">${ICON.hint} Hint</button><button class="btn small ghost" data-pad="restart">Clear</button></div></div>`;
+      <div class="pad-tools"><button class="btn small ghost" data-pad="demo">${ICON.replay} Stroke Order</button><button class="btn small ghost" data-pad="hint">${ICON.hint} Hint</button><button class="btn small ghost" data-pad="restart">Clear</button></div></div>`;
   }
   let pad = null;
   function mountWrite(ex) {
@@ -810,12 +810,12 @@
 
   function foot(ex) {
     if (!session.answered) {
-      if (ex.kind === 'intro' || ex.kind === 'grammar') return `<div class="inner"><button class="btn" data-act="next">${ex.kind === 'grammar' ? 'Got it' : 'Continue'}</button></div>`;
-      if (ex.kind === 'story') return `<div class="inner"><button class="btn" data-act="next">I've read it</button></div>`;
+      if (ex.kind === 'intro' || ex.kind === 'grammar') return `<div class="inner"><button class="btn" data-act="next">${ex.kind === 'grammar' ? 'Got It' : 'Continue'}</button></div>`;
+      if (ex.kind === 'story') return `<div class="inner"><button class="btn" data-act="next">I've Read It</button></div>`;
       if (ex.kind === 'match') return `<div class="inner"><span class="muted" style="flex:1;font-weight:700">Pick one from each side.</span><button class="btn ghost small" data-act="skip-ex">Skip</button></div>`;
-      if (ex.kind === 'speak') return `<div class="inner">${session.sel.self ? '<button class="btn ghost" data-act="skip-ex">Skip</button><button class="btn" data-act="said">I said it</button>' : `<button class="btn ghost" data-act="skip-ex">Skip speaking for now</button>${session.sel.tries >= 2 ? '<button class="btn" data-act="said">Continue</button>' : ''}`}</div>`;
-      if (ex.kind === 'write') return `<div class="inner"><button class="btn ghost" data-act="skip-ex">Skip this one</button></div>`;
-      return `<div class="inner">${ex.kind === 'type' || ex.kind === 'compose' ? '<button class="btn ghost" data-act="dunno">I don\'t know</button>' : ''}<button class="btn" data-act="check" ${canCheck(ex) ? '' : 'disabled'}>Check</button></div>`;
+      if (ex.kind === 'speak') return `<div class="inner">${session.sel.self ? '<button class="btn ghost" data-act="skip-ex">Skip</button><button class="btn" data-act="said">I Said It</button>' : `<button class="btn ghost" data-act="skip-ex">Skip Speaking for Now</button>${session.sel.tries >= 2 ? '<button class="btn" data-act="said">Continue</button>' : ''}`}</div>`;
+      if (ex.kind === 'write') return `<div class="inner"><button class="btn ghost" data-act="skip-ex">Skip This One</button></div>`;
+      return `<div class="inner">${ex.kind === 'type' || ex.kind === 'compose' ? '<button class="btn ghost" data-act="dunno">I Don\'t Know</button>' : ''}<button class="btn" data-act="check" ${canCheck(ex) ? '' : 'disabled'}>Check</button></div>`;
     }
     const ok = session.result;
     const praise = ['Right on schedule!', 'Spot on!', 'すごい！', 'All aboard!', 'いいね！', 'Clean run!', 'よし！'];
@@ -829,7 +829,7 @@
     else if (it.type === 'kana') ans = `<span class="jp" lang="ja">${esc(it.jp)}</span><span class="rom">${esc(it.romaji)}</span>`;
     else ans = `<span class="jp" lang="ja">${ruby(it.jp, it.reading, true)}</span><span class="rom">${esc(it.romaji)}</span> = ${esc(it.en)}`;
     const note = !ok && it && it.note ? `<div class="note" style="margin:4px 0 0">${esc(it.note)}</div>` : '';
-    return `<div class="inner"><div class="fb"><span class="hanko" aria-hidden="true">${ok ? '◯' : '✕'}</span><div><h3>${ok ? praise[Math.floor(Math.random() * praise.length)] : ex.kind === 'speak' || ex.kind === 'write' ? 'Keep going' : 'Not quite'}</h3><div class="ans">${ok || ex.kind === 'speak' || ex.kind === 'write' || ex.kind === 'match' ? '' : 'Answer: '}${ans}</div>${note}</div></div>
+    return `<div class="inner"><div class="fb"><span class="hanko" aria-hidden="true">${ok ? '◯' : '✕'}</span><div><h3>${ok ? praise[Math.floor(Math.random() * praise.length)] : ex.kind === 'speak' || ex.kind === 'write' ? 'Keep Going' : 'Not Quite'}</h3><div class="ans">${ok || ex.kind === 'speak' || ex.kind === 'write' || ex.kind === 'match' ? '' : 'Answer: '}${ans}</div>${note}</div></div>
       <button class="btn ${ok ? 'ok' : 'bad'}" data-act="next">Continue</button></div>`;
   }
 
@@ -995,10 +995,10 @@
       s.first.forEach((ok, id) => SRS.grade(state.srs, id, ok, now));
       xp = Math.max(1, right);
       title = 'Review complete!';
-      headline = `<div><b>Review</b><span class="sub">${total} items refreshed</span></div>`;
+      headline = `<div><b>Review</b><span class="sub">${total} Items Refreshed</span></div>`;
     } else if ((s.kind === 'speak' || s.kind === 'write') && s.first.size === 0) {
-      title = 'Saved for later';
-      sub = 'You skipped everything, so this practice is still waiting for you under "Saved for later".';
+      title = 'Saved for Later';
+      sub = 'You skipped everything, so this practice is still waiting for you under "Saved for Later".';
       headline = `<div class="route">${roundel(s.lesson)}<div><b>${esc(s.lesson.title)}</b><span class="sub">${esc(s.lesson.line.name)}</span></div></div>`;
     } else if (s.kind === 'speak' || s.kind === 'write') {
       const l = s.lesson;
@@ -1022,11 +1022,11 @@
         });
         xp = 20; title = 'Test passed!'; sub = `${line.name} is complete. On to the next line!`;
       } else {
-        xp = 3; title = 'Not this time'; sub = `You got ${right} of ${total}. Ride the ${line.name} from the start; you'll fly through it.`;
+        xp = 3; title = 'Not This Time'; sub = `You got ${right} of ${total}. Ride the ${line.name} from the start; you'll fly through it.`;
       }
       state.placementQueue = pass ? state.placementQueue.filter((id) => id !== line.id) : [];
-      headline = `<div class="route"><span class="emblem seigaiha" style="--c:${line.color}"><span>${esc(line.motif)}</span></span><div><b>${esc(line.name)} test</b><span class="sub">${right}/${total} correct · pass mark 80%</span></div></div>`;
-      if (pass && state.placementQueue.length) nextBtn = `<button class="btn" data-testout="${state.placementQueue[0]}">Next test: ${esc(lineById(state.placementQueue[0]).name)}</button>`;
+      headline = `<div class="route"><span class="emblem seigaiha" style="--c:${line.color}"><span>${esc(line.motif)}</span></span><div><b>${esc(line.name)} Test</b><span class="sub">${right}/${total} Correct · Pass Mark 80%</span></div></div>`;
+      if (pass && state.placementQueue.length) nextBtn = `<button class="btn" data-testout="${state.placementQueue[0]}">Next Test: ${esc(lineById(state.placementQueue[0]).name)}</button>`;
     }
     addXP(xp);
     const stamps = awardStamps();
@@ -1038,10 +1038,10 @@
       ${ART.cat(s.mistakes === 0 ? 'cheer' : 'happy')}
       <div><h1>${title}</h1><p style="margin-top:6px">${esc(sub || (s.mistakes === 0 ? 'A perfect run. Kuro the station cat approves.' : 'Anything you missed will come back in reviews until it sticks.'))}</p></div>
       ${goalHit ? '<div class="goal-hit">Today\'s journey is complete! 到着</div>' : ''}
-      ${stamps.map((st) => `<div class="new-stamp">${ART.stamp(st.glyph, st.sub, '#ffd166', true)}<span>New stamp: ${esc(st.label)}</span></div>`).join('')}
+      ${stamps.map((st) => `<div class="new-stamp">${ART.stamp(st.glyph, st.sub, '#ffd166', true)}<span>New Stamp: ${esc(st.label)}</span></div>`).join('')}
       <div class="kippu"><header>${headline}<span class="kippu-side"><span class="sub" lang="ja">${{ read: 'とうちゃく', review: 'ふくしゅう', speak: 'はなす', write: 'かく', testout: 'しけん' }[s.kind]}</span><span class="punch">${dayKey().slice(5).replace('-', '/')}</span></span></header>
-        <div class="cells"><div><b>+${xp}</b><span>km</span></div><div><b>${acc}%</b><span>${s.kind === 'speak' ? 'spoken' : 'accuracy'}</span></div><div><b>${Math.floor(secs / 60)}:${pad2(secs % 60)}</b><span>time</span></div></div></div>
-      <div class="row" style="justify-content:center">${nextBtn}<button class="btn ${nextBtn ? 'ghost' : ''}" data-act="home">Back to the map</button></div>
+        <div class="cells"><div><b>+${xp}</b><span>km</span></div><div><b>${acc}%</b><span>${s.kind === 'speak' ? 'Spoken' : 'Accuracy'}</span></div><div><b>${Math.floor(secs / 60)}:${pad2(secs % 60)}</b><span>Time</span></div></div></div>
+      <div class="row" style="justify-content:center">${nextBtn}<button class="btn ${nextBtn ? 'ghost' : ''}" data-act="home">Back to the Map</button></div>
     </div>`;
     ART.petals($app.querySelector('.done-screen canvas'), s.mistakes === 0 || stamps.length ? 3200 : 1800);
     $app.querySelector('.done-screen .btn')?.focus({ preventScroll: true });
@@ -1135,9 +1135,9 @@
       case 'reset': return confirmBox({
         title: 'Delete all your data?',
         body: NN.account.signedIn()
-          ? 'This erases your progress, streak, review schedule and settings from this device and logs you out here. Your account and its synced copy stay on the server; delete those in Account → Delete my account.'
+          ? 'This erases your progress, streak, review schedule and settings from this device and logs you out here. Your account and its synced copy stay on the server; delete those in Account → Delete My Account.'
           : 'This permanently erases your progress, streak, review schedule and settings from this device.',
-        ok: 'Delete everything', danger: true,
+        ok: 'Delete Everything', danger: true,
         run: async () => {
           if (NN.account.signedIn()) { try { await NN.api.call('POST', '/v1/auth/logout', {}); } catch (e) { /* offline: forget the token anyway */ } NN.api.store(null); }
           wipeLocal(); go('home'); toast('All data deleted from this device.');

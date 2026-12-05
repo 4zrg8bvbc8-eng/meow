@@ -47,11 +47,11 @@
   // ---------------------------------------------------------------- passwords
   const PASSWORD = { min: 10, max: 128, minScore: 2 };
   const LEVELS = [
-    { label: 'Very weak', color: '#d23b33' },
+    { label: 'Very Weak', color: '#d23b33' },
     { label: 'Weak', color: '#ef8a3c' },
     { label: 'Medium', color: '#d8a41c' },
     { label: 'Strong', color: '#4c9a2a' },
-    { label: 'Very strong', color: '#1f8a58' },
+    { label: 'Very Strong', color: '#1f8a58' },
   ];
 
   /** Passwords are compared exactly as typed, after the same Unicode normalisation on every device. */

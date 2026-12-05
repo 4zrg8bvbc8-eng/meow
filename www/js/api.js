@@ -77,7 +77,7 @@
   /** Short device label so you can recognise your sessions in a data export. */
   function deviceLabel() {
     const p = PF.platform();
-    if (p === 'android') return 'Android app';
+    if (p === 'android') return 'Android App';
     if (p === 'ios') return 'iPhone/iPad app';
     const ua = navigator.userAgent;
     const browser = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';

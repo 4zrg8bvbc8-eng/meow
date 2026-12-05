@@ -6,7 +6,7 @@
   const err = form.querySelector('.form-err');
   const btn = form.querySelector('button');
   if (!base) {
-    form.innerHTML = '<p>This version of Ekigo has no online accounts, so there is nothing to delete here. Progress is stored only on your device: remove it in the app with <b>Me → Delete all my data</b>, or by uninstalling the app.</p>';
+    form.innerHTML = '<p>This version of Ekigo has no online accounts, so there is nothing to delete here. Progress is stored only on your device: remove it in the app with <b>Me → Delete All My Data</b>, or by uninstalling the app.</p>';
     return;
   }
   async function call(path, body, token) {
@@ -27,12 +27,12 @@
     if (!form.querySelector('#sure').checked) { err.textContent = 'Tick the box to confirm.'; return; }
     btn.disabled = true; btn.textContent = 'Deleting…';
     try {
-      const s = await call('/v1/auth/login', { login, password, device: 'Account deletion page' });
+      const s = await call('/v1/auth/login', { login, password, device: 'Account Deletion Page' });
       await call('/v1/me/delete', { password }, s.token);
-      document.getElementById('doc').innerHTML = '<div class="acct-head"><h1>Your account has been deleted</h1><p class="muted">Your account and its synced progress have been erased. We\'ve sent a confirmation to your email address. Sorry to see you go, and good luck with your Japanese. またね！</p></div>';
+      document.getElementById('doc').innerHTML = '<div class="acct-head"><h1>Your Account Has Been Deleted</h1><p class="muted">Your account and its synced progress have been erased. We\'ve sent a confirmation to your email address. Sorry to see you go, and good luck with your Japanese. またね！</p></div>';
     } catch (ex) {
       err.textContent = ex.message;
-      btn.disabled = false; btn.textContent = 'Delete my account permanently';
+      btn.disabled = false; btn.textContent = 'Delete My Account Permanently';
     } finally { form.password && (form.password.value = ''); }
   });
 })();

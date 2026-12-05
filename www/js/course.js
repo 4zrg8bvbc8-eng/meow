@@ -115,11 +115,26 @@
       return sentence(`st:${title}:${n}`, m.head, m.en, [], m.note, { speaker, story: true });
     });
     storyLines.forEach((s) => { items[s.id] = s; });
-    return { title, story: true, items: [], lines: storyLines.map((s) => s.id), questions };
+    return { title: titleCase(title), story: true, items: [], lines: storyLines.map((s) => s.id), questions };
   }
 
-  const L = (title, ids, extra = {}) => ({ title, items: ids, ...extra });
-  const G = (title, body, examples = []) => ({ title, body, examples });
+  // Titles use title case: small words (a, the, of, to…) stay lowercase unless they come first.
+  const MINOR = new Set('a an the and but or nor of to in on at by for as per via vs from with into'.split(' '));
+  const titleCase = (s) => {
+    let first = true;
+    return s.split(/(\s+|·|:|—|–|\/|\()/).map((w) => {
+      if (!w) return w;
+      if (/^(\s+|·|:|—|–|\/|\()$/.test(w)) { if (w.trim()) first = true; return w; }
+      const out = w.split('-').map((p) => {
+        const core = p.replace(/[,.!?…]+$/, '');
+        return /^\p{Ll}[\p{L}'’]*$/u.test(core) && (first || !MINOR.has(core)) ? p[0].toUpperCase() + p.slice(1) : p;
+      }).join('-');
+      first = false;
+      return out;
+    }).join('');
+  };
+  const L = (title, ids, extra = {}) => ({ title: titleCase(title), items: ids, ...extra });
+  const G = (title, body, examples = []) => ({ title: titleCase(title), body, examples });
 
   const course = [
     {

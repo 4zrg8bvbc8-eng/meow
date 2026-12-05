@@ -72,8 +72,8 @@
     </div>`;
   }
   const meter = (name) => `<div class="pwm" data-meter="${name}">
-      <div class="pwm-bar" role="meter" aria-label="Password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="No password yet"><i></i><i></i><i></i><i></i><span class="pwm-min" aria-hidden="true"></span></div>
-      <div class="pwm-row"><b class="pwm-label">Password strength</b><span class="pwm-req">Minimum: Medium</span></div>
+      <div class="pwm-bar" role="meter" aria-label="Password Strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="No Password Yet"><i></i><i></i><i></i><i></i><span class="pwm-min" aria-hidden="true"></span></div>
+      <div class="pwm-row"><b class="pwm-label">Password Strength</b><span class="pwm-req">Minimum: Medium</span></div>
       <ul class="pwm-tips"><li>Use ${R.PASSWORD.min} or more characters. A few unrelated words is easy to remember and hard to guess.</li></ul>
     </div>`;
   const check = (name, html) => `<div class="fld chk" data-fld="${name}"><label class="tick-row"><input type="checkbox" name="${name}" id="${fieldId(name)}"><span>${html}</span></label><small class="fe" id="${fieldId(name)}-err" aria-live="polite"></small></div>`;
@@ -98,95 +98,95 @@
 
   // ================================================================ screens
   const SCREENS = {
-    start: () => page('Your Ekigo account', 'Optional. Back up your progress and carry on from any phone or computer.', `
+    start: () => page('Your Ekigo Account', 'Optional. Back up your progress and carry on from any phone or computer.', `
       <ul class="acct-points">
         <li><b>Sync</b> stations, reviews, streak and stamps between devices.</li>
-        <li><b>Private by design</b>: your email and username are encrypted on our server and your password is stored only as a salted Argon2id hash.</li>
-        <li><b>Delete any time</b> from this screen, along with everything we hold.</li>
+        <li><b>Private by Design</b>: your email and username are encrypted on our server and your password is stored only as a salted Argon2id hash.</li>
+        <li><b>Delete Any Time</b> from this screen, along with everything we hold.</li>
       </ul>
-      <div class="acct-actions"><button class="btn wide" data-acct="go" data-to="signup">Create an account</button><button class="btn ghost wide" data-acct="go" data-to="login">I already have one</button></div>`),
+      <div class="acct-actions"><button class="btn wide" data-acct="go" data-to="signup">Create an Account</button><button class="btn ghost wide" data-acct="go" data-to="login">I Already Have One</button></div>`),
 
-    signup: () => page('Create your account', 'Takes a minute. We\'ll email you a code to confirm it\'s you.', formTag('signup', `
+    signup: () => page('Create Your Account', 'Takes a minute. We\'ll email you a code to confirm it\'s you.', formTag('signup', `
       ${field({ name: 'email', label: 'Email', type: 'email', value: form.email, auto: 'email', attrs: emailAttrs })}
       ${field({ name: 'username', label: 'Username', value: form.username, auto: 'username', attrs: usernameAttrs, hint: `${R.USERNAME.min}–${R.USERNAME.max} characters: letters, numbers, underscores and full stops. No spaces. Other learners may see it later.` })}
       ${field({ name: 'password', label: 'Password', type: 'password', auto: 'new-password', attrs: pwAttrs })}
       ${meter('password')}
-      ${field({ name: 'confirm', label: 'Confirm password', type: 'password', auto: 'new-password', attrs: pwAttrs })}
+      ${field({ name: 'confirm', label: 'Confirm Password', type: 'password', auto: 'new-password', attrs: pwAttrs })}
       ${check('ageConfirmed', `I'm ${CFG.minimumAge} or older.`)}
       ${check('acceptTerms', `I agree to the <a href="#legal-terms" data-peek="terms">Terms of Use</a> and have read the <a href="#legal-privacy" data-peek="privacy">Privacy Policy</a>.`)}
-    `, 'Create account') + `<p class="acct-alt">Already have an account? <button class="link" data-acct="go" data-to="login">Log in</button>.</p>`),
+    `, 'Create Account') + `<p class="acct-alt">Already have an account? <button class="link" data-acct="go" data-to="login">Log in</button>.</p>`),
 
-    verify: () => page('Check your email', `Enter the 6-digit code we sent to <b>${esc(form.email)}</b>. It expires in 15 minutes. Can't see it? Check your spam folder.`, formTag('verify', `
-      ${field({ name: 'code', label: 'Verification code', value: '', auto: 'one-time-code', attrs: codeAttrs })}
-    `, 'Confirm & sign in') + `<p class="acct-alt"><button class="link" data-acct="resend" data-kind="signup">Send a new code</button> · <button class="link" data-acct="go" data-to="signup">Use a different email</button></p>`),
+    verify: () => page('Check Your Email', `Enter the 6-digit code we sent to <b>${esc(form.email)}</b>. It expires in 15 minutes. Can't see it? Check your spam folder.`, formTag('verify', `
+      ${field({ name: 'code', label: 'Verification Code', value: '', auto: 'one-time-code', attrs: codeAttrs })}
+    `, 'Confirm & Sign In') + `<p class="acct-alt"><button class="link" data-acct="resend" data-kind="signup">Send a New Code</button> · <button class="link" data-acct="go" data-to="signup">Use a Different Email</button></p>`),
 
-    login: () => page('Welcome back', 'Log in to sync your progress. Progress already on this device is combined with your account.', formTag('login', `
-      ${field({ name: 'login', label: 'Email or username', value: form.login || form.email, auto: 'username', attrs: 'autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254"' })}
+    login: () => page('Welcome Back', 'Log in to sync your progress. Progress already on this device is combined with your account.', formTag('login', `
+      ${field({ name: 'login', label: 'Email or Username', value: form.login || form.email, auto: 'username', attrs: 'autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254"' })}
       ${field({ name: 'password', label: 'Password', type: 'password', auto: 'current-password', attrs: pwAttrs })}
       <p class="consent">By logging in you agree to the <a href="#legal-terms" data-peek="terms">Terms of Use</a> and confirm you've read the <a href="#legal-privacy" data-peek="privacy">Privacy Policy</a>.</p>
-    `, 'Log in') + `<p class="acct-alt"><button class="link" data-acct="go" data-to="forgot">Forgot your password?</button> · <button class="link" data-acct="go" data-to="signup">Create an account</button></p>`),
+    `, 'Log in') + `<p class="acct-alt"><button class="link" data-acct="go" data-to="forgot">Forgot your password?</button> · <button class="link" data-acct="go" data-to="signup">Create an Account</button></p>`),
 
-    forgot: () => page('Reset your password', 'Enter your account\'s email. If it has an account, we\'ll send a 6-digit code.', formTag('forgot', `
+    forgot: () => page('Reset Your Password', 'Enter your account\'s email. If it has an account, we\'ll send a 6-digit code.', formTag('forgot', `
       ${field({ name: 'email', label: 'Email', type: 'email', value: form.email, auto: 'email', attrs: emailAttrs })}
-    `, 'Send code')),
+    `, 'Send Code')),
 
-    reset: () => page('Choose a new password', `Enter the code we sent to <b>${esc(form.email)}</b>, then a new password. You'll be signed out on every other device.`, formTag('reset', `
-      ${field({ name: 'code', label: 'Code from the email', value: '', auto: 'one-time-code', attrs: codeAttrs })}
-      ${field({ name: 'password', label: 'New password', type: 'password', auto: 'new-password', attrs: pwAttrs })}
+    reset: () => page('Choose a New Password', `Enter the code we sent to <b>${esc(form.email)}</b>, then a new password. You'll be signed out on every other device.`, formTag('reset', `
+      ${field({ name: 'code', label: 'Code from the Email', value: '', auto: 'one-time-code', attrs: codeAttrs })}
+      ${field({ name: 'password', label: 'New Password', type: 'password', auto: 'new-password', attrs: pwAttrs })}
       ${meter('password')}
-      ${field({ name: 'confirm', label: 'Confirm new password', type: 'password', auto: 'new-password', attrs: pwAttrs })}
-    `, 'Save password & sign in') + `<p class="acct-alt"><button class="link" data-acct="resend" data-kind="reset">Send a new code</button></p>`),
+      ${field({ name: 'confirm', label: 'Confirm New Password', type: 'password', auto: 'new-password', attrs: pwAttrs })}
+    `, 'Save Password & Sign In') + `<p class="acct-alt"><button class="link" data-acct="resend" data-kind="reset">Send a New Code</button></p>`),
 
     manage: () => {
       const s = API.session();
       if (!s) return SCREENS.start();
       const u = s.user || {};
       const since = u.createdAt ? new Date(u.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '';
-      return page(esc(u.username || 'Your account'), `${esc(u.email || '')}${since ? ` · joined ${esc(since)}` : ''}`, `
-        <div class="card acct-sync"><div><b>Sync</b><small id="sync-status">${syncText()}</small></div><button class="btn small ghost" data-acct="sync">Sync now</button></div>
+      return page(esc(u.username || 'Your Account'), `${esc(u.email || '')}${since ? ` · joined ${esc(since)}` : ''}`, `
+        <div class="card acct-sync"><div><b>Sync</b><small id="sync-status">${syncText()}</small></div><button class="btn small ghost" data-acct="sync">Sync Now</button></div>
         <h2 class="h2">Account</h2>
         <div class="list-links">
-          <button data-acct="go" data-to="username">Change username<span class="muted">${esc(u.username || '')}</span>${H.chev}</button>
-          <button data-acct="go" data-to="email">Change email${H.chev}</button>
-          <button data-acct="go" data-to="password">Change password${H.chev}</button>
+          <button data-acct="go" data-to="username">Change Username<span class="muted">${esc(u.username || '')}</span>${H.chev}</button>
+          <button data-acct="go" data-to="email">Change Email${H.chev}</button>
+          <button data-acct="go" data-to="password">Change Password${H.chev}</button>
         </div>
-        <h2 class="h2">Your data</h2>
+        <h2 class="h2">Your Data</h2>
         <div class="list-links">
-          <button data-acct="export">Download a copy of my data${H.chev}</button>
-          <button data-acct="signout">Log out${H.chev}</button>
-          <button data-acct="signout-all">Log out on all devices${H.chev}</button>
+          <button data-acct="export">Download a Copy of My Data${H.chev}</button>
+          <button data-acct="signout">Log Out${H.chev}</button>
+          <button data-acct="signout-all">Log Out on All Devices${H.chev}</button>
         </div>
-        <div class="acct-actions"><button class="btn ghost wide danger-text" data-acct="go" data-to="delete">Delete my account</button></div>`);
+        <div class="acct-actions"><button class="btn ghost wide danger-text" data-acct="go" data-to="delete">Delete My Account</button></div>`);
     },
 
-    username: () => page('Change username', 'Letters, numbers, underscores and full stops. No spaces.', formTag('username', `
-      ${field({ name: 'username', label: 'New username', value: (API.session()?.user || {}).username, auto: 'username', attrs: usernameAttrs, hint: `${R.USERNAME.min}–${R.USERNAME.max} characters.` })}
-    `, 'Save username')),
+    username: () => page('Change Username', 'Letters, numbers, underscores and full stops. No spaces.', formTag('username', `
+      ${field({ name: 'username', label: 'New Username', value: (API.session()?.user || {}).username, auto: 'username', attrs: usernameAttrs, hint: `${R.USERNAME.min}–${R.USERNAME.max} characters.` })}
+    `, 'Save Username')),
 
-    password: () => page('Change password', 'You\'ll stay signed in here and be signed out everywhere else.', formTag('password', `
+    password: () => page('Change Password', 'You\'ll stay signed in here and be signed out everywhere else.', formTag('password', `
       <input type="text" name="user-hint" autocomplete="username" value="${esc((API.session()?.user || {}).username)}" hidden>
-      ${field({ name: 'currentPassword', label: 'Current password', type: 'password', auto: 'current-password', attrs: pwAttrs })}
-      ${field({ name: 'password', label: 'New password', type: 'password', auto: 'new-password', attrs: pwAttrs })}
+      ${field({ name: 'currentPassword', label: 'Current Password', type: 'password', auto: 'current-password', attrs: pwAttrs })}
+      ${field({ name: 'password', label: 'New Password', type: 'password', auto: 'new-password', attrs: pwAttrs })}
       ${meter('password')}
-      ${field({ name: 'confirm', label: 'Confirm new password', type: 'password', auto: 'new-password', attrs: pwAttrs })}
-    `, 'Change password') + `<p class="acct-alt"><button class="link" data-acct="go" data-to="forgot">Forgot your current password?</button></p>`),
+      ${field({ name: 'confirm', label: 'Confirm New Password', type: 'password', auto: 'new-password', attrs: pwAttrs })}
+    `, 'Change Password') + `<p class="acct-alt"><button class="link" data-acct="go" data-to="forgot">Forgot your current password?</button></p>`),
 
-    email: () => page('Change email', 'We\'ll send a code to the new address, and let your current address know.', formTag('email', `
-      ${field({ name: 'email', label: 'New email', type: 'email', value: '', auto: 'email', attrs: emailAttrs })}
-      ${field({ name: 'password', label: 'Your password', type: 'password', auto: 'current-password', attrs: pwAttrs })}
-    `, 'Send code')),
+    email: () => page('Change Email', 'We\'ll send a code to the new address, and let your current address know.', formTag('email', `
+      ${field({ name: 'email', label: 'New Email', type: 'email', value: '', auto: 'email', attrs: emailAttrs })}
+      ${field({ name: 'password', label: 'Your Password', type: 'password', auto: 'current-password', attrs: pwAttrs })}
+    `, 'Send Code')),
 
-    'email-verify': () => page('Confirm your new email', `Enter the 6-digit code we sent to <b>${esc(form.newEmail)}</b>.`, formTag('email-verify', `
-      ${field({ name: 'code', label: 'Verification code', value: '', auto: 'one-time-code', attrs: codeAttrs })}
-    `, 'Confirm new email')),
+    'email-verify': () => page('Confirm Your New Email', `Enter the 6-digit code we sent to <b>${esc(form.newEmail)}</b>.`, formTag('email-verify', `
+      ${field({ name: 'code', label: 'Verification Code', value: '', auto: 'one-time-code', attrs: codeAttrs })}
+    `, 'Confirm New Email')),
 
-    delete: () => page('Delete your account', '', `
+    delete: () => page('Delete Your Account', '', `
       <div class="card acct-warn"><p><b>This can't be undone.</b> Your account, username, email address, password hash, sign-ins and the synced copy of your progress are permanently erased from our server straight away.</p>
-      <p class="muted">Progress saved on this device stays here. To remove it too, use Me → Delete all my data afterwards.</p></div>` + formTag('delete', `
+      <p class="muted">Progress saved on this device stays here. To remove it too, use Me → Delete All My Data afterwards.</p></div>` + formTag('delete', `
       <input type="text" name="user-hint" autocomplete="username" value="${esc((API.session()?.user || {}).username)}" hidden>
-      ${field({ name: 'password', label: 'Enter your password to confirm', type: 'password', auto: 'current-password', attrs: pwAttrs })}
+      ${field({ name: 'password', label: 'Enter Your Password to Confirm', type: 'password', auto: 'current-password', attrs: pwAttrs })}
       ${check('understand', 'I understand my account will be permanently deleted.')}
-    `, 'Delete my account permanently')),
+    `, 'Delete My Account Permanently')),
   };
 
   function view() {
@@ -255,8 +255,8 @@
     m.querySelectorAll('.pwm-bar i').forEach((seg, i) => seg.classList.toggle('on', i < filled));
     const bar = m.querySelector('.pwm-bar');
     bar.setAttribute('aria-valuenow', String(pw ? s.score : 0));
-    bar.setAttribute('aria-valuetext', pw ? `${s.label}${s.ok ? '' : ', below the minimum of Medium'}` : 'No password yet');
-    m.querySelector('.pwm-label').textContent = pw ? (estimator ? s.label : 'Checking…') : 'Password strength';
+    bar.setAttribute('aria-valuetext', pw ? `${s.label}${s.ok ? '' : ', below the minimum of Medium'}` : 'No Password Yet');
+    m.querySelector('.pwm-label').textContent = pw ? (estimator ? s.label : 'Checking…') : 'Password Strength';
     m.querySelector('.pwm-label').style.color = pw && estimator ? level.color : '';
     const req = m.querySelector('.pwm-req');
     req.textContent = s.ok ? '✓ Meets the minimum' : 'Minimum: Medium';
@@ -390,7 +390,7 @@
     }
     const name = f.dataset.form;
     if (name === 'delete') {
-      return H.confirmBox({ title: 'Delete your account?', body: 'Your account and its synced progress will be erased from the server. This can\'t be undone.', ok: 'Delete forever', danger: true, run: () => submit(f, name) });
+      return H.confirmBox({ title: 'Delete your account?', body: 'Your account and its synced progress will be erased from the server. This can\'t be undone.', ok: 'Delete Forever', danger: true, run: () => submit(f, name) });
     }
     return submit(f, name);
   }
@@ -414,7 +414,7 @@
       if (!b) { clearInterval(resendTimer); return; }
       const left = Math.ceil((resendAt - Date.now()) / 1000);
       b.disabled = left > 0;
-      b.textContent = left > 0 ? `Send a new code (${left}s)` : 'Send a new code';
+      b.textContent = left > 0 ? `Send a new code (${left}s)` : 'Send a New Code';
       if (left <= 0) clearInterval(resendTimer);
     };
     paint();
@@ -435,7 +435,7 @@
     const el = H.overlay(`<div class="dialog"><h2>${all ? 'Log out on all devices?' : 'Log out?'}</h2>
       <p class="muted">Your account and its synced progress stay safe on the server. ${all ? 'Every phone and browser signed in to this account will need to log in again.' : ''}</p>
       <p class="muted">Keep this device's progress for offline use, or remove it (useful on a shared device).</p>
-      <div class="col"><button class="btn" data-x="keep">Log out, keep progress here</button><button class="btn ghost" data-x="wipe">Log out & remove progress from this device</button><button class="btn ghost" data-x="no">Cancel</button></div></div>`, { center: true });
+      <div class="col"><button class="btn" data-x="keep">Log Out, Keep Progress Here</button><button class="btn ghost" data-x="wipe">Log Out & Remove Progress from This Device</button><button class="btn ghost" data-x="no">Cancel</button></div></div>`, { center: true });
     el.addEventListener('click', async (e) => {
       const b = e.target.closest('[data-x]');
       if (!b) return;
@@ -457,9 +457,9 @@
     try {
       const r = await API.call('GET', '/v1/me/export');
       const text = JSON.stringify(r.data, null, 2);
-      const el = H.overlay(`<div class="dialog wide"><h2>Your data</h2><p class="muted">Everything our server holds about your account, decrypted for you.</p>
-        <textarea readonly class="export-box" aria-label="Your data">${esc(text)}</textarea>
-        <div class="row"><button class="btn small" data-x="copy">Copy</button>${API.deviceLabel().includes('web') ? '<button class="btn small ghost" data-x="save">Save as file</button>' : ''}<button class="btn small ghost" data-x="close">Close</button></div></div>`, { center: true });
+      const el = H.overlay(`<div class="dialog wide"><h2>Your Data</h2><p class="muted">Everything our server holds about your account, decrypted for you.</p>
+        <textarea readonly class="export-box" aria-label="Your Data">${esc(text)}</textarea>
+        <div class="row"><button class="btn small" data-x="copy">Copy</button>${API.deviceLabel().includes('web') ? '<button class="btn small ghost" data-x="save">Save as File</button>' : ''}<button class="btn small ghost" data-x="close">Close</button></div></div>`, { center: true });
       el.addEventListener('click', async (e) => {
         const b = e.target.closest('[data-x]');
         if (!b) return;
@@ -571,8 +571,8 @@
     if (!API.configured()) return '';
     if (!API.signedIn()) {
       return `<section class="section"><h2 class="h2">Account</h2><div class="card acct-promo">
-        <div class="acct-promo-text"><b>Keep your journey safe</b><p class="muted">Create a free account to back up your progress and continue on any device. Optional: Ekigo works fully without one.</p></div>
-        <div class="row"><button class="btn small" data-acct="go" data-to="signup">Create account</button><button class="btn small ghost" data-acct="go" data-to="login">Log in</button></div></div></section>`;
+        <div class="acct-promo-text"><b>Keep Your Journey Safe</b><p class="muted">Create a free account to back up your progress and continue on any device. Optional: Ekigo works fully without one.</p></div>
+        <div class="row"><button class="btn small" data-acct="go" data-to="signup">Create Account</button><button class="btn small ghost" data-acct="go" data-to="login">Log in</button></div></div></section>`;
     }
     const u = API.session().user || {};
     return `<section class="section"><h2 class="h2">Account</h2><div class="card acct-me">
@@ -600,7 +600,7 @@
       input.type = show ? 'text' : 'password';
       b.textContent = show ? 'Hide' : 'Show';
       b.setAttribute('aria-pressed', String(show));
-      b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      b.setAttribute('aria-label', show ? 'Hide Password' : 'Show Password');
       return;
     }
     if (a === 'resend') return resend(b.dataset.kind);
