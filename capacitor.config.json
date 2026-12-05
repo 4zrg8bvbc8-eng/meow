@@ -1,0 +1,29 @@
+{
+  "appId": "app.nekonihongo.learn",
+  "appName": "Neko Nihongo",
+  "webDir": "www",
+  "backgroundColor": "#141c3f",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#141c3f"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": false,
+      "backgroundColor": "#141c3f",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false,
+      "splashFullScreen": true,
+      "splashImmersive": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_neko",
+      "iconColor": "#e0563b"
+    }
+  }
+}

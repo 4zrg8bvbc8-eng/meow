@@ -1,0 +1,7 @@
+tools/.kanjivg-cache/
+node_modules/
+.DS_Store
+tools/fonts-src/*.ttf
+*.jks
+*.keystore
+keystore.properties

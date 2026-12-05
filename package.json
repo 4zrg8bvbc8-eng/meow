@@ -1,0 +1,35 @@
+{
+  "name": "neko-nihongo",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Learn to read, speak and write Japanese one station at a time.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "test": "node tests/run-tests.js",
+    "build:strokes": "node tools/build-strokes.js",
+    "build:fonts": "python3 tools/build-fonts.py",
+    "build:assets": "node tools/render-assets.js && npx capacitor-assets generate --iconBackgroundColor '#141c3f' --iconBackgroundColorDark '#141c3f' --splashBackgroundColor '#141c3f' --splashBackgroundColorDark '#0d1230' && python3 tools/shrink-splash.py",
+    "sync": "npx cap sync",
+    "android": "npx cap sync android && npx cap open android",
+    "ios": "npx cap sync ios && npx cap open ios",
+    "serve": "python3 -m http.server 8080 --directory www"
+  },
+  "dependencies": {
+    "@capacitor-community/speech-recognition": "^8.0.0",
+    "@capacitor-community/text-to-speech": "^8.0.2",
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.1.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/preferences": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.0"
+  }
+}

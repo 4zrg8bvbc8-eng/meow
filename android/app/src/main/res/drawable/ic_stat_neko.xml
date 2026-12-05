@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon for the daily reminder: a white cat-head silhouette. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,30 L14,9 L28,21 Q32,19.5 36,21 L50,9 L52,30 Q54,34 54,38 A22,19 0 0 1 10,38 Q10,34 12,30 Z" />
+</vector>

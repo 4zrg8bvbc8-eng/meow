@@ -1,60 +1,111 @@
 # Neko Nihongo ねこにほんご
 
-A small, original Japanese-learning web app. Units are drawn as **train lines** and lessons as numbered **stations**. Kuro, the station-master cat, rides along with you.
+An original Japanese course that teaches you to **read, speak and write**. It runs as a phone app on Android and iPhone, and on the web. Units are drawn as **train lines** and lessons as **stations**. Kuro, the station-master cat, rides along with you.
 
-## What's inside
+> Publishing it to Google Play or the App Store? Start with **[PUBLISHING.md](PUBLISHING.md)**.
+
+## The course
+
+There are 19 lines, 107 stations and about 625 kana, kanji, words and sentences. Together they cover roughly **JLPT N5** (beginner to elementary): enough to read both kana scripts and 80 kanji, introduce yourself, shop, order food, ask for directions, talk about your day, plans and wishes, make requests, and text a friend casually.
 
 | Line | Content |
 | --- | --- |
-| H · Hiragana | All 46 basic hiragana, dakuten (が, ば …), handakuten (ぱ …) and combos (きゃ …) |
-| G · Greetings | こんにちは, ありがとう, すみません … plus short phrases |
-| K · Katakana | All katakana, voiced forms, and common loanwords (コーヒー, タクシー …) |
-| S · Self-intro | 私, 学生, 日本人 … and sentences like 私は学生です |
-| N · Numbers | 1–10, 100, 1000, yen, and asking prices |
-| F · Food | Drinks, dishes, ordering (水をください) and saying what you like |
-| T · Town | Places, when/where words, and going places (駅はどこですか) |
-| C · Kanji | First kanji: nature, body parts and positions |
+| Hiragana · Katakana | All characters, voiced forms, combos, small っ and long vowels, loanwords |
+| Greetings · Self-intro | Set phrases, jobs, nationality, "Meet Yuki" story |
+| Numbers · Time | Counting, prices, clock times, days and dates |
+| Food · Town · Where is it | Ordering, shopping, directions, location words, two stories |
+| Kanji | 80 kanji in 11 lessons, each with a key word and readings |
+| Adjectives · Verbs · Family | い/な adjectives, ます verbs in past and negative, family words |
+| Wishes · Requests · Health | 〜たい, invitations, the て-form, 〜てください, at the doctor |
+| Seasons · Journey · Friends | Weather, travel, casual speech; "A trip to Kyoto", "Texting a friend" |
 
-50 lessons and about 280 kana, words and sentences in total.
+Each station has three skills:
 
-**Exercise types:** new-item cards, multiple choice (reading, recall, listening), matching pairs, typing (romaji or kana, with a live kana preview and lenient spelling: `shi`/`si`, `kōhī`/`koohii` all work), and building sentences from word tiles in both directions.
+- **読 Read** (the core): new-item cards, grammar notes, multiple choice, listening, matching, typing (romaji or kana, with lenient spelling), sentence building, and short illustrated stories with comprehension questions.
+- **話 Speak** (optional): say each phrase and get a pronunciation match from the device's speech recogniser. Where recognition isn't available, you can record yourself and compare.
+- **書 Write** (optional): trace, then write from memory, every kana and kanji with stroke-order checking. Sentence stations practise writing full sentences.
 
-**Review:** every item you meet goes into a Leitner-box spaced-repetition system (1 day → 3 days → 1 week → 2 weeks → 5 weeks → 3 months). Mistakes send an item back to box 1. The Review tab shows what's due.
+**Skip anything.** Speaking and writing can be switched off entirely, or skipped per station. Skipped work waits under **Saved for later** on the home screen and in Practice. You can skip whole stations too, or **test out** of a line you already know.
 
-**Also:** day streak, daily XP goal, 7-day chart, kana chart coloured by how well you know each character, furigana and romaji toggles, keyboard shortcuts (1–4 to choose, Enter to check / continue, Esc to leave), copy/paste backup of your progress, dark mode, and offline install as a PWA.
+**Remembering:** every item goes into a Leitner-box review system (1 day → 3 days → 1 week → 2 weeks → 5 weeks → 3 months). Mistakes send an item back to the start.
 
-Audio uses your device's built-in Japanese text-to-speech voice. If none is installed, listening exercises are skipped automatically (the Me tab explains how to add one).
+**Also included:**
+
+- day streak, daily goal and weekly chart
+- a stamp book of station stamps
+- a grammar handbook and a stories library
+- kana and kanji charts with tap-to-trace
+- furigana and romaji toggles
+- daily reminder notifications (in the phone app)
+- dark mode
+- backup and restore
+- full offline use
+
+## Project layout
+
+```
+www/                  The app itself (plain HTML/CSS/JS, no build step)
+  js/course.js        All course content (lines, lessons, words, sentences, stories, grammar)
+  js/exercises.js     Exercise generators and answer checking
+  js/app.js           Screens, progress, sessions
+  js/writing.js       Handwriting pad and stroke judging
+  js/speech.js        Text-to-speech and speech recognition (native plugins or Web Speech)
+  js/platform.js      Phone features: storage, haptics, notifications, status bar
+  js/legal.js         Privacy Policy, Terms, storage notice, credits
+  js/config.js        ← your publisher details (fill in before publishing)
+  data/strokes.js     Stroke-order data (generated from KanjiVG)
+  fonts/              Subset Zen Maru Gothic and Klee One (bundled, so no font requests)
+  privacy.html, terms.html   Standalone legal pages for store listings
+android/, ios/        Native projects (Capacitor)
+assets/               Icon and splash sources
+tools/                Scripts that regenerate strokes, fonts, icons
+tests/                Unit tests
+```
 
 ## Run it
 
-No build step and no dependencies.
+**In a browser:** open `www/index.html`, or run `npm run serve` and visit http://localhost:8080. Serving it over http also enables offline install.
 
-- Open `index.html` directly in a browser, **or**
-- serve the folder (`python3 -m http.server`) and open http://localhost:8000 — this also enables offline install ("Add to Home Screen").
-- To host it, any static host works (GitHub Pages, Netlify, Cloudflare Pages …).
+**On your phone:** see [PUBLISHING.md](PUBLISHING.md). In short:
 
-Progress is saved in the browser's `localStorage` on that device.
+- **Android:** every push to GitHub builds an installable APK in the Actions tab. To build it yourself, run `npm install`, then `npm run android` to open it in Android Studio.
+- **iPhone:** needs a Mac with Xcode. Run `npm install`, then `npm run ios`.
 
-## Tests
+The Capacitor CLI needs Node.js 24 or newer.
+
+## Develop
 
 ```sh
-node tests/run-tests.js
+npm install
+npm test                 # course integrity, exercises, kana, SRS, speech scoring, legal pages
+npm run sync             # copy www/ into the native projects after any change
 ```
 
-Checks the kana/romaji converters, the course data, that every generated exercise is answerable, and the spaced-repetition maths.
+Regenerating the derived files is only needed when the content changes:
 
-## Adding content
+- `npm run build:strokes` refetches stroke data for every kana and kanji used in the course.
+- `npm run build:fonts` re-subsets the fonts to the characters in use. First download the TTFs into `tools/fonts-src/`: ZenMaruGothic-Medium, -Bold and -Black, and KleeOne-SemiBold, from Google Fonts.
+- `npm run build:assets` re-renders the icon and splash and regenerates every native size.
 
-Everything lives in `js/course.js`. Words are written `'漢字|かんじ'` (surface|reading); sentences are space-separated tokens in the same format:
+Content is written in a compact format in `js/course.js`:
 
 ```js
-L('Ordering', sentences([
-  ['水|みず を ください', 'Water please', ['Please give me water']],
-])),
+L('At the café', S(`
+  コーヒー を ください = Coffee, please ; Please give me coffee
+  水|みず を ください = Water, please
+`), { grammar: G('〜をください', 'Use を ください to ask for something.', [['水をください。', 'Water, please.']]) })
 ```
 
-Romaji, furigana, distractors and exercises are all generated from that.
+Romaji, furigana, distractors and all exercises are generated from that.
 
 ## Originality
 
-This is an independent project, not affiliated with or modelled on the assets of any commercial app. Its name, cat mascot, railway theme, artwork, colours and course text are original. It uses only long-established, generic learning techniques: flashcards, multiple choice, matching, word-tile translation and Leitner-box spaced repetition (published in 1972). If you plan to publish it commercially, have a lawyer review it. This note isn't legal advice.
+This is an independent project, not affiliated with or modelled on the assets of any commercial app. Its name, mascot, railway theme, artwork, colours and course text are original. It uses only long-established, generic teaching techniques: flashcards, multiple choice, matching, tracing, word-tile translation and Leitner-box spaced repetition (1972).
+
+Third-party material is credited in the app under **Me → Credits**:
+
+- KanjiVG stroke data (CC BY-SA 3.0)
+- the fonts (SIL OFL 1.1)
+- Capacitor (MIT)
+
+This note isn't legal advice.

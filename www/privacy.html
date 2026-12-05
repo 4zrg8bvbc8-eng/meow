@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy · Neko Nihongo</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- Standalone copy of the in-app text, for app-store listings. Edit js/legal.js and js/config.js, not this file. -->
+<main class="legal" id="doc"></main>
+<script src="js/config.js"></script>
+<script src="js/legal.js"></script>
+<script>
+  const links = { '#legal-privacy': 'privacy.html', '#legal-storage': 'privacy.html#storage', '#legal-terms': 'terms.html', '#legal-credits': 'terms.html#credits' };
+  const html = NN.legal.privacy() + '<hr id="storage" style="margin:40px 0;border:0;border-top:1px solid var(--line)">' + NN.legal.storage()
+    + '<p class="meta" style="margin-top:40px"><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a> · <a href="index.html">Open the app</a></p>';
+  document.getElementById('doc').innerHTML = html.replace(/href="(#legal-[a-z]+)"/g, (m, h) => 'href="' + (links[h] || h) + '"');
+  document.title = 'Privacy Policy · ' + (NN.config.appName || 'Neko Nihongo');
+</script>
+</body>
+</html>

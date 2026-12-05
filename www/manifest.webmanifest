@@ -1,0 +1,19 @@
+{
+  "name": "Neko Nihongo – Learn Japanese",
+  "short_name": "Neko Nihongo",
+  "description": "Learn to read, speak and write Japanese one station at a time.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#141c3f",
+  "theme_color": "#141c3f",
+  "lang": "en",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
