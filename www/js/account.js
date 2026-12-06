@@ -268,7 +268,13 @@
     clearTimeout(wrap._avail);
     const value = el.value;
     const local = R.checkUsername(value);
-    if (!local.ok || !API.configured()) return setAvail(wrap, '');
+    if (!local.ok) {
+      // Say what's wrong (too short, not allowed…) once they pause, not only when they leave the field.
+      setAvail(wrap, '');
+      if (value) wrap._avail = setTimeout(() => { if (el.value === value) { touched.add(el); validate(f); } }, delay);
+      return;
+    }
+    if (!API.configured()) return setAvail(wrap, '');
     if (f.dataset.form === 'username' && local.canonical === String(me().username || '').toLowerCase()) {
       return setAvail(wrap, 'same', 'This is your current username.');
     }
@@ -332,15 +338,14 @@
     if (!m) return;
     const pw = val(f, 'password') || '';
     const s = strength(f);
-    const filled = pw ? Math.max(1, s.score) : 0;
-    const level = pw ? R.LEVELS[s.score] : null;
-    m.style.setProperty('--m', level ? level.color : 'transparent');
+    const filled = pw ? s.level + 1 : 0;
+    m.style.setProperty('--m', pw ? s.color : 'transparent');
     m.querySelectorAll('.pwm-bar i').forEach((seg, i) => seg.classList.toggle('on', i < filled));
     const bar = m.querySelector('.pwm-bar');
-    bar.setAttribute('aria-valuenow', String(pw ? s.score : 0));
-    bar.setAttribute('aria-valuetext', pw ? (estimator ? s.label : 'Checking') : 'No Password Yet');
-    m.querySelector('.pwm-label').textContent = pw ? (estimator ? s.label : 'Checking…') : 'Password Strength';
-    m.querySelector('.pwm-label').style.color = pw && estimator ? level.color : '';
+    bar.setAttribute('aria-valuenow', String(filled));
+    bar.setAttribute('aria-valuetext', pw ? s.label : 'No Password Yet');
+    m.querySelector('.pwm-label').textContent = pw ? s.label : 'Password Strength';
+    m.querySelector('.pwm-label').style.color = pw ? s.color : '';
     const req = m.querySelector('.pwm-req');
     req.textContent = s.ok ? '✓ Good to go' : 'Needs all four';
     req.classList.toggle('met', s.ok);
@@ -349,8 +354,8 @@
       li.classList.toggle('met', c.met);
       li.querySelector('.sr-only').textContent = c.met ? ': done' : ': not yet';
     });
-    // Optional tips from the strength checker, once the four requirements are met.
-    const tips = pw && s.ok ? s.hints : [];
+    // Optional tips for getting from Medium to Good, once the four requirements are met.
+    const tips = pw && s.ok && s.level < 3 ? (s.hints.length ? s.hints : ['A longer password, like a short phrase, makes it Good']) : [];
     m.querySelector('.pwm-tips').innerHTML = [...new Set(tips)].slice(0, 2).map((t) => `<li>${esc(/[.!?]$/.test(t.trim()) ? t.trim() : t.trim() + '.')}</li>`).join('');
   }
 

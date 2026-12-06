@@ -14,7 +14,7 @@ and what they don't protect against.
   The hash is then **encrypted** as well, so a stolen database alone can't even be attacked offline.
 - **Password rules**: at least one lowercase letter, one uppercase letter, one number and one special character. Nothing
   else is required. They're checked in the app (live checklist) and again on the server with the same rules file
-  (`www/js/rules.js`). The strength bar ([zxcvbn](https://github.com/zxcvbn-ts/zxcvbn)) is a guide only and never blocks a password.
+  (`www/js/rules.js`). The strength bar is a guide only and never blocks a password: it shows Weak until all four are met, then Medium, then Good for a longer or harder-to-guess password ([zxcvbn](https://github.com/zxcvbn-ts/zxcvbn)).
   Passwords can be up to 128 characters (spaces and passphrases welcome).
 - **Optional:** set `PWNED_CHECK=on` to refuse new passwords found in **known data breaches**, using Have I Been Pwned's
   k-anonymity range API: only the first 5 hex characters of the password's SHA-1 are sent, with response padding.
@@ -29,6 +29,10 @@ and what they don't protect against.
 - Encryption keys live in environment secrets, never in the database or the repository, and can be rotated.
 - Usernames: 3–20 characters, letters, numbers, `_` and `.` only, **no spaces**, no look-alike Unicode, reserved names
   (admin, support…) blocked, unique regardless of case.
+- Usernames containing slurs, hate terms or sexual or abusive words are refused, including spaced-out, camelCase and
+  number-for-letter spellings (the list is in `www/js/rules.js`, ROT13-encoded). Short words that hide inside ordinary
+  words and Japanese names (Matsushita, Fukuoka) are only blocked on their own. No word filter is complete, so a
+  reporting route and the ability to rename accounts are still needed once other learners can see usernames.
 
 ### Sign in with Google and Apple
 - The app only receives a signed **ID token** from Google or Apple; their passwords never pass through Ekigo.

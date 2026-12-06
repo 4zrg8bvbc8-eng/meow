@@ -108,6 +108,12 @@ test('username check: says if a name is free, suggests another if not, and never
   assert.deepEqual((await check({ username: 'Free_Name' })).body, { available: true, username: 'Free_Name' });
   const bad = (await check({ username: 'has space' })).body;
   assert.equal(bad.available, false); assert.equal(bad.reason, 'invalid');
+  // Offensive names are refused by the check and by sign-up. (ROT13, so the test doesn't spell it out.)
+  const rude = 'ovgpu99'.replace(/[a-z]/g, (c) => String.fromCharCode((c.charCodeAt(0) - 84) % 26 + 97));
+  const r1 = (await check({ username: rude })).body;
+  assert.equal(r1.available, false); assert.equal(r1.reason, 'invalid'); assert.match(r1.message, /isn't allowed/);
+  const r2 = await t.call('POST', '/v1/auth/signup', { body: { email: 'rude@example.com', username: rude, password: STRONG, acceptTerms: true, ageConfirmed: true } });
+  assert.equal(r2.status, 400);
   await t.signup('yuki@example.com', 'Yuki_92');
   const taken = (await check({ username: 'YUKI_92' })).body;
   assert.equal(taken.available, false); assert.equal(taken.reason, 'taken');

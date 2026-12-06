@@ -240,7 +240,14 @@
   document.addEventListener('DOMContentLoaded', () => {
     const tag = document.createElement('div');
     tag.textContent = 'Preview · accounts are simulated';
-    tag.style.cssText = 'position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:9997;background:rgba(20,28,63,.85);color:#fff;font:600 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:999px;pointer-events:none;letter-spacing:.02em';
+    tag.style.cssText = 'position:fixed;z-index:9997;background:rgba(20,28,63,.85);color:#fff;font:600 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:999px;pointer-events:none;letter-spacing:.02em';
+    // Phones: top centre (the tab bar is at the bottom). Wide screens: bottom left, clear of the top tab bar.
+    const wide = matchMedia('(min-width: 900px)');
+    const place = () => Object.assign(tag.style, wide.matches
+      ? { left: '12px', top: 'auto', bottom: '12px', transform: 'none' }
+      : { left: '50%', top: '6px', bottom: 'auto', transform: 'translateX(-50%)' });
+    place();
+    wide.addEventListener('change', place);
     document.body.appendChild(tag);
   });
 })(window);

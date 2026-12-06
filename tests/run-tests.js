@@ -183,6 +183,20 @@ test('usernames: no spaces, safe characters, reserved names', () => {
   assert(ok.ok && ok.display === 'Kuro_Fan.92' && ok.canonical === 'kuro_fan.92');
 });
 
+test('usernames: slurs and offensive words are refused, ordinary names and Japanese words are not', () => {
+  // The offensive examples are written in ROT13 so this file doesn't spell them out.
+  const rot = (s) => s.replace(/[a-z]/gi, (c) => { const b = c <= 'Z' ? 65 : 97; return String.fromCharCode((c.charCodeAt(0) - b + 13) % 26 + b); });
+  const blocked = ['shpx_lbh', 'S_H_P_X', 'ovgpu99', 'Ovt_Qvpx', 'f1hg_xheb', 'shhhhpx', 'wnc_ungre', 'xxx_snaf', 'anmv_99', 'cbea_fgne', 'ShPx', 'avttn_cyrnfr', 'XhebFuvg', 's.n.t.t.b.g'].map(rot);
+  blocked.forEach((n, i) => {
+    const c = RULES.checkUsername(n);
+    assert(!c.ok && /isn't allowed/.test(c.error), 'offensive example #' + i);
+  });
+  ['Matsushita', 'Fukuoka_fan', 'Classic_Kuro', 'therapist_jo', 'Scunthorpe_Utd', 'Niigata_92', 'kikeru_jp', 'Pakistan_jp', 'spicy_ramen', 'peacock',
+    'title_holder', 'Assam_tea', 'Dickens_fan', 'hancock', 'cocktail', 'Sussex_Kuro', 'Nazim', 'night_owl', 'pass_hit', 'grape_jp', 'analysis',
+    'yoshitaka', 'Yuki_Tanaka', 'shitara_k', 'Hiroshi.T', 'Sanshiro', 'kakashi99', 'cumberland', 'scrapbook', 'Kuro_Fan.92']
+    .forEach((n) => assert(RULES.checkUsername(n).ok, n));
+});
+
 test('emails and password rules (without the dictionary checker)', () => {
   assert(RULES.checkEmail(' Yuki@Example.COM ').value === 'yuki@example.com');
   ['', 'yuki', 'yuki@', 'yuki@example', 'a b@example.com', '<x>@example.com'].forEach((e) => assert(!RULES.checkEmail(e).ok, e));
@@ -192,10 +206,17 @@ test('emails and password rules (without the dictionary checker)', () => {
   assert(RULES.passwordStrength('Kuro fan 9', {}, est(0)).ok, 'a space counts as a special character');
   assert(RULES.passwordStrength('Ünïcode-ok-1', {}, est(0)).ok, 'accented letters count');
   const weak = RULES.passwordStrength('Password1!', {}, est(1));
-  assert(weak.ok && weak.label === 'Weak', 'the strength bar is a guide and never blocks');
+  assert(weak.ok && weak.label === 'Medium', 'meeting the four rules always reaches Medium, even for a guessable password');
+  assert.strictEqual(RULES.passwordStrength('Aa1!', {}, est(0)).label, 'Medium');
+  assert.strictEqual(RULES.passwordStrength('Lantern-orbit-maple-91', {}, est(4)).label, 'Good');
+  assert.strictEqual(RULES.passwordStrength('Kuro-fan-2026!', {}, est(2)).label, 'Good', 'long and not obvious is Good');
+  assert.strictEqual(RULES.passwordStrength('Kuro-fan-2026!', {}).label, 'Good', 'before the checker loads, length decides');
+  assert.strictEqual(RULES.passwordStrength('Kuro-fan1!', {}).label, 'Medium');
+  assert.deepStrictEqual(['abc', 'abC', 'abC1', 'abC1!'].map((p) => RULES.passwordStrength(p, {}, est(0)).level), [0, 0, 1, 2]);
+  assert(['abc', 'abC1'].every((p) => RULES.passwordStrength(p, {}, est(4)).label === 'Weak'), 'missing a rule is always Weak');
   assert.deepStrictEqual(RULES.passwordStrength('abc', {}, est(0)).checks.map((c) => c.met), [true, false, false, false]);
   assert(!RULES.passwordStrength('Aa1!' + 'x'.repeat(130), {}, est(4)).ok, 'over 128 characters fails');
-  assert.strictEqual(RULES.LEVELS.length, 5);
+  assert.strictEqual(RULES.LEVELS.length, 4);
 });
 
 test('sync merge never loses progress', () => {
