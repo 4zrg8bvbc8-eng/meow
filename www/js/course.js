@@ -956,12 +956,469 @@
         ]),
       ],
     },
+    // ================================================================ Stage 2 · N4 (elementary)
+    {
+      id: '4A', stage: 'N4', name: 'Can-Do Line', jp: 'かのう線', color: '#c2571a', motif: '能', requires: ['V', 'P'],
+      blurb: 'Say what you can do and what you have done: the potential form, experiences and doing two things at once.',
+      lessons: [
+        L('Abilities', W(`
+          泳ぐ|およぐ = swim
+          運転する|うんてんする = drive
+          弾く|ひく = play (an instrument) ; play
+          登る|のぼる = climb
+          習う|ならう = learn (from someone) ; learn ; take lessons
+          覚える|おぼえる = memorise ; remember ; learn by heart
+        `)),
+        L('Moving kanji', KJ(`
+          自 自分|じぶん = oneself ! じ # Also じ, as in 自転車 (bicycle).
+          動 動く|うごく = move ! どう # Also どう, as in 自動車 (car).
+          歩 歩く|あるく = walk ! ほ, ぽ
+          走 走る|はしる = run ! そう
+          止 止まる|とまる = stop ! し
+          使 使う|つかう = use ! し
+        `)),
+        L('I can do it', S(`
+          日本語|にほんご が 話せます|はなせます = I can speak Japanese
+          ピアノ が 弾けます|ひけます = I can play the piano
+          漢字|かんじ が 読めません|よめません = I can't read kanji ; I cannot read kanji
+          ここ で 写真|しゃしん が 撮れます|とれます か = Can I take photos here? ; Can we take photos here?
+          車|くるま の 運転|うんてん が できます = I can drive a car ; I can drive
+        `), { grammar: G('Can do: the potential form', `Godan verbs change the last -u sound to -e and add る: 話す → 話せる, 読む → 読める. Ichidan verbs add られる: 食べる → 食べられる. する becomes できる. The thing you can do usually takes が.`, [['日本語が話せます。', 'I can speak Japanese.'], ['運転ができます。', 'I can drive.']]) }),
+        L('Have you ever?', S(`
+          富士山|ふじさん に 登った|のぼった こと が あります = I have climbed Mt Fuji ; I've climbed Mount Fuji ; I have climbed Mount Fuji
+          納豆|なっとう を 食べた|たべた こと が ありません = I have never eaten natto ; I've never eaten natto
+          日本|にほん に 行った|いった こと が あります か = Have you ever been to Japan?
+          週末|しゅうまつ は 掃除|そうじ を したり 本|ほん を 読んだり|よんだり します = At the weekend I clean and read books ; On weekends I clean and read
+          音楽|おんがく を 聞きながら|ききながら 勉強します|べんきょうします = I study while listening to music
+        `), { grammar: G('Experience, lists and "while"', `Plain past + ことがあります: "have done it before". ことがありません: "have never". 〜たり〜たりします lists a few example actions. Verb stem + ながら: doing two things at once.`, [['行ったことがあります。', 'I have been there.'], ['見たり、読んだりします。', 'I do things like watching and reading.']]) }),
+      ],
+    },
+    {
+      id: '4B', stage: 'N4', name: 'Giving Line', jp: 'やりもらい線', color: '#b0417a', motif: '贈', requires: ['4A'],
+      blurb: 'Giving, receiving and doing favours: あげる, くれる and もらう.',
+      lessons: [
+        L('Gifts', W(`
+          あげる = give (to someone else) ; give
+          くれる = give (to me) ; give me
+          もらう = receive ; get
+          プレゼント = present ; gift
+          誕生日|たんじょうび = birthday
+          お土産|おみやげ = souvenir ; gift from a trip
+        `)),
+        L('Lending kanji', KJ(`
+          物 物|もの = thing ! ぶつ, もつ # Also ぶつ (動物, animal) and もつ (荷物, luggage).
+          花 花|はな = flower ! か
+          持 持つ|もつ = hold ; carry ! じ
+          借 借りる|かりる = borrow ! しゃく
+          貸 貸す|かす = lend ! たい
+          送 送る|おくる = send ! そう
+        `)),
+        L('Who gave what', S(`
+          友達|ともだち に 花|はな を あげました = I gave my friend flowers ; I gave flowers to my friend
+          姉|あね が 本|ほん を くれました = My older sister gave me a book ; My sister gave me a book
+          先生|せんせい に 辞書|じしょ を もらいました = I got a dictionary from my teacher ; I received a dictionary from my teacher
+          田中|たなか さん に 傘|かさ を 貸しました|かしました = I lent Tanaka my umbrella ; I lent my umbrella to Tanaka
+        `), { grammar: G('Giving and receiving', `あげる: I (or anyone) give to someone else. くれる: someone gives to me or my group. もらう: I receive, and the giver takes に.`, [['姉が本をくれました。', 'My sister gave me a book.'], ['先生に辞書をもらいました。', 'I got a dictionary from my teacher.']]) }),
+        L('Doing favours', S(`
+          母|はは が 晩ご飯|ばんごはん を 作って|つくって くれました = My mother made dinner for me ; Mum made dinner for me
+          弟|おとうと の 宿題|しゅくだい を 手伝って|てつだって あげました = I helped my younger brother with his homework
+          友達|ともだち に 駅|えき まで 送って|おくって もらいました = A friend gave me a lift to the station ; My friend took me to the station
+          ちょっと 見せて|みせて くれる = Can you show me? ; Will you show me?
+        `), { grammar: G('Favours with the て-form', `Add あげる, くれる or もらう to a て-form to do or receive a favour: 作ってくれました, "made it for me". Casual 〜てくれる？ is a friendly request.`, [['手伝ってあげました。', 'I helped (them).'], ['見せてくれる？', 'Can you show me?']]) }),
+        story('A birthday present', `
+          A: 来週|らいしゅう は 母|はは の 誕生日|たんじょうび です = Next week is my mother's birthday.
+          B: そう です か。 何|なに を あげます か = Oh, really? What will you give her?
+          A: 花|はな を あげよう と 思って|おもって います = I'm thinking of giving her flowers.
+          B: いい です ね。 去年|きょねん は 何|なに を あげました か = Nice. What did you give her last year?
+          A: 去年|きょねん は 手作り|てづくり の ケーキ を あげました = Last year I gave her a homemade cake.
+          B: お母さん|おかあさん は 喜んだ|よろこんだ でしょう ね = Your mother must have been happy.
+        `, [
+          ['Whose birthday is next week?', ['A\'s mother', 'A\'s sister', 'B\'s mother']],
+          ['What will A give this year?', ['Flowers', 'A cake', 'A book']],
+          ['What did A give last year?', ['A homemade cake', 'Flowers', 'A scarf']],
+        ]),
+      ],
+    },
+    {
+      id: '4C', stage: 'N4', name: 'Reasons Line', jp: 'りゆう線', color: '#3f7f5a', motif: '思', requires: ['4A'],
+      blurb: 'Opinions, rules and "if": と思う, なければならない, たら and more.',
+      lessons: [
+        L('Thinking words', W(`
+          思う|おもう = think
+          言う|いう = say
+          決める|きめる = decide
+          始める|はじめる = start ; begin
+          終わる|おわる = end ; finish ; be over
+          続ける|つづける = continue ; keep doing
+        `)),
+        L('Opinions', S(`
+          明日|あした は 雨|あめ が 降る|ふる と 思います|おもいます = I think it will rain tomorrow
+          この 映画|えいが は おもしろい と 思います|おもいます = I think this movie is interesting
+          けん は 明日|あした 休む|やすむ と 言いました|いいました = Ken said he will take tomorrow off ; Ken said he is off tomorrow
+          もう すぐ 始まる|はじまる かもしれません = It might start soon ; It may start soon
+          バス が 遅れて|おくれて いる ので、 タクシー で 行きます|いきます = The bus is late, so I'll take a taxi ; The bus is running late so I will go by taxi
+        `), { grammar: G('Thinking, saying and maybe', `Plain form + と思います: "I think that…". Plain form + と言いました: "said that…". かもしれません: "might". ので gives a reason, a little softer than から.`, [['雨が降ると思います。', 'I think it will rain.'], ['始まるかもしれません。', 'It might start.']]) }),
+        L('Rules', S(`
+          明日|あした まで に レポート を 出さなければ|ださなければ なりません = I have to hand in the report by tomorrow ; I must submit the report by tomorrow
+          ここ で たばこ を 吸って|すって は いけません = You must not smoke here ; Smoking is not allowed here
+          この 部屋|へや に 入って|はいって も いい です か = May I come into this room? ; May I enter this room?
+          靴|くつ を 脱がなくて|ぬがなくて も いい です = You don't have to take off your shoes ; You don't need to take your shoes off
+        `), { grammar: G('Must, may and must not', `なければなりません: "must". てもいいです: "may". てはいけません: "must not". なくてもいいです: "don't have to".`, [['出さなければなりません。', 'I have to hand it in.'], ['入ってもいいですか。', 'May I come in?']]) }),
+        L('If and when', S(`
+          雨|あめ が 降ったら|ふったら、 家|いえ に います = If it rains, I'll stay at home ; If it rains I will be at home
+          駅|えき に 着いたら|ついたら、 電話|でんわ して ください = Please call me when you get to the station ; When you arrive at the station please call me
+          春|はる に なる と、 桜|さくら が 咲きます|さきます = When spring comes, the cherry blossoms bloom ; In spring the cherry blossoms bloom
+          安ければ|やすければ 買います|かいます = If it's cheap, I'll buy it ; I'll buy it if it is cheap
+        `), { grammar: G('If: たら, と and ば', `たら (past + ら): "if" or "when", for one-off events. と: "whenever", for things that always happen. ば: "if", for conditions: 安い → 安ければ.`, [['着いたら、電話してください。', 'Call me when you arrive.'], ['春になると、桜が咲きます。', 'When spring comes, cherry trees bloom.']]) }),
+      ],
+    },
+
+    // ================================================================ Stage 3 · N3 (intermediate)
+    {
+      id: '3A', stage: 'N3', name: 'Passive Line', jp: 'うけみ線', color: '#5b55b5', motif: '受', requires: ['4B', '4C'],
+      blurb: 'Things done to you, and things you make others do: the passive and causative.',
+      lessons: [
+        L('Everyday trouble', W(`
+          盗む|ぬすむ = steal
+          踏む|ふむ = step on
+          叱る|しかる = scold ; tell off
+          褒める|ほめる = praise
+          頼む|たのむ = ask (a favour) ; request
+          財布|さいふ = wallet ; purse
+        `)),
+        L('Feelings kanji', KJ(`
+          心 心|こころ = heart ; mind ! しん # Also しん, as in 安心 (relief).
+          意 意味|いみ = meaning ! い
+          感 感じる|かんじる = feel ! かん
+          情 情報|じょうほう = information ! じょう, なさけ
+          悲 悲しい|かなしい = sad ! ひ
+          急 急ぐ|いそぐ = hurry ! きゅう # Also きゅう, as in 急行 (express train).
+        `)),
+        L('It happened to me', S(`
+          電車|でんしゃ で 足|あし を 踏まれました|ふまれました = Someone stepped on my foot on the train ; My foot got stepped on in the train
+          財布|さいふ を 盗まれました|ぬすまれました = My wallet was stolen ; I had my wallet stolen
+          先生|せんせい に 褒められました|ほめられました = I was praised by my teacher ; My teacher praised me
+          雨|あめ に 降られて|ふられて、 服|ふく が ぬれました = I got caught in the rain and my clothes got wet
+        `), { grammar: G('The passive', `Godan verbs: -u → -areru (踏む → 踏まれる). Ichidan verbs add られる (褒める → 褒められる). The doer takes に. Japanese also uses the passive for things that happen to you and annoy you: 雨に降られた, "I got rained on".`, [['財布を盗まれました。', 'My wallet was stolen.'], ['先生に褒められました。', 'My teacher praised me.']]) }),
+        L('Made to do it', S(`
+          母|はは は 弟|おとうと に 野菜|やさい を 食べさせました|たべさせました = My mother made my younger brother eat vegetables
+          部長|ぶちょう は 私|わたし を 早く|はやく 帰らせて|かえらせて くれました = My manager let me go home early
+          子供|こども の とき、 ピアノ を 習わされました|ならわされました = As a child I was made to take piano lessons ; When I was a child I was made to learn the piano
+          少し|すこし 考えさせて|かんがえさせて ください = Please let me think about it for a bit ; Let me think about it a little
+        `), { grammar: G('Causative: make or let', `Godan: -u → -aseru (帰る → 帰らせる). Ichidan: add させる (食べる → 食べさせる). する → させる. It means "make" or "let" someone do something. The causative-passive (習わされる) means "be made to".`, [['野菜を食べさせました。', 'I made them eat vegetables.'], ['考えさせてください。', 'Let me think about it.']]) }),
+      ],
+    },
+    {
+      id: '3B', stage: 'N3', name: 'Plans Line', jp: 'よてい線', color: '#2d8a8a', motif: '予', requires: ['3A'],
+      blurb: 'Preparing, intending and guessing: ておく, ために, ように, そう and らしい.',
+      lessons: [
+        L('Planning words', W(`
+          準備|じゅんび = preparation ; preparations
+          予定|よてい = schedule ; plans
+          計画|けいかく = plan ; project
+          間に合う|まにあう = be in time ; make it in time
+          遅れる|おくれる = be late ; be delayed
+          忘れる|わすれる = forget
+        `)),
+        L('Prepare in advance', S(`
+          旅行|りょこう の 前|まえ に ホテル を 予約して|よやくして おきます = I'll book a hotel before the trip ; I'll book the hotel in advance of the trip
+          宿題|しゅくだい を 全部|ぜんぶ やって しまいました = I've finished all my homework ; I finished all of my homework
+          電車|でんしゃ に 傘|かさ を 忘れて|わすれて しまいました = I left my umbrella on the train ; I accidentally left my umbrella on the train
+          今|いま 出かける|でかける ところ です = I'm just about to go out ; I'm about to head out
+        `), { grammar: G('ておく, てしまう and ところ', `ておく: do something in advance. てしまう: finish completely, or do something you regret. Dictionary form + ところです: "about to". た-form + ところです: "just did".`, [['予約しておきます。', 'I\'ll book it in advance.'], ['忘れてしまいました。', 'I forgot (oops).']]) }),
+        L('So that', S(`
+          日本|にほん で 働く|はたらく ために、 日本語|にほんご を 勉強して|べんきょうして います = I'm studying Japanese in order to work in Japan
+          遅れない|おくれない ように、 早く|はやく 家|いえ を 出ました|でました = I left home early so that I wouldn't be late ; I left the house early so as not to be late
+          毎日|まいにち 歩く|あるく ように して います = I try to walk every day ; I make a point of walking every day
+          漢字|かんじ が 読める|よめる ように なりました = I've become able to read kanji ; I can read kanji now
+        `), { grammar: G('ために and ように', `ために: in order to (a goal you control). ように: so that (with potential or negative forms, things you can't directly control). ようにしています: make a habit of. ようになりました: have come to (be able to).`, [['働くために勉強しています。', 'I study in order to work.'], ['読めるようになりました。', 'I can read it now.']]) }),
+        L('Seems like', S(`
+          雨|あめ が 降りそう|ふりそう です = It looks like it's going to rain ; It looks like rain
+          この ケーキ は おいしそう です ね = This cake looks delicious
+          隣|となり に 誰|だれ か 引っ越して|ひっこして きた らしい です = Apparently someone has moved in next door ; It seems someone moved in next door
+          バス は もう 出た|でた はず です = The bus should have left already ; The bus will have left by now
+          誰|だれ も いない みたい です = It seems nobody is here ; Looks like nobody is here
+        `), { grammar: G('Looks like, seems, should be', `Stem + そう: looks like (from what you see). らしい: apparently (from what you heard). みたい / ようだ: seems (your own guess). はず: should be (you have a reason to expect it).`, [['降りそうです。', 'It looks like rain.'], ['もう出たはずです。', 'It should have left.']]) }),
+        story('A change of plan', `
+          明日|あした の 会議|かいぎ は 十時|じゅうじ から の 予定|よてい でした = Tomorrow's meeting was planned for ten o'clock.
+          でも、 部長|ぶちょう が 出張|しゅっちょう に 行く|いく こと に なりました = But the manager has to go on a business trip.
+          それで、 会議|かいぎ は 金曜日|きんようび の 午後|ごご に 変わりました|かわりました = So the meeting has moved to Friday afternoon.
+          資料|しりょう は 木曜日|もくようび まで に 送って|おくって おいて ください = Please send the documents by Thursday.
+          分からない|わからない こと が あれば、 山田|やまだ に 連絡して|れんらくして ください = If anything is unclear, please contact Yamada.
+        `, [
+          ['Why was the meeting moved?', ['The manager has a business trip', 'The room is busy', 'Yamada is ill']],
+          ['When is the meeting now?', ['Friday afternoon', 'Tomorrow at ten', 'Thursday morning']],
+          ['When should the documents be sent?', ['By Thursday', 'By Friday', 'Tomorrow morning']],
+        ]),
+      ],
+    },
+    {
+      id: '3C', stage: 'N3', name: 'Keigo Line', jp: 'けいご線', color: '#7a5a2e', motif: '敬', requires: ['3A'],
+      blurb: 'Polite language for work and customers: respectful and humble forms.',
+      lessons: [
+        L('Polite verbs', W(`
+          いらっしゃる = be / go / come (respectful) ; come (respectful)
+          召し上がる|めしあがる = eat / drink (respectful) ; eat (respectful)
+          おっしゃる = say (respectful)
+          参る|まいる = go / come (humble) ; come (humble)
+          申す|もうす = say / be called (humble) ; be called (humble)
+          拝見する|はいけんする = see (humble) ; look at (humble)
+        `)),
+        L('Office kanji', KJ(`
+          社 社長|しゃちょう = company president ! しゃ, じゃ # 社 means company or shrine (神社).
+          員 社員|しゃいん = employee ! いん
+          議 会議|かいぎ = meeting ! ぎ
+          資 資料|しりょう = documents ; materials ! し
+          連 連絡|れんらく = contact ; getting in touch ! れん, つ
+          届 届ける|とどける = deliver ! とど
+        `)),
+        L('Speaking to customers', S(`
+          何|なに を 召し上がります|めしあがります か = What would you like to eat? ; What will you have?
+          社長|しゃちょう は 今|いま 会議室|かいぎしつ に いらっしゃいます = The president is in the meeting room now
+          少々|しょうしょう お待ち|おまち ください = Please wait a moment ; One moment please
+          こちら に お名前|おなまえ を お書き|おかき ください = Please write your name here
+        `), { grammar: G('Respectful language (尊敬語)', `Raise the other person: special verbs (いらっしゃる, 召し上がる, おっしゃる) or お + stem + になる (お読みになる). お + stem + ください is a polite request: お待ちください.`, [['何を召し上がりますか。', 'What will you have?'], ['お待ちください。', 'Please wait.']]) }),
+        L('Talking about yourself', S(`
+          はじめまして、 田中|たなか と 申します|もうします = Nice to meet you. My name is Tanaka ; How do you do, I'm Tanaka
+          明日|あした 三時|さんじ に そちら に 参ります|まいります = I will come to your office at three tomorrow ; I'll visit you at three tomorrow
+          資料|しりょう を 拝見しました|はいけんしました = I have looked at the documents ; I looked at the materials
+          私|わたし が お持ち|おもち します = I'll carry it for you ; Let me carry that
+        `), { grammar: G('Humble language (謙譲語)', `Lower yourself: special verbs (申す, 参る, 拝見する) or お + stem + する (お持ちします). Use them about your own actions, never about the listener's.`, [['田中と申します。', 'My name is Tanaka.'], ['お持ちします。', 'I\'ll carry it.']]) }),
+      ],
+    },
+
+    // ================================================================ Stage 4 · N2 (upper intermediate)
+    {
+      id: '2A', stage: 'N2', name: 'Opinion Line', jp: 'いけん線', color: '#a33b3b', motif: '論', requires: ['3B', '3C'],
+      blurb: 'Discuss society and give reasons: について, にとって, せいで, おかげで and more.',
+      lessons: [
+        L('Discussion words', W(`
+          賛成|さんせい = agreement (being in favour) ; agreement
+          反対|はんたい = opposition (being against) ; opposition
+          意見|いけん = opinion ; view
+          影響|えいきょう = influence ; effect
+          原因|げんいん = cause
+          結果|けっか = result ; outcome
+        `)),
+        L('Society kanji', KJ(`
+          政 政治|せいじ = politics ! せい
+          経 経済|けいざい = economy ! けい, きょう
+          環 環境|かんきょう = environment ! かん
+          増 増える|ふえる = increase ; go up ! ぞう
+          減 減る|へる = decrease ; go down ! げん
+          的 目的|もくてき = purpose ; aim ! てき # 〜的 also makes adjectives: 経済的 (economic).
+        `)),
+        L('Stating a view', S(`
+          この 問題|もんだい に ついて、 どう 思います|おもいます か = What do you think about this problem? ; What do you think about this issue?
+          若者|わかもの に とって、 スマホ は 必要|ひつよう な もの だ = For young people, a smartphone is a necessity ; For young people smartphones are essential
+          値段|ねだん が 高い|たかい から と いって、 品質|ひんしつ が いい わけ で は ない = Just because it's expensive doesn't mean the quality is good ; A high price doesn't necessarily mean good quality
+          あの 二人|ふたり は 兄弟|きょうだい に 違いない|ちがいない = Those two must be brothers ; Those two must be siblings
+        `), { grammar: G('Framing an opinion', `について: about. にとって: for (from someone's point of view). からといって〜わけではない: just because… doesn't mean…. に違いない: must be (strong certainty).`, [['若者にとって必要だ。', 'It is necessary for young people.'], ['兄弟に違いない。', 'They must be brothers.']]) }),
+        L('Cause and effect', S(`
+          人口|じんこう は 減る|へる 一方|いっぽう だ = The population just keeps falling ; The population keeps on decreasing
+          留学|りゅうがく を きっかけ に、 料理|りょうり に 興味|きょうみ を 持ちました|もちました = Studying abroad got me interested in cooking ; Studying abroad sparked my interest in cooking
+          台風|たいふう の せい で、 電車|でんしゃ が 止まって|とまって いる = The trains have stopped because of the typhoon ; Because of the typhoon the trains are not running
+          先生|せんせい の おかげ で、 試験|しけん に 合格しました|ごうかくしました = Thanks to my teacher, I passed the exam ; I passed the exam thanks to my teacher
+        `), { grammar: G('Cause and effect', `一方だ: keeps going one way. をきっかけに: triggered by. せいで: because of (a bad result). おかげで: thanks to (a good result).`, [['減る一方だ。', 'It just keeps falling.'], ['先生のおかげで合格しました。', 'I passed thanks to my teacher.']]) }),
+      ],
+    },
+    {
+      id: '2B', stage: 'N2', name: 'Formal Writing Line', jp: 'ぶんしょう線', color: '#3b6aa3', motif: '文', requires: ['2A'],
+      blurb: 'Notices, business emails and obligations: に基づいて, ざるを得ない, かねない and more.',
+      lessons: [
+        L('Formal words', W(`
+          実施|じっし = carrying out ; implementation
+          検討|けんとう = consideration ; review
+          対象|たいしょう = target (group) ; subject
+          確認|かくにん = confirmation ; check
+          申し込み|もうしこみ = application ; sign-up
+          締め切り|しめきり = deadline
+        `)),
+        L('Notice kanji', KJ(`
+          確 確かめる|たしかめる = make sure ; check ! かく
+          認 認める|みとめる = admit ; recognise ! にん
+          可 可能|かのう = possible ! か
+          必 必ず|かならず = without fail ! ひつ
+          要 必要|ひつよう = necessary ! よう, い # Also い, as in 要る (need).
+          示 示す|しめす = show ; indicate ! じ, し
+        `)),
+        L('Notices and emails', S(`
+          工事|こうじ の ため、 この 道|みち は 通れません|とおれません = This road is closed because of construction work ; Because of roadworks you cannot use this road
+          申し込み|もうしこみ は 金曜日|きんようび まで と なって おります = Applications close on Friday ; The deadline for applications is Friday
+          ご検討|ごけんとう の ほど、 よろしく お願い|おねがい いたします = We would be grateful if you could consider this ; Thank you for considering this
+          会議|かいぎ の 結果|けっか に 基づいて|もとづいて、 計画|けいかく を 変更します|へんこうします = We will change the plan based on the results of the meeting
+        `), { grammar: G('Written and formal patterns', `ため (in notices): because of. となっております: a formal "is". に基づいて: based on. のほどよろしくお願いいたします: a formal way to ask for something.`, [['工事のため、通れません。', 'Closed because of construction.'], ['結果に基づいて変更します。', 'We will change it based on the results.']]) }),
+        L('No choice', S(`
+          約束|やくそく した から、 行かない|いかない わけ に は いかない = I promised, so I can't not go ; I made a promise so I have to go
+          バス が ない ので、 歩いて|あるいて 帰らざる|かえらざる を 得ない|えない = There's no bus, so I have no choice but to walk home
+          このまま だ と、 事故|じこ に なり かねない = If things stay like this, there could be an accident ; At this rate it could lead to an accident
+          その 件|けん に は お答え|おこたえ し かねます = I'm afraid I can't answer that ; I'm unable to answer regarding that matter
+        `), { grammar: G('Obligation and risk', `わけにはいかない: can't (for social or moral reasons). ざるを得ない: have no choice but to. かねない: (something bad) could happen. かねます: a polite "I'm unable to".`, [['行かないわけにはいかない。', 'I can\'t not go.'], ['事故になりかねない。', 'It could cause an accident.']]) }),
+      ],
+    },
+    {
+      id: '2C', stage: 'N2', name: 'News Line', jp: 'ニュース線', color: '#4a6b2a', motif: '報', requires: ['2A'],
+      blurb: 'Read reports and the news: によると, につれて, にもかかわらず, ものの and more.',
+      lessons: [
+        L('News words', W(`
+          事件|じけん = incident ; case
+          事故|じこ = accident
+          被害|ひがい = damage ; harm
+          発表|はっぴょう = announcement ; presentation
+          調査|ちょうさ = survey ; investigation
+          傾向|けいこう = tendency ; trend
+        `)),
+        L('Reading a report', S(`
+          調査|ちょうさ に よる と、 若い|わかい 人|ひと の 読書|どくしょ 時間|じかん が 減って|へって いる = According to a survey, young people are spending less time reading ; According to the survey young people read less
+          値段|ねだん が 上がる|あがる に つれて、 買う|かう 人|ひと が 減った|へった = As the price went up, fewer people bought it ; As prices rose fewer people bought
+          彼女|かのじょ は 英語|えいご ばかり か、 中国語|ちゅうごくご も 話せる|はなせる = She can speak not only English but also Chinese ; Not only English, she can speak Chinese too
+          雨|あめ に も かかわらず、 大勢|おおぜい の 人|ひと が 集まった|あつまった = Despite the rain, a lot of people came ; Many people gathered despite the rain
+        `), { grammar: G('Report language', `によると: according to. につれて: as (one thing changes, so does another). ばかりか: not only… but also. にもかかわらず: despite.`, [['調査によると…', 'According to a survey…'], ['雨にもかかわらず…', 'Despite the rain…']]) }),
+        L('Although and as soon as', S(`
+          頑張った|がんばった ものの、 合格|ごうかく でき なかった = Although I tried hard, I couldn't pass ; Despite my efforts I did not pass
+          休む|やすむ どころ か、 前|まえ より 忙しく|いそがしく なった = Far from resting, I got busier than before ; Far from having a rest I became busier than before
+          準備|じゅんび が 終わり|おわり 次第|しだい、 出発します|しゅっぱつします = We'll set off as soon as the preparations are finished ; As soon as we're ready we'll leave
+          体|からだ に 悪い|わるい と 知り|しり つつ、 つい 食べて|たべて しまう = I know it's bad for me, but I end up eating it anyway ; Although I know it is unhealthy I end up eating it
+        `), { grammar: G('Although, far from, as soon as', `ものの: although. どころか: far from. Stem + 次第: as soon as. Stem + つつ: even though (I know).`, [['頑張ったものの…', 'Although I tried hard…'], ['終わり次第出発します。', 'We\'ll leave as soon as it\'s done.']]) }),
+        story('A news report', `
+          昨日|きのう の 夜|よる、 大きな|おおきな 地震|じしん が ありました = There was a large earthquake last night.
+          気象庁|きしょうちょう に よる と、 津波|つなみ の 心配|しんぱい は ない そう です = According to the Meteorological Agency, there is no risk of a tsunami.
+          一部|いちぶ の 地域|ちいき で は 停電|ていでん が 起きました|おきました = There were power cuts in some areas.
+          電車|でんしゃ は 安全|あんぜん を 確認|かくにん する ため、 一時|いちじ 運転|うんてん を 見合わせました|みあわせました = Trains were stopped for a while to check safety.
+          今朝|けさ まで に は、 ほとんど の 路線|ろせん で 運転|うんてん が 再開しました|さいかいしました = By this morning, most lines were running again.
+        `, [
+          ['What happened last night?', ['A large earthquake', 'A typhoon', 'A big fire']],
+          ['Is there a risk of a tsunami?', ['No', 'Yes, in some areas', 'It is not known yet']],
+          ['Why were the trains stopped?', ['To check safety', 'Because of a power cut', 'Because of a strike']],
+        ]),
+      ],
+    },
+
+    // ================================================================ Stage 5 · N1 (advanced)
+    {
+      id: '1A', stage: 'N1', name: 'Nuance Line', jp: 'ニュアンス線', color: '#6b2d5c', motif: '妙', requires: ['2B', '2C'],
+      blurb: 'Strong feelings and formal announcements: ずにはいられない, を余儀なくされる, や否や and more.',
+      lessons: [
+        L('Advanced words', W(`
+          把握|はあく = grasp ; understanding
+          懸念|けねん = concern ; worry (formal)
+          妥協|だきょう = compromise
+          余裕|よゆう = room to spare ; leeway
+          著しい|いちじるしい = remarkable ; striking
+          曖昧|あいまい = vague ; ambiguous
+        `)),
+        L('Literary kanji', KJ(`
+          著 著者|ちょしゃ = author ! ちょ # Also いちじる(しい), "remarkable".
+          慎 慎重|しんちょう = careful ; cautious ! しん
+          鑑 鑑賞|かんしょう = appreciation (of art) ! かん
+          需 需要|じゅよう = demand ! じゅ
+          遂 遂げる|とげる = accomplish ! すい
+          緩 緩い|ゆるい = loose ; lenient ! かん
+        `)),
+        L('Strong feelings', S(`
+          その 話|はなし を 聞いて|きいて、 泣かず|なかず に は いられなかった = When I heard that story, I couldn't help crying ; I couldn't stop myself crying when I heard the story
+          彼|かれ の 態度|たいど は 失礼|しつれい 極まりない|きわまりない = His attitude is extremely rude ; His behaviour is rude in the extreme
+          優勝|ゆうしょう した 選手|せんしゅ は 泣かん|なかん ばかり に 喜んだ|よろこんだ = The winner was so happy they were almost in tears ; The champion was so happy they nearly cried
+          親|おや の 苦労|くろう は 想像|そうぞう に かたくない = It's easy to imagine how hard it was for the parents ; The parents' hardship is not hard to imagine
+        `), { grammar: G('Feelings at full strength', `ずにはいられない: can't help doing. 極まりない: extremely (formal, usually negative). んばかりに: as if about to. 想像にかたくない: easy to imagine.`, [['泣かずにはいられなかった。', 'I couldn\'t help crying.'], ['失礼極まりない。', 'Extremely rude.']]) }),
+        L('Formal announcements', S(`
+          本日|ほんじつ を もって、 営業|えいぎょう を 終了|しゅうりょう いたします = We will close for business as of today ; As of today we are closing our business
+          大雨|おおあめ の ため、 試合|しあい は 中止|ちゅうし を 余儀なく|よぎなく された = The match had to be called off because of heavy rain ; Heavy rain forced the match to be cancelled
+          新製品|しんせいひん は 発売|はつばい される や 否や|いなや、 売り切れた|うりきれた = The new product sold out the moment it went on sale ; As soon as the new product was released it sold out
+          プロ と いえども、 失敗|しっぱい する こと は ある = Even professionals sometimes make mistakes ; Even a professional can fail
+        `), { grammar: G('Formal and written patterns', `をもって: as of (or "by means of"). を余儀なくされる: be forced to. や否や: the moment that. といえども: even (though).`, [['本日をもって終了いたします。', 'It ends as of today.'], ['発売されるや否や売り切れた。', 'It sold out the moment it went on sale.']]) }),
+      ],
+    },
+    {
+      id: '1B', stage: 'N1', name: 'Essay Line', jp: 'ろんぶん線', color: '#2e4f6b', motif: '究', requires: ['1A'],
+      blurb: 'Academic and argumentative Japanese: にほかならない, に足る, きらいがある and more.',
+      lessons: [
+        L('Academic words', W(`
+          概念|がいねん = concept
+          仮説|かせつ = hypothesis
+          根拠|こんきょ = basis ; grounds
+          矛盾|むじゅん = contradiction
+          考慮|こうりょ = taking into account ; consideration (formal)
+          顕著|けんちょ = noticeable ; marked
+        `)),
+        L('Essay kanji', KJ(`
+          論 論文|ろんぶん = thesis ; academic paper ! ろん
+          証 証拠|しょうこ = evidence ; proof ! しょう
+          述 述べる|のべる = state ; mention ! じゅつ
+          析 分析|ぶんせき = analysis ! せき
+          況 状況|じょうきょう = situation ; circumstances ! きょう
+          域 地域|ちいき = region ; area ! いき
+        `)),
+        L('Building an argument', S(`
+          この 結果|けっか は 努力|どりょく の 成果|せいか に ほかならない = This result is nothing other than the fruit of hard work ; This result is simply the product of effort
+          言う|いう まで も なく、 健康|けんこう は 何|なに より 大切|たいせつ だ = Needless to say, health matters more than anything ; It goes without saying that health is the most important thing
+          彼|かれ の 意見|いけん は 信頼|しんらい する に 足る|たる もの だ = His opinion is worth trusting ; His view deserves to be trusted
+          この 説明|せつめい は 曖昧|あいまい な きらい が ある = This explanation tends to be vague ; This explanation has a tendency to be ambiguous
+        `), { grammar: G('Logic and emphasis', `にほかならない: is nothing other than. 言うまでもなく: needless to say. に足る: worth (doing). きらいがある: has an (unwelcome) tendency to.`, [['努力の成果にほかならない。', 'It is nothing but the fruit of effort.'], ['信頼するに足る。', 'Worth trusting.']]) }),
+        L('Against the odds', S(`
+          周囲|しゅうい の 反対|はんたい を よそ に、 彼女|かのじょ は 会社|かいしゃ を 辞めた|やめた = Ignoring everyone's objections, she quit her job ; She quit the company despite everyone being against it
+          彼|かれ は 怪我|けが を もの と も せず、 最後|さいご まで 走り切った|はしりきった = Undeterred by his injury, he ran to the very end ; He ran all the way to the finish in spite of his injury
+          一円|いちえん たりとも 無駄|むだ に は できない = We can't waste even a single yen ; Not even one yen can be wasted
+          社長|しゃちょう とも なる と、 休み|やすみ は ほとんど ない = Once you're a company president, you hardly get any time off ; When you become president you hardly have any days off
+        `), { grammar: G('Defiance and degree', `をよそに: ignoring (others' feelings). をものともせず: undaunted by. たりとも: not even one. ともなると: once you reach the level of.`, [['反対をよそに…', 'Ignoring the objections…'], ['一円たりとも…', 'Not even one yen…']]) }),
+      ],
+    },
+    {
+      id: '1C', stage: 'N1', name: 'Literature Line', jp: 'ぶんがく線', color: '#8a6d1f', motif: '詩', requires: ['1A'],
+      blurb: 'Idioms, four-character phrases and the written style of novels.',
+      lessons: [
+        L('Body idioms', W(`
+          顔が広い|かおがひろい = know a lot of people ; well-connected
+          耳が痛い|みみがいたい = painful to hear (it hits home) ; painful to hear
+          手を焼く|てをやく = struggle with ; have a hard time with
+          腹が立つ|はらがたつ = get angry ; be annoyed
+          気が置けない|きがおけない = easy to be with (no need for formality) ; relaxed
+          一石二鳥|いっせきにちょう = killing two birds with one stone ; two birds with one stone
+        `)),
+        L('Four-character idioms', W(`
+          一期一会|いちごいちえ = a once-in-a-lifetime encounter ; treasure every meeting
+          十人十色|じゅうにんといろ = to each their own ; everyone is different
+          自業自得|じごうじとく = you reap what you sow ; it serves you right
+          試行錯誤|しこうさくご = trial and error
+          異口同音|いくどうおん = with one voice ; unanimously
+        `)),
+        L('Written style', S(`
+          吾輩|わがはい は 猫|ねこ で ある = I am a cat # The opening of Natsume Sōseki's 1905 novel. である is the written form of だ.
+          雨|あめ が 降ろう|ふろう が 槍|やり が 降ろう|ふろう が、 行く|いく と 決めた|きめた = Come rain or shine, I've decided to go ; Whatever happens, I've decided to go # Literally "whether rain or spears fall".
+          彼|かれ の 努力|どりょく なくして、 この 成功|せいこう は なかった = Without his efforts, this success would not have happened ; This success wouldn't have been possible without his efforts
+          その 知らせ|しらせ を 聞く|きく が 早い|はやい か、 彼女|かのじょ は 家|いえ を 飛び出した|とびだした = The moment she heard the news, she rushed out of the house ; No sooner had she heard the news than she ran out of the house
+        `), { grammar: G('Written Japanese', `である: the written form of だ, used in essays and novels. 〜ようが〜ようが: no matter whether…. なくして(は): without…. が早いか: no sooner… than.`, [['吾輩は猫である。', 'I am a cat.'], ['聞くが早いか…', 'The moment (she) heard…']]) }),
+        story('Kuro and the station master', `
+          その 駅|えき は、 山|やま の 奥|おく に ひっそり と 佇んで|たたずんで いた = The station stood quietly deep in the mountains.
+          駅長|えきちょう は 四十年|よんじゅうねん もの 間|あいだ、 一日|いちにち たりとも 休まず|やすまず 働いて|はたらいて きた = For forty years, the station master had worked without taking a single day off.
+          ある 冬|ふゆ の 朝|あさ、 ホーム に 一匹|いっぴき の 黒猫|くろねこ が 現れた|あらわれた = One winter morning, a black cat appeared on the platform.
+          猫|ねこ は 駅長|えきちょう の 足元|あしもと に 座り|すわり、 動こう|うごこう と しなかった = The cat sat at the station master's feet and would not move.
+          それ 以来|いらい、 二人|ふたり は 毎朝|まいあさ 一緒に|いっしょに 始発|しはつ 列車|れっしゃ を 待つ|まつ よう に なった = From then on, the two of them waited together for the first train every morning.
+        `, [
+          ['Where was the station?', ['Deep in the mountains', 'By the sea', 'In a big city']],
+          ['How long had the station master worked there?', ['Forty years', 'Four years', 'Fourteen years']],
+          ['What did the cat do?', ['Sat at his feet and stayed', 'Ran onto the tracks', 'Ate his breakfast']],
+          ['What did they do every morning after that?', ['Waited for the first train together', 'Cleaned the platform', 'Walked in the mountains']],
+        ]),
+      ],
+    },
+  ];
+
+  // Stages follow the levels of the Japanese-Language Proficiency Test (JLPT), from N5 (beginner) to N1 (advanced).
+  // Each stage ends with a mock exam (see exams.js). Lines without a stage belong to the first one.
+  const stages = [
+    { id: 'N5', n: 1, name: 'Beginner', jp: '入門', blurb: 'Kana, about 100 kanji and everyday phrases. Prepares you for the JLPT N5.' },
+    { id: 'N4', n: 2, name: 'Elementary', jp: '初級', blurb: 'Potential, giving and receiving, conditionals and rules. Builds towards the JLPT N4.' },
+    { id: 'N3', n: 3, name: 'Intermediate', jp: '中級', blurb: 'Passive, causative, intentions and polite language. Builds towards the JLPT N3.' },
+    { id: 'N2', n: 4, name: 'Upper Intermediate', jp: '中上級', blurb: 'Opinions, reports and formal writing. Builds towards the JLPT N2.' },
+    { id: 'N1', n: 5, name: 'Advanced', jp: '上級', blurb: 'Literary, academic and formal Japanese. Builds towards the JLPT N1, the highest level.' },
   ];
 
   // Assign station codes like H01 and flatten.
   const lessons = [];
   course.forEach((line, li) => {
     line.order = li;
+    line.stage = line.stage || 'N5';
     line.lessons.forEach((lesson, i) => {
       lesson.id = line.id + String(i + 1).padStart(2, '0');
       lesson.line = line;
@@ -976,5 +1433,6 @@
     });
   });
 
-  NN.course = { lines: course, lessons, items };
+  stages.forEach((st) => { st.lines = course.filter((l) => l.stage === st.id); });
+  NN.course = { lines: course, lessons, items, stages };
 })(typeof window !== 'undefined' ? window : globalThis);

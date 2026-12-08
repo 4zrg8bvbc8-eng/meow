@@ -154,8 +154,10 @@
     <p>Password-strength checking uses <a href="https://github.com/zxcvbn-ts/zxcvbn">zxcvbn-ts</a>, © 2012–2016 Dan Wheeler and Dropbox, Inc. and zxcvbn-ts contributors, MIT Licence (see <code>vendor/zxcvbn/LICENSE.txt</code>).</p>
     <h2>Teaching Method</h2>
     <p>Reviews are scheduled with the Leitner box system (Sebastian Leitner, 1972). Exercise types such as flashcards, multiple choice, matching, tracing and sentence building are long-established, general teaching techniques.</p>
+    <h2>Mock Exams</h2>
+    <p>The stages follow the levels of the Japanese-Language Proficiency Test (JLPT). The mock exams are original practice questions written for ${app()} in the style of that test. They are not official JLPT materials, the questions are not taken from any real test, and the scores they show are estimates. The JLPT is run by the Japan Foundation and Japan Educational Exchanges and Services (JEES).</p>
     <h2>Independence</h2>
-    <p>${app()} is an independent project. It is not affiliated with, endorsed by or connected to any other language-learning app or company, or to the Japan Foundation or the JLPT.</p>`;
+    <p>${app()} is an independent project. It is not affiliated with, endorsed by or connected to any other language-learning app or company, or to the Japan Foundation, JEES or the JLPT.</p>`;
 
   /** With an account section inserted as 3, later privacy sections move down by one. */
   const privacyDoc = () => {

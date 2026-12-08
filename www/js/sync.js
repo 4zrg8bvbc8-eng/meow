@@ -84,6 +84,15 @@
       out.stamps[k] = o && (!v || String(o) < String(v)) ? o : v; // values are dates like 2026-12-05
     });
 
+    // Mock exams: the best score, "passed" and the number of attempts never go down; the newer last result wins.
+    out.exams = { ...obj(R.exams) };
+    Object.entries(obj(L.exams)).forEach(([id, x]) => {
+      const y = out.exams[id];
+      if (!y) { out.exams[id] = x; return; }
+      const newer = num(obj(x.last).at) >= num(obj(y.last).at) ? x : y;
+      out.exams[id] = { best: Math.max(num(x.best), num(y.best)), passed: !!(x.passed || y.passed), attempts: Math.max(num(x.attempts), num(y.attempts)), last: newer.last };
+    });
+
     // Settings: a brand-new device takes the account's settings; otherwise this device's choices stay.
     const fresh = !Object.keys(obj(L.done)).length && !num(L.xp);
     const keep = {};

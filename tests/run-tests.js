@@ -1,9 +1,9 @@
 /* Run with: node tests/run-tests.js */
 const path = require('path');
 const assert = require('assert');
-for (const f of ['config', 'kana', 'course', 'srs', 'exercises', 'legal', 'rules', 'sync']) require(path.join(__dirname, '..', 'www', 'js', f + '.js'));
+for (const f of ['config', 'kana', 'course', 'srs', 'exercises', 'legal', 'rules', 'sync', 'exams']) require(path.join(__dirname, '..', 'www', 'js', f + '.js'));
 require(path.join(__dirname, '..', 'www', 'data', 'strokes.js'));
-const { kana: K, course, srs: SRS, ex: EX, strokes: STROKES, legal: LEGAL, rules: RULES, sync: SYNC } = globalThis.NN;
+const { kana: K, course, srs: SRS, ex: EX, strokes: STROKES, legal: LEGAL, rules: RULES, sync: SYNC, exams: EXAMS } = globalThis.NN;
 
 let passed = 0;
 const test = (name, fn) => { try { fn(); passed++; } catch (e) { console.error('FAIL', name, '\n ', e.message); process.exitCode = 1; } };
@@ -113,6 +113,52 @@ test('stroke data covers every writable character', () => {
   Object.values(course.items).forEach((it) => (it.write || []).forEach((ch) => Array.from(ch).forEach((c) => assert(STROKES[c] && STROKES[c].length, 'no strokes for ' + c))));
   assert.strictEqual(STROKES['あ'].length, 3);
   assert.strictEqual(STROKES['日'].length, 4);
+});
+
+test('stages follow the JLPT levels and every line belongs to one', () => {
+  assert.deepStrictEqual(course.stages.map((s) => s.id), ['N5', 'N4', 'N3', 'N2', 'N1']);
+  course.lines.forEach((l) => assert(course.stages.some((s) => s.id === l.stage), l.id + ' has no stage'));
+  course.stages.forEach((s) => assert(s.lines.length >= 3, s.id + ' needs lines'));
+  // A line never requires a line from a later stage.
+  const rank = (id) => course.stages.findIndex((s) => s.id === course.lines.find((l) => l.id === id).stage);
+  course.lines.forEach((l) => l.requires.forEach((r) => assert(rank(r) <= rank(l.id), l.id + ' requires a later stage')));
+  course.stages.slice(1).forEach((s) => assert(s.lines.some((l) => l.lessons.some((x) => x.grammar)), s.id + ' teaches grammar'));
+});
+
+test('mock exams: one per level, well-formed and answerable', () => {
+  assert.deepStrictEqual(EXAMS.LEVELS.map((l) => l.id), ['N5', 'N4', 'N3', 'N2', 'N1']);
+  const ids = new Set();
+  EXAMS.LEVELS.forEach((lv) => {
+    const qs = EXAMS.questions(lv);
+    assert(qs.length >= 25, lv.id + ' has ' + qs.length + ' questions');
+    assert(lv.sections.some((s) => s.id === 'listen'), lv.id + ' listening');
+    assert.strictEqual(lv.parts.reduce((a, p) => a + p.max, 0), 180);
+    lv.parts.forEach((p) => assert(qs.some((q) => (lv.parts.length === 2 && q.part === 'reading' ? 'lang' : q.part) === p.id), lv.id + ' no questions for ' + p.id));
+    qs.forEach((q) => {
+      assert(!ids.has(q.id), 'duplicate ' + q.id); ids.add(q.id);
+      assert(EXAMS.KINDS[q.kind], 'kind ' + q.kind);
+      assert(q.o.length >= 3 && q.o.length <= 4, q.id + ' options');
+      assert.strictEqual(new Set(q.o).size, q.o.length, q.id + ' duplicate options');
+      assert(q.e && q.e.length > 10, q.id + ' needs an explanation');
+      if (q.star) { assert.strictEqual(q.o.length, 4); assert(q.at >= 0 && q.at < 4); }
+      if (q.kind === 'kanji' || q.kind === 'write' || q.kind === 'paraphrase') assert(/\{[^}]+\}/.test(q.q), q.id + ' needs an underlined part');
+      if (['context', 'grammar', 'form'].includes(q.kind)) assert(q.q.includes('（　）'), q.id + ' needs a blank');
+      if (q.section.id === 'listen') assert(q.script.length || q.say, q.id + ' needs audio');
+      if (q.spoken) assert.strictEqual(q.o.length, 3, q.id + ' spoken options come in threes');
+      const { order, answer } = EXAMS.arrange(q, () => 0.42);
+      assert.deepStrictEqual([...order].sort(), q.o.map((_, i) => i));
+      assert.strictEqual(order[answer], q.star ? q.at : 0);
+    });
+    // Scoring: all right passes with 180, nothing answered fails with 0, and a section minimum can fail a high total.
+    const all = {}; qs.forEach((q) => { all[q.id] = q.star ? q.at : 0; });
+    const full = EXAMS.score(lv, all);
+    assert(full.passed && full.total === 180 && full.correct === qs.length, lv.id + ' full marks');
+    const none = EXAMS.score(lv, {});
+    assert(!none.passed && none.total === 0);
+    const noListen = { ...all }; qs.filter((q) => q.part === 'listen').forEach((q) => { delete noListen[q.id]; });
+    const r = EXAMS.score(lv, noListen);
+    assert(r.total >= lv.pass && !r.passed, lv.id + ': a zero in listening fails even with a high total');
+  });
 });
 
 test('speaking and writing sessions', () => {
@@ -227,7 +273,11 @@ test('sync merge never loses progress', () => {
     done: { l1: { read: { times: 3, best: 70, at: 9 }, speak: { times: 1, best: 100, at: 9 } }, l2: { read: { times: 1, best: 90, at: 3 } } },
     srs: { w1: { box: 3, seen: 20, right: 4, wrong: 0 }, w2: { box: 1, seen: 1 } }, writeStats: { あ: { ok: 1, miss: 3 } }, testedOut: { K: true },
     stamps: { s1: '2026-11-30', s2: '2026-12-02' }, settings: { goal: 75, theme: 'light' } };
+  local.exams = { N5: { best: 120, passed: true, attempts: 2, last: { total: 120, at: 5 } }, N4: { best: 70, passed: false, attempts: 1, last: { total: 70, at: 9 } } };
+  remote.exams = { N4: { best: 95, passed: true, attempts: 1, last: { total: 95, at: 7 } }, N3: { best: 60, passed: false, attempts: 1, last: { total: 60, at: 8 } } };
   const m = SYNC.merge(local, remote);
+  assert.deepStrictEqual(m.exams.N4, { best: 95, passed: true, attempts: 1, last: { total: 70, at: 9 } });
+  assert(m.exams.N5.passed && m.exams.N3.best === 60);
   assert.strictEqual(m.xp, 140);
   assert.deepStrictEqual(m.xpByDay, { a: 10, b: 5, c: 9 });
   assert.strictEqual(m.streak, 5); assert.strictEqual(m.lastDay, '2026-12-05'); assert.strictEqual(m.best, 5);

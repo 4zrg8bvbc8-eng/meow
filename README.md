@@ -6,7 +6,23 @@ An original Japanese course that teaches you to **read, speak and write**. It ru
 
 ## The course
 
-There are 19 lines, 107 stations and about 625 kana, kanji, words and sentences. Together they cover roughly **JLPT N5** (beginner to elementary): enough to read both kana scripts and 80 kanji, introduce yourself, shop, order food, ask for directions, talk about your day, plans and wishes, make requests, and text a friend casually.
+There are 31 lines and 157 stations, grouped into five **stages** that follow the levels of the Japanese-Language Proficiency Test (JLPT), from N5 (beginner) to N1 (advanced). Each stage ends with a **mock exam** for that level.
+
+| Stage | Lines | What it covers |
+| --- | --- | --- |
+| **N5 Beginner 入門** | 19 lines, 107 stations | Both kana scripts and 80 kanji; introduce yourself, shop, order food, ask for directions, talk about your day, plans and wishes, make requests, text a friend casually |
+| **N4 Elementary 初級** | Can-Do · Giving · Reasons | Plain form, the potential form, experience (〜たことがある), giving and receiving, favours, opinions, rules (must / may), conditionals (たら, と, ば) |
+| **N3 Intermediate 中級** | Passive · Plans · Keigo | Passive and causative, ておく / てしまう / ところ, ために / ように, seems and looks like, respectful and humble language |
+| **N2 Upper Intermediate 中上級** | Opinion · Formal Writing · News | Stating a view, cause and effect, formal notices and emails, obligation (〜ざるを得ない), report language, 〜にもかかわらず, ものの, 〜次第 (as soon as); a news report |
+| **N1 Advanced 上級** | Nuance · Essay · Literature | Strong feelings, formal announcements, building an argument, literary written style, body idioms and four-character idioms; a short story |
+
+Each later stage opens when you finish the stage before it, **or when you pass the previous stage's mock exam**, so learners who already know some Japanese can test their way forward.
+
+**Mock exams:** one original JLPT-style exam per level, with the same sections and question types as the real test: Language Knowledge (kanji reading, orthography, word formation, context, paraphrase, usage, grammar form, sentence assembly with ★, text grammar), Reading (short, medium and long passages, integrated comprehension, information retrieval) and Listening (task-based, key points, summary, utterance expressions and quick response), read aloud by the device's Japanese voice. Take one in **exam mode** (timed sections, audio plays once) or **practice mode** (no timer, replay audio, show the transcript). The result shows an estimated scaled score per section and whether it would pass, using the real pass marks and section minimums, followed by a review of every question with explanations.
+
+The mock exams are shorter than the real test (27–33 questions rather than about 100) and the score is an estimate, not a prediction of your real result. The N4–N1 stages teach the core grammar and a sample of the words and kanji for each level, not the full lists the real exam expects. Ekigo is not connected with the Japan Foundation or JEES, who run the JLPT, and the questions are original, not official test material.
+
+**N5 lines:**
 
 | Line | Content |
 | --- | --- |
@@ -46,7 +62,9 @@ Each station has three skills:
 
 ```
 www/                  The app itself (plain HTML/CSS/JS, no build step)
-  js/course.js        All course content (lines, lessons, words, sentences, stories, grammar)
+  js/course.js        All course content (stages, lines, lessons, words, sentences, stories, grammar)
+  js/exams.js         The N5–N1 mock exams: questions, explanations and scoring
+  js/exam-ui.js       Mock-exam screens: timer, listening, question map, results and review
   js/exercises.js     Exercise generators and answer checking
   js/app.js           Screens, progress, sessions
   js/writing.js       Handwriting pad and stroke judging

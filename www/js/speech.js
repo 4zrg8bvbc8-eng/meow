@@ -44,12 +44,12 @@
   const available = () => nativeTTS || !!voice;
   const voiceName = () => (nativeTTS ? 'device voice' : voice ? voice.name : '');
 
-  /** Speak Japanese text. Resolves when finished (or straight away if audio is unavailable). */
-  function speak(text, { slow = false } = {}) {
+  /** Speak Japanese text. Resolves when finished (or straight away if audio is unavailable). `pitch` tells voices apart in dialogues. */
+  function speak(text, { slow = false, pitch = 1, rate } = {}) {
     if (!text) return Promise.resolve();
     const tts = nativeTTS && plugin('TextToSpeech');
     if (tts) {
-      return tts.stop().catch(() => {}).then(() => tts.speak({ text, lang: 'ja-JP', rate: slow ? 0.6 : 0.95, pitch: 1, volume: 1, category: 'playback' })).catch(() => {});
+      return tts.stop().catch(() => {}).then(() => tts.speak({ text, lang: 'ja-JP', rate: rate || (slow ? 0.6 : 0.95), pitch, volume: 1, category: 'playback' })).catch(() => {});
     }
     if (!webTTS) return Promise.resolve();
     return new Promise((resolve) => {
@@ -58,7 +58,8 @@
         const u = new root.SpeechSynthesisUtterance(text);
         u.lang = 'ja-JP';
         if (voice) u.voice = voice;
-        u.rate = slow ? 0.55 : 0.9;
+        u.rate = rate || (slow ? 0.55 : 0.9);
+        u.pitch = pitch;
         u.onend = u.onerror = () => resolve();
         root.speechSynthesis.speak(u);
         setTimeout(resolve, 600 + text.length * 450);

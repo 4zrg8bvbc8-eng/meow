@@ -23,7 +23,7 @@
   const nearestGoal = (n) => GOALS.reduce((a, b) => (Math.abs(b.km - n) < Math.abs(a.km - n) ? b : a)).km;
   const defaults = () => ({
     v: 2, xp: 0, xpByDay: {}, streak: 0, best: 0, lastDay: null,
-    done: {}, srs: {}, writeStats: {}, testedOut: {}, stamps: {}, lastLine: null,
+    done: {}, srs: {}, writeStats: {}, testedOut: {}, stamps: {}, exams: {}, lastLine: null,
     onboarded: false, accepted: null, placementQueue: [],
     settings: {
       goal: 30, furigana: true, romaji: true, audio: true, sfx: true, haptics: true,
@@ -67,6 +67,7 @@
   function wipeLocal() {
     try { localStorage.removeItem(KEY); OLD_KEYS.forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
     PF.forget(KEY); OLD_KEYS.forEach((k) => PF.forget(k)); PF.setReminder(false);
+    NN.examUI.forget();
     state = defaults();
     onb = { step: 0, goal: 30, speak: true, write: true, level: 0, remind: false, time: '19:00' };
   }
@@ -96,7 +97,12 @@
   const skillOn = (s) => s === 'read' || !!state.settings.skills[s];
   const skillDone = (l, s) => !!rec(l)[s];
   const lineComplete = (line) => !!state.testedOut[line.id] || line.lessons.every(cleared);
-  const lineUnlocked = (line) => state.settings.unlockAll || line.requires.every((id) => lineComplete(lineById(id))) || line.lessons.some(cleared) || !!state.testedOut[line.id];
+  // Passing the mock exam for one stage opens every line of the next stage.
+  const stageOf = (line) => course.stages.find((st) => st.id === line.stage);
+  const prevStage = (st) => course.stages[course.stages.indexOf(st) - 1];
+  const examPassed = (id) => !!(state.exams && state.exams[id] && state.exams[id].passed);
+  const lineUnlocked = (line) => state.settings.unlockAll || line.requires.every((id) => lineComplete(lineById(id))) || line.lessons.some(cleared) || !!state.testedOut[line.id]
+    || (prevStage(stageOf(line)) ? examPassed(prevStage(stageOf(line)).id) : false);
   function stationUnlocked(l) {
     if (!lineUnlocked(l.line)) return false;
     const i = l.line.lessons.indexOf(l);
@@ -130,6 +136,7 @@
     return [
       ...course.lines.map((line) => ({ id: 'line:' + line.id, glyph: line.motif, sub: line.name.toUpperCase().replace(' LINE', ''), color: line.color, test: () => lineComplete(line), label: line.name })),
       ...MILESTONES,
+      ...NN.exams.LEVELS.map((lv) => ({ id: 'exam:' + lv.id, glyph: NN.examUI.GLYPH[lv.id], sub: lv.id + ' MOCK PASSED', color: NN.examUI.COLORS[lv.id], test: () => examPassed(lv.id), label: lv.id + ' Mock Exam Passed' })),
     ];
   }
   function awardStamps() {
@@ -164,7 +171,7 @@
   const kindWord = (item) => ({ kana: 'character', word: 'word', kanji: 'kanji', sentence: 'sentence' }[item.type]);
   const roundel = (l, cls = '') => {
     const st = readDone(l) ? 'done' : rec(l).skipped ? 'skipped' : stationUnlocked(l) ? '' : 'locked';
-    return `<span class="roundel ${st} ${cls}" style="--c:${l.line.color}"><b>${l.line.id}</b><small>${l.id.slice(1)}</small></span>`;
+    return `<span class="roundel ${st} ${cls}" style="--c:${l.line.color}"><b>${l.line.id}</b><small>${l.id.slice(l.line.id.length)}</small></span>`;
   };
   const train = (c) => `<svg class="train" viewBox="0 0 40 26" aria-hidden="true"><rect x="2" y="3" width="36" height="18" rx="8" fill="${c}"/><rect x="2" y="3" width="36" height="18" rx="8" fill="none" stroke="#fff" stroke-width="2"/><rect x="26" y="7" width="8" height="6" rx="2" fill="#fff"/><rect x="8" y="7" width="13" height="6" rx="2" fill="#fff" opacity=".85"/><circle cx="12" cy="23" r="2.4" fill="#556"/><circle cx="28" cy="23" r="2.4" fill="#556"/></svg>`;
   const ringSvg = (frac, color) => { const r = 20, c = 2 * Math.PI * r; return `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="${r}" fill="none" stroke="var(--panel)" stroke-width="5"/><circle cx="24" cy="24" r="${r}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c * Math.min(1, frac)} ${c}"/></svg>`; };
@@ -228,7 +235,7 @@
   ];
   const route = () => {
     const h = location.hash.slice(1);
-    if (h.startsWith('legal-') || h === 'account') return h;
+    if (h.startsWith('legal-') || h === 'account' || /^exam-N[1-5](-review)?$/.test(h)) return h;
     return TABS.some((t) => t.id === h) ? h : 'home';
   };
   const go = (hash) => { if (location.hash === '#' + hash) render(); else location.hash = '#' + hash; };
@@ -270,6 +277,11 @@
     }
     if (!state.onboarded) return renderOnboarding();
     if (r.startsWith('legal-')) return renderLegal(r.slice(6));
+    if (r.startsWith('exam-')) {
+      $app.innerHTML = NN.examUI.view(r);
+      document.title = 'Mock Exam · Ekigo';
+      return;
+    }
     const views = { home: viewHome, practice: viewPractice, chars: viewChars, me: viewMe };
     const badge = pending().length + dueCount();
     $app.innerHTML = `<div class="app">
@@ -316,7 +328,7 @@
     const laterHTML = later.length ? `<section class="section"><h2 class="h2">Saved for Later <small>${later.length}</small></h2><div class="shelf">${later.slice(0, 12).map(({ lesson: l, skill, kind }) => `
       <button class="mini" style="--c:${l.line.color}" data-g="${ART.SKILL[skill].glyph}" data-run="${skill}:${l.id}"><span class="k">${kind === 'skipped' ? 'Skipped Station' : ART.SKILL[skill].verb}</span><b>${esc(l.title)}</b><span>${esc(l.line.name)} · ${l.id}</span></button>`).join('')}</div></section>` : '';
 
-    const lines = course.lines.map((line) => {
+    const lineCard = (line) => {
       const unlocked = lineUnlocked(line);
       const n = line.lessons.filter(cleared).length;
       const open = next && next.line.id === line.id;
@@ -337,6 +349,22 @@
         <ol class="stations">${stations}</ol>
         ${unlocked && !lineComplete(line) && line.lessons.some((l) => !cleared(l)) ? `<div class="line-locked"><span>Already know this?</span><button class="btn small ghost" data-testout="${line.id}">Take the Skip-Ahead Test</button></div>` : ''}
       </details>`;
+    };
+    // The route is split into stages that follow the JLPT levels; each stage ends at its mock exam.
+    const lines = course.stages.map((st) => {
+      const stations = st.lines.flatMap((l) => l.lessons);
+      const done = stations.filter(cleared).length;
+      const before = prevStage(st);
+      const shut = !st.lines.some(lineUnlocked);
+      const color = NN.examUI.COLORS[st.id];
+      return `<section class="stage-block" style="--c:${color}" aria-label="Stage ${st.n}: ${esc(st.id)}">
+        <div class="stage-head"><span class="stage-n">Stage ${st.n}</span><h3>${esc(st.id)} · ${esc(st.name)} <span lang="ja">${esc(st.jp)}</span></h3>
+          <p>${esc(st.blurb)}</p><small>${done}/${stations.length} Stations</small>
+          ${shut && before ? `<p class="stage-early">Already at this level? Pass the <a href="#exam-${before.id}">${before.id} mock exam</a> to open this stage now.</p>` : ''}</div>
+        ${st.lines.map(lineCard).join('')}
+        <a class="exam-card" href="#exam-${st.id}"><span class="exam-badge small" aria-hidden="true">${NN.examUI.GLYPH[st.id]}</span>
+          <div><b>${st.id} Mock Exam</b><span>${esc(NN.examUI.badge(st.id))}</span></div><span class="exam-go">${NN.examUI.inProgress(st.id) ? 'Resume' : examPassed(st.id) ? 'Retake' : 'Take the Mock'}</span></a>
+      </section>`;
     }).join('');
 
     return `<header class="hero">${ART.hero(tod)}
@@ -420,6 +448,8 @@
         <h2 style="font-size:24px">${!learned ? 'Nothing to Review Yet' : due ? `${due} Item${due > 1 ? 's' : ''} Ready` : 'All Caught Up'}</h2>
         <p class="muted" style="margin:4px 0 12px">${!learned ? 'Finish your first station and its words will appear here, timed to come back just before you\'d forget them.' : due ? 'Spaced review is the fastest way to make words stick.' : 'Nothing is due. Extra practice on weak items still helps.'}</p>
         ${learned ? `<button class="btn" data-review="${due ? 'due' : 'weak'}">${due ? 'Start Review' : 'Practise Weakest'}</button>` : ''}</div></div></section>
+      <section class="section"><h2 class="h2">Mock Exams <small>JLPT N5–N1</small></h2><p class="muted" style="margin:-4px 0 10px">Original practice tests in the style of the Japanese-Language Proficiency Test, with an estimated score for each level.</p>
+        <div class="shelf">${NN.exams.LEVELS.map((lv) => `<a class="mini" style="--c:${NN.examUI.COLORS[lv.id]}" data-g="${NN.examUI.GLYPH[lv.id]}" href="#exam-${lv.id}"><span class="k">${esc(NN.examUI.badge(lv.id))}</span><b>${lv.id} · ${esc(lv.name)}</b><span>${lv.count} questions</span></a>`).join('')}</div></section>
       <section class="section"><h2 class="h2">Speaking & Writing Queue <small>${pend.length}</small></h2>
         ${pend.length ? `<div class="shelf">${pend.map(({ lesson: l, skill }) => `<button class="mini" style="--c:${l.line.color}" data-g="${ART.SKILL[skill].glyph}" data-run="${skill}:${l.id}"><span class="k">${ART.SKILL[skill].verb}</span><b>${esc(l.title)}</b><span>${esc(l.line.name)} · ${l.id}</span></button>`).join('')}</div>` : `<p class="muted">Nothing waiting. Finish a station and its speaking and writing practice will queue up here.</p>`}
         ${skillsOff.length ? `<p class="muted" style="margin-top:8px">${skillsOff.map((s) => ART.SKILL[s].label).join(' and ')} ${skillsOff.length > 1 ? 'are' : 'is'} switched off. <a href="#me">Turn on in Me → Skills</a>.</p>` : ''}
@@ -1073,6 +1103,7 @@
 
   // ================================================================ events
   $app.addEventListener('click', (e) => {
+    if (NN.examUI.onClick(e)) return;
     const t = e.target.closest('button, a[data-peek]');
     if (!t) return;
     const d = t.dataset;
@@ -1233,7 +1264,8 @@
 
   window.addEventListener('hashchange', () => {
     closeOverlay();
-    if (session) { speech.stop(); session = null; }
+    speech.stop();
+    if (session) session = null;
     render();
     window.scrollTo(0, 0);
   });
@@ -1284,6 +1316,7 @@
       backToWelcome: () => { onb.step = 0; if (route() !== 'home') go('home'); else render(); },
       icon: ICON.me, chev: ICON.chev,
     });
+    NN.examUI.init({ getState: () => state, save, render, toast, overlay, confirmBox, go, addXP, awardStamps, ICON });
     speech.onChange(() => { if (!session && route() === 'me') render(); });
     speech.init();
     await NN.account.boot().catch(() => {}); // reads the saved sign-in; syncing continues in the background
