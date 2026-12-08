@@ -604,5 +604,7 @@
  "{warning} Your account, username, email address, password hash, sign-ins and the synced copy of your progress are permanently erased from our server straight away.": "{warning} Tu cuenta, nombre de usuario, correo, hash de contraseña, inicios de sesión y la copia sincronizada de tu progreso se borran de nuestro servidor de forma permanente e inmediata.",
  "…": "…",
  "★ is {right}.": "★ es {right}.",
- "★ is {right}; you chose {mine}.": "★ es {right}; elegiste {mine}."
+ "★ is {right}; you chose {mine}.": "★ es {right}; elegiste {mine}.",
+ "Learn": "Aprender",
+ "Me": "Yo"
 }

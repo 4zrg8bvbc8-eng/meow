@@ -604,5 +604,7 @@
  "{warning} Your account, username, email address, password hash, sign-ins and the synced copy of your progress are permanently erased from our server straight away.": "{warning}你的帳號、使用者名稱、電子郵件地址、密碼雜湊、登入方式以及同步的進度副本，都會立即從我們的伺服器上永久刪除。",
  "…": "…",
  "★ is {right}.": "★ 處是 {right}。",
- "★ is {right}; you chose {mine}.": "★ 處是 {right}；你選擇了 {mine}。"
+ "★ is {right}; you chose {mine}.": "★ 處是 {right}；你選擇了 {mine}。",
+ "Learn": "學習",
+ "Me": "我的"
 }

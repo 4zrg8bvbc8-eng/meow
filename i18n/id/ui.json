@@ -604,5 +604,7 @@
  "{warning} Your account, username, email address, password hash, sign-ins and the synced copy of your progress are permanently erased from our server straight away.": "{warning} Akun, nama pengguna, alamat email, hash kata sandi, metode masuk, dan salinan progres yang tersinkron akan langsung dihapus permanen dari server kami.",
  "…": "…",
  "★ is {right}.": "★ adalah {right}.",
- "★ is {right}; you chose {mine}.": "★ adalah {right}; kamu memilih {mine}."
+ "★ is {right}; you chose {mine}.": "★ adalah {right}; kamu memilih {mine}.",
+ "Learn": "Belajar",
+ "Me": "Saya"
 }

@@ -795,3 +795,5 @@ details.stage-block[open] .stage-head small::after { content: ' ▴'; }
 .lang-switch { display: block; margin: 6px auto 0; }
 .lang-note { margin: 14px 0; padding: 10px 14px; border-radius: 12px; background: var(--panel); font-weight: 700; }
 .overlay .choices { max-height: 58vh; overflow-y: auto; padding: 3px; }
+/* Korean wraps at spaces between words, not inside them. */
+html[data-font=ko] body { word-break: keep-all; overflow-wrap: anywhere; }

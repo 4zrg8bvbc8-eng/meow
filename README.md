@@ -2,9 +2,23 @@
 
 An original Japanese course that teaches you to **read, speak and write**. It runs as a phone app on Android and iPhone, and on the web. Units are drawn as **train lines** and lessons as **stations**. Kuro, the station-master cat, rides along with you.
 
+When you start, you pick **what Ekigo should prepare you for**: a trip to Japan, or one of the JLPT levels from N5 to N1. Your path then shows only the lines that goal needs, and ends at that level's mock exam. You can take any mock exam whenever you like, and change your goal at any time without losing progress.
+
+The app speaks **ten languages**: English, 简体中文, 繁體中文, 한국어, Español, Français, Deutsch, Português, Tiếng Việt and Bahasa Indonesia. The whole interface and all course explanations are translated; the Japanese stays Japanese. See [App languages](#app-languages).
+
 > Publishing it to Google Play or the App Store? Start with **[PUBLISHING.md](PUBLISHING.md)**.
 
 ## The course
+
+**Three tabs:** **Learn** (your route map, with the next station always one tap away), **Practice** (reviews, saved-for-later work and the mock exams) and **Me** (stamps, the grammar handbook, stories, charts and settings).
+
+**Goals:**
+
+| Goal | Path |
+| --- | --- |
+| Travel in Japan | 11 lines: kana, greetings, self-intro, numbers, time, food, town, where-is-it, journey and health (signs, menus, paying, directions, the pharmacy) |
+| JLPT N5 | Every N5 line, then the N5 mock exam |
+| JLPT N4 · N3 · N2 · N1 | Every line up to and including that level, then its mock exam |
 
 There are 31 lines and 157 stations, grouped into five **stages** that follow the levels of the Japanese-Language Proficiency Test (JLPT), from N5 (beginner) to N1 (advanced). Each stage ends with a **mock exam** for that level.
 
@@ -66,7 +80,9 @@ www/                  The app itself (plain HTML/CSS/JS, no build step)
   js/exams.js         The N5–N1 mock exams: questions, explanations and scoring
   js/exam-ui.js       Mock-exam screens: timer, listening, question map, results and review
   js/exercises.js     Exercise generators and answer checking
-  js/app.js           Screens, progress, sessions
+  js/app.js           Screens, goals, progress, sessions
+  js/i18n.js          App languages: t() lookups, language detection and the picker list
+  lang/*.js           One translation pack per language, loaded only when chosen (generated)
   js/writing.js       Handwriting pad and stroke judging
   js/speech.js        Text-to-speech and speech recognition (native plugins or Web Speech)
   js/platform.js      Phone features: storage, haptics, notifications, status bar
@@ -86,7 +102,8 @@ preview/demo.js       Pretend accounts server for the web preview only (never in
 server/               Optional accounts server (Node.js 24 + SQLite, Docker-ready)
 android/, ios/        Native projects (Capacitor)
 assets/               Icon and splash sources
-tools/                Scripts that regenerate strokes, fonts, icons
+i18n/<lang>/           Translation sources: ui.json, msg.json (server messages), content.json (course text)
+tools/                Scripts that regenerate strokes, fonts, icons and language packs
 tests/                Unit tests
 ```
 
@@ -126,6 +143,28 @@ L('At the café', S(`
 ```
 
 Romaji, furigana, distractors and all exercises are generated from that.
+
+## App languages
+
+Choose the language on the first screen, or later under **Me → Settings → App Language**. Ekigo starts in the phone's or browser's language when it's one of the ten. The choice stays on the device; it isn't synced.
+
+Every interface string, server message, goal, lesson title, grammar note, word meaning, story question and mock-exam explanation is translated. English text is the key, so a string with no translation simply shows in English. **What stays in English:** the legal pages (Privacy Policy, Terms), the accounts server's emails, and the password tips from the zxcvbn strength meter.
+
+**Please read before publishing:** the nine translations were written by an AI model, not by professional translators, and have not been checked by native speakers. They are meant to be a solid draft. Have each one reviewed by a fluent speaker who also knows some Japanese, especially the grammar notes and exam explanations, before you advertise that language in a store listing. The Traditional Chinese uses Taiwan wording (帳號, 設定, 公車).
+
+**Changing or adding translations:**
+
+```sh
+node tools/i18n.js extract                         # collect every English string into i18n/source.json
+node tools/i18n.js missing fr 20                   # show up to 20 strings French still lacks
+node tools/i18n.js dump fr content fr-todo.txt     # untranslated strings as numbered lines: "12<TAB>English"
+#   … write fr-done.txt with lines "12 Traduction" …
+node tools/i18n.js merge fr content fr-todo.txt fr-done.txt
+node tools/i18n.js build                           # check placeholders, write www/lang/fr.js
+npm test
+```
+
+You can also edit `i18n/<lang>/*.json` directly: each file maps the English string to its translation. Keep `{placeholders}` and any Japanese exactly as they are; `build` refuses a translation whose placeholders don't match. To add a language, add it to the `LANGS` list in `www/js/i18n.js`, create its folder under `i18n/`, and run the steps above. For a script the bundled font doesn't cover, give it a `font` entry and a matching system-font rule at the end of `css/style.css`.
 
 ## Originality
 

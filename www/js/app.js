@@ -250,9 +250,9 @@
 
   // ================================================================ routing
   const TABS = [
-    { id: 'home', label: 'Learn', icon: ICON.route },
-    { id: 'practice', label: 'Practice', icon: ICON.practice },
-    { id: 'me', label: 'Me', icon: ICON.me },
+    { id: 'home', label: N_('Learn'), icon: ICON.route },
+    { id: 'practice', label: N_('Practice'), icon: ICON.practice },
+    { id: 'me', label: N_('Me'), icon: ICON.me },
   ];
   // Screens opened from a tab: that tab stays highlighted.
   const SUB = { chars: 'practice', grammar: 'practice', stories: 'practice', settings: 'me', stamps: 'me' };

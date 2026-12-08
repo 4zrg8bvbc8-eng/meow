@@ -17,6 +17,7 @@ chars = set(c for c in text if ord(c) > 0x2000)
 chars |= set(chr(c) for c in range(0x20, 0x7f))          # ASCII
 chars |= set(chr(c) for c in range(0x3000, 0x3100))      # CJK punctuation + hiragana
 chars |= set(chr(c) for c in range(0x30a0, 0x3100))      # katakana
+chars |= set(chr(c) for c in range(0xa0, 0x180))       # Latin-1 + Latin Extended-A (Spanish, French, German, Portuguese)
 chars |= set('…–—‘’“”•·×→←↑↓★☆♪○◯✕✓éèāīūēō°¥€£')
 uni = ''.join(sorted(chars))
 
