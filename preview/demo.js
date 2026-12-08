@@ -243,11 +243,14 @@
     tag.style.cssText = 'position:fixed;z-index:9997;background:rgba(20,28,63,.85);color:#fff;font:600 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:999px;pointer-events:none;letter-spacing:.02em';
     // Phones: top centre (the tab bar is at the bottom). Wide screens: bottom left, clear of the top tab bar.
     const wide = matchMedia('(min-width: 900px)');
+    // On phones, lesson and exam screens use the top row for their own header, so the note hides there
+    // and shows again everywhere else (including the sign-in screens).
     const place = () => Object.assign(tag.style, wide.matches
-      ? { left: '12px', top: 'auto', bottom: '12px', transform: 'none' }
-      : { left: '50%', top: '6px', bottom: 'auto', transform: 'translateX(-50%)' });
+      ? { left: '12px', top: 'auto', bottom: '12px', transform: 'none', display: '' }
+      : { left: '50%', top: '6px', bottom: 'auto', transform: 'translateX(-50%)', display: document.querySelector('.lesson-top') ? 'none' : '' });
     place();
     wide.addEventListener('change', place);
+    new MutationObserver(place).observe(document.body, { childList: true, subtree: true });
     document.body.appendChild(tag);
   });
 })(window);
