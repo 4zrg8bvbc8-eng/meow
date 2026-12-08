@@ -17,11 +17,12 @@
     night: { top: '#070c24', mid: '#16214f', low: '#2b3b78', sun: '#f4eed2', fuji: '#2a3566', fujiShade: '#212b57', hill: '#1b2550', hill2: '#141c3f', ground: '#0d1330', glow: 'rgba(200,210,255,.35)' },
   };
 
+  const N_ = (s) => s; // marks text that is translated where it's shown
   const GREETING = {
-    morning: ['おはよう', 'Good Morning'],
-    day: ['こんにちは', 'Good Afternoon'],
-    evening: ['こんばんは', 'Good Evening'],
-    night: ['こんばんは', 'Studying late?'],
+    morning: ['おはよう', N_('Good Morning')],
+    day: ['こんにちは', N_('Good Afternoon')],
+    evening: ['こんばんは', N_('Good Evening')],
+    night: ['こんばんは', N_('Studying late?')],
   };
 
   const blossom = '<g id="bl"><circle r="3.1" cx="0" cy="-3.2"/><circle r="3.1" cx="3" cy="-1"/><circle r="3.1" cx="1.9" cy="2.6"/><circle r="3.1" cx="-1.9" cy="2.6"/><circle r="3.1" cx="-3" cy="-1"/><circle r="1.4" fill="#f7d36b"/></g>';
@@ -161,9 +162,9 @@
   };
 
   const SKILL = {
-    read: { glyph: '読', label: 'Read', icon: ICON.book, verb: 'Learn & Read' },
-    speak: { glyph: '話', label: 'Speak', icon: ICON.chat, verb: 'Speak Aloud' },
-    write: { glyph: '書', label: 'Write', icon: ICON.brush, verb: 'Write It' },
+    read: { glyph: '読', label: N_('Read'), icon: ICON.book, verb: N_('Learn & Read') },
+    speak: { glyph: '話', label: N_('Speak'), icon: ICON.chat, verb: N_('Speak Aloud') },
+    write: { glyph: '書', label: N_('Write'), icon: ICON.brush, verb: N_('Write It') },
   };
 
   /** Petal confetti on a canvas, for celebrations. */

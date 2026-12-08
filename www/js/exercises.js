@@ -62,6 +62,8 @@
 
   function build(item, mode, ctx) {
     if (mode === 'listen' && !ctx.audio) mode = 'jp';
+    // Arranging translated words only works for English (other languages may not split into words the same way).
+    if (mode === 'en' && ctx.lang && ctx.lang !== 'en') mode = 'jp';
     const others = Object.values(items).filter((o) => o.type === 'sentence' && o.id !== item.id);
     let tiles;
     if (mode === 'en') {

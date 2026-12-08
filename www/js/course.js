@@ -1434,5 +1434,29 @@
   });
 
   stages.forEach((st) => { st.lines = course.filter((l) => l.stage === st.id); });
-  NN.course = { lines: course, lessons, items, stages };
+
+  // What you can ask Ekigo to prepare you for. Each goal is a path of lines, in order; the JLPT goals
+  // take in every stage up to their level and end at that level's mock exam.
+  const upTo = (id) => stages.slice(0, stages.findIndex((st) => st.id === id) + 1).flatMap((st) => st.lines.map((l) => l.id));
+  const goals = [
+    { id: 'travel', glyph: '旅', name: 'Travel in Japan', blurb: 'Kana and the phrases you need for trains, shops, food and hotels.',
+      expects: 'Read signs and menus written in kana, count and pay, ask the way, order food and get help at a pharmacy.',
+      lines: ['H', 'G', 'K', 'S', 'N', 'D', 'F', 'T', 'B', 'J', 'X'], exam: null },
+    { id: 'N5', glyph: '五', name: 'JLPT N5', blurb: 'The first level of the Japanese-Language Proficiency Test.',
+      expects: 'Read hiragana, katakana and about 100 basic kanji, and understand slow, simple conversations about everyday life.', exam: 'N5' },
+    { id: 'N4', glyph: '四', name: 'JLPT N4', blurb: 'Basic Japanese for daily life.',
+      expects: 'Read everyday texts with about 300 kanji, and follow everyday conversations spoken a little slowly.', exam: 'N4' },
+    { id: 'N3', glyph: '三', name: 'JLPT N3', blurb: 'The bridge from everyday to real-world Japanese.',
+      expects: 'Read newspaper headlines and everyday articles, and follow natural-speed conversations on familiar topics.', exam: 'N3' },
+    { id: 'N2', glyph: '二', name: 'JLPT N2', blurb: 'Japanese for work and study, often asked for by employers.',
+      expects: 'Read newspapers, magazine articles and clear essays, and follow news reports and natural conversations on many topics.', exam: 'N2' },
+    { id: 'N1', glyph: '一', name: 'JLPT N1', blurb: 'The highest level of the test.',
+      expects: 'Read complex editorials, essays and literature, and follow lectures, news and conversations at natural speed.', exam: 'N1' },
+  ];
+  goals.forEach((g) => {
+    if (!g.lines) g.lines = upTo(g.id);
+    g.stages = stages.filter((st) => st.lines.some((l) => g.lines.includes(l.id))).map((st) => st.id);
+  });
+
+  NN.course = { lines: course, lessons, items, stages, goals };
 })(typeof window !== 'undefined' ? window : globalThis);

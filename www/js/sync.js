@@ -7,7 +7,7 @@
   const NN = (root.NN = root.NN || {});
 
   const LOCAL_ONLY = ['onboarded', 'accepted', 'placementQueue'];
-  const LOCAL_SETTINGS = ['reminder', 'theme'];
+  const LOCAL_SETTINGS = ['reminder', 'theme', 'lang'];
 
   /** The part of the state that is uploaded. */
   function syncable(state) {

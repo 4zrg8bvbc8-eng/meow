@@ -12,7 +12,7 @@ SRC = ROOT / 'tools' / 'fonts-src'
 OUT = ROOT / 'www' / 'fonts'
 OUT.mkdir(exist_ok=True)
 
-text = ''.join(p.read_text(encoding='utf-8') for p in (ROOT / 'www').rglob('*') if p.suffix in ('.js', '.html', '.css') and 'data' not in p.parts and 'vendor' not in p.parts)
+text = ''.join(p.read_text(encoding='utf-8') for p in (ROOT / 'www').rglob('*') if p.suffix in ('.js', '.html', '.css') and 'data' not in p.parts and 'vendor' not in p.parts and 'lang' not in p.parts)
 chars = set(c for c in text if ord(c) > 0x2000)
 chars |= set(chr(c) for c in range(0x20, 0x7f))          # ASCII
 chars |= set(chr(c) for c in range(0x3000, 0x3100))      # CJK punctuation + hiragana

@@ -33,10 +33,11 @@
   }
 
   const REMINDER_ID = 7001;
+  const N_ = (s) => s; // translated when the reminder is set
   const lines = [
-    ['Kuro is waiting at the platform!', 'A five-minute lesson keeps your streak going.'],
-    ['今日も がんばろう！', 'Let\'s do our best today too. Your next station is ready.'],
-    ['Time for a quick review!', 'Words you learned are about to slip. Catch them now.'],
+    [N_('Kuro is waiting at the platform!'), N_('A five-minute lesson keeps your streak going.')],
+    ['今日も がんばろう！', N_('Let\'s do our best today too. Your next station is ready.')],
+    [N_('Time for a quick review!'), N_('Words you learned are about to slip. Catch them now.')],
   ];
 
   async function setReminder(enabled, time) {
@@ -48,7 +49,8 @@
       const perm = await ln.requestPermissions();
       if (perm.display !== 'granted') return { ok: false, reason: 'denied' };
       const [hour, minute] = time.split(':').map(Number);
-      const [title, body] = lines[Math.floor(Math.random() * lines.length)];
+      const tr = (s) => (NN.i18n ? NN.i18n.t(s) : s);
+      const [title, body] = lines[Math.floor(Math.random() * lines.length)].map(tr);
       await ln.schedule({ notifications: [{ id: REMINDER_ID, title, body, schedule: { on: { hour, minute }, allowWhileIdle: false } }] });
       return { ok: true };
     } catch (e) { return { ok: false, reason: 'error' }; }

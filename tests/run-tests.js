@@ -1,7 +1,7 @@
 /* Run with: node tests/run-tests.js */
 const path = require('path');
 const assert = require('assert');
-for (const f of ['config', 'kana', 'course', 'srs', 'exercises', 'legal', 'rules', 'sync', 'exams']) require(path.join(__dirname, '..', 'www', 'js', f + '.js'));
+for (const f of ['config', 'i18n', 'kana', 'course', 'srs', 'exercises', 'legal', 'rules', 'sync', 'exams']) require(path.join(__dirname, '..', 'www', 'js', f + '.js'));
 require(path.join(__dirname, '..', 'www', 'data', 'strokes.js'));
 const { kana: K, course, srs: SRS, ex: EX, strokes: STROKES, legal: LEGAL, rules: RULES, sync: SYNC, exams: EXAMS } = globalThis.NN;
 
@@ -296,6 +296,42 @@ test('sync merge never loses progress', () => {
   const up = SYNC.syncable(local);
   assert(!('onboarded' in up) && !('accepted' in up) && !('reminder' in up.settings) && !('theme' in up.settings));
   assert.deepStrictEqual(SYNC.merge(m, m), m, 'merging is idempotent');
+});
+
+test('app languages', () => {
+  const I = globalThis.NN.i18n;
+  assert.strictEqual(I.detect(['zh-TW']), 'zh-Hant');
+  assert.strictEqual(I.detect(['zh-Hant-HK']), 'zh-Hant');
+  assert.strictEqual(I.detect(['zh-CN']), 'zh-Hans');
+  assert.strictEqual(I.detect(['pt-BR']), 'pt');
+  assert.strictEqual(I.detect(['ja-JP', 'fr-CA']), 'fr');
+  assert.strictEqual(I.detect(['ja']), 'en');
+  assert.strictEqual(I.t('{n} Stations', { n: 3 }), '3 Stations');
+  // Every language pack loads, keeps every placeholder, and translates the screens people see first.
+  const fs = require('fs');
+  const dir = path.join(__dirname, '..', 'www', 'lang');
+  const holes = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join(',');
+  for (const { code } of I.LANGS.filter((l) => l.code !== 'en')) {
+    const file = path.join(dir, code + '.js');
+    assert(fs.existsSync(file), 'no pack for ' + code);
+    require(file);
+    I._use(code);
+    for (const en of ['Get Started', 'Choose your language', 'What should Ekigo prepare you for?', 'Start Learning', 'Practice', 'Settings']) {
+      assert(I.has(en), code + ' is missing "' + en + '"');
+    }
+    const n = I.tn(2, '{n} Station', '{n} Stations');
+    assert(n.includes('2'), code + ': ' + n);
+    assert(/\d/.test(I.tmsg('Use at least 3 characters.')) && I.tmsg('Use at least 3 characters.') !== 'Use at least 3 characters.', code + ' server messages');
+  }
+  I._use('en');
+  // Packs only hold placeholders the English text has.
+  const src = fs.readFileSync(path.join(__dirname, '..', 'i18n', 'source.json'), 'utf8');
+  assert(JSON.parse(src).length > 1000);
+  for (const code of fs.readdirSync(dir).map((f) => f.replace(/\.js$/, ''))) {
+    const body = fs.readFileSync(path.join(dir, code + '.js'), 'utf8');
+    const dict = JSON.parse(body.slice(body.indexOf(', {') + 2, body.lastIndexOf(');')));
+    for (const [en, tr] of Object.entries(dict)) assert.strictEqual(holes(tr), holes(en), code + ': ' + en);
+  }
 });
 
 console.log(`${passed} test groups passed` + (process.exitCode ? ' (with failures)' : ''));
